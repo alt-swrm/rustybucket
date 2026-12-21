@@ -227,16 +227,335 @@ class AppLocalizationsUk extends AppLocalizations {
   String get invalidOutOfRange => 'Значення поза допустимими межами';
 
   @override
-  String get recordsEmpty =>
-      'Записів ще немає. Автомобілі та записи з\'являться в наступному оновленні.';
-
-  @override
-  String get reportsEmpty =>
-      'Тут з\'являться найближчі ТО та підсумки відстеження.';
-
-  @override
   String get aboutCommit => 'Коміт';
 
   @override
   String get secretChanged => 'PIN-код або пароль змінено';
+
+  @override
+  String get presetEngineOil => 'Моторна олива та фільтр';
+
+  @override
+  String get presetAirFilter => 'Повітряний фільтр';
+
+  @override
+  String get presetCabinFilter => 'Салонний фільтр';
+
+  @override
+  String get presetFuelFilter => 'Паливний фільтр';
+
+  @override
+  String get presetSparkPlugs => 'Свічки запалювання';
+
+  @override
+  String get presetBrakeFluid => 'Гальмівна рідина';
+
+  @override
+  String get presetBrakePads => 'Гальмівні колодки';
+
+  @override
+  String get presetCoolant => 'Охолоджувальна рідина';
+
+  @override
+  String get presetTransmissionFluid => 'Трансмісійна олива';
+
+  @override
+  String get presetTimingBelt => 'Ремінь ГРМ';
+
+  @override
+  String get vehicles => 'Автомобілі';
+
+  @override
+  String get addVehicle => 'Додати автомобіль';
+
+  @override
+  String get editVehicle => 'Редагувати автомобіль';
+
+  @override
+  String get firstVehicleTitle => 'Додайте перший автомобіль';
+
+  @override
+  String get firstVehicleBody =>
+      'Записи, ТО та звіти ведуться окремо для кожного автомобіля.';
+
+  @override
+  String get vehicleName => 'Назва';
+
+  @override
+  String get vehicleNameHint => 'напр. Сімейне авто';
+
+  @override
+  String get vehicleMake => 'Марка';
+
+  @override
+  String get vehicleModel => 'Модель';
+
+  @override
+  String get vehicleYear => 'Рік випуску';
+
+  @override
+  String get vehiclePlate => 'Номерний знак';
+
+  @override
+  String get vehicleVin => 'VIN';
+
+  @override
+  String get distanceUnit => 'Одиниця відстані';
+
+  @override
+  String get unitKm => 'км';
+
+  @override
+  String get unitMi => 'миль';
+
+  @override
+  String get distanceUnitFixed => 'Не можна змінити пізніше';
+
+  @override
+  String get currency => 'Валюта';
+
+  @override
+  String get currencyHint => 'Три літери, напр. UAH';
+
+  @override
+  String get presetTypesTitle => 'Що відстежувати';
+
+  @override
+  String get presetTypesHint =>
+      'Інтервали можна змінити пізніше в розділі «Типи ТО».';
+
+  @override
+  String get archive => 'Архівувати';
+
+  @override
+  String get unarchive => 'Повернути з архіву';
+
+  @override
+  String get archived => 'В архіві';
+
+  @override
+  String get delete => 'Видалити';
+
+  @override
+  String deleteNamed(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String get deleteVehicleBody => 'Усі його записи та типи ТО буде видалено.';
+
+  @override
+  String get maintenanceTypes => 'Типи ТО';
+
+  @override
+  String get addMaintenanceType => 'Додати тип ТО';
+
+  @override
+  String get editMaintenanceType => 'Редагувати тип ТО';
+
+  @override
+  String intervalDistance(String unit) {
+    return 'Кожні ($unit)';
+  }
+
+  @override
+  String get intervalMonths => 'Кожні (місяців)';
+
+  @override
+  String get intervalHint => 'Заповніть одне або обидва — що настане раніше';
+
+  @override
+  String get lastDoneBeforeApp => 'Востаннє до застосунку';
+
+  @override
+  String get lastDoneBeforeAppHint => 'Якщо робилося до першого запису тут';
+
+  @override
+  String get date => 'Дата';
+
+  @override
+  String odometerUnit(String unit) {
+    return 'Пробіг ($unit)';
+  }
+
+  @override
+  String get clear => 'Очистити';
+
+  @override
+  String everyDistance(String distance, String unit) {
+    return 'кожні $distance $unit';
+  }
+
+  @override
+  String everyMonths(int count) {
+    return 'кожні $count міс.';
+  }
+
+  @override
+  String get orSeparator => ' або ';
+
+  @override
+  String get addMileage => 'Додати пробіг';
+
+  @override
+  String get addMaintenance => 'Додати ТО';
+
+  @override
+  String get editRecord => 'Редагувати запис';
+
+  @override
+  String get recordKindMileage => 'Пробіг';
+
+  @override
+  String get recordKindMaintenance => 'ТО';
+
+  @override
+  String get odometerRequired => 'Введіть пробіг';
+
+  @override
+  String get whatWasDone => 'Що зроблено';
+
+  @override
+  String costIn(String currency) {
+    return 'Вартість ($currency)';
+  }
+
+  @override
+  String get notes => 'Нотатки';
+
+  @override
+  String get invalidNumber => 'Введіть число';
+
+  @override
+  String get noRecords => 'Записів ще немає. Додайте поточний пробіг або ТО.';
+
+  @override
+  String get deleteRecordTitle => 'Видалити цей запис?';
+
+  @override
+  String get odometerConflictTitle => 'Перевірте пробіг';
+
+  @override
+  String odometerConflictEarlier(String date, String odometer) {
+    return '$date пробіг був $odometer — більше, ніж зараз.';
+  }
+
+  @override
+  String odometerConflictLater(String date, String odometer) {
+    return '$date пробіг був $odometer — менше, ніж зараз.';
+  }
+
+  @override
+  String get saveAnyway => 'Все одно зберегти';
+
+  @override
+  String get noMaintenanceTypes => 'Для цього автомобіля ще немає типів ТО.';
+
+  @override
+  String get latestReading => 'Останній запис';
+
+  @override
+  String get estimatedNow => 'Орієнтовно зараз';
+
+  @override
+  String get drivingRate => 'Пробіг';
+
+  @override
+  String perMonth(String distance, String unit) {
+    return '$distance $unit/міс.';
+  }
+
+  @override
+  String get notEnoughData =>
+      'Додавайте пробіг принаймні два тижні, щоб прогнозувати дати за пробігом.';
+
+  @override
+  String get statusOverdue => 'Прострочено';
+
+  @override
+  String get statusDueSoon => 'Незабаром';
+
+  @override
+  String get statusUnknown => 'Коли робилося востаннє? Натисніть, щоб вказати.';
+
+  @override
+  String dueOn(String date) {
+    return 'До $date';
+  }
+
+  @override
+  String dueAt(String odometer, String unit) {
+    return 'на $odometer $unit';
+  }
+
+  @override
+  String distanceLeft(String distance, String unit) {
+    return 'залишилось $distance $unit';
+  }
+
+  @override
+  String distanceOver(String distance, String unit) {
+    return 'перевищено на $distance $unit';
+  }
+
+  @override
+  String inDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'через $count дня',
+      many: 'через $count днів',
+      few: 'через $count дні',
+      one: 'через $count день',
+      zero: 'сьогодні',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня тому',
+      many: '$count днів тому',
+      few: '$count дні тому',
+      one: '$count день тому',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastDone(String date, String odometer, String unit) {
+    return 'Востаннє: $date, $odometer $unit';
+  }
+
+  @override
+  String lastDoneDate(String date) {
+    return 'Востаннє: $date';
+  }
+
+  @override
+  String lastDoneOdometer(String odometer, String unit) {
+    return 'Востаннє: $odometer $unit';
+  }
+
+  @override
+  String get invalidDate => 'Введіть правильну дату';
+
+  @override
+  String get invalidCurrencyCode => 'Код валюти — три літери';
+
+  @override
+  String get invalidIntervalRequired =>
+      'Вкажіть інтервал за пробігом або за часом';
+
+  @override
+  String get invalidMaintenanceTypeRequired => 'Оберіть, що зроблено';
+
+  @override
+  String get invalidWrongVehicle => 'Цей тип ТО належить іншому автомобілю';
+
+  @override
+  String get invalidInUse => 'Використовується в записах. Архівуйте його.';
 }

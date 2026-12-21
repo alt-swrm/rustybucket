@@ -5,7 +5,10 @@ use rusqlite::Connection;
 use crate::error::{CoreError, CoreResult};
 
 /// Index i holds the script that upgrades the schema from version i to i + 1.
-const MIGRATIONS: &[&str] = &[include_str!("migrations/v001_initial.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("migrations/v001_initial.sql"),
+    include_str!("migrations/v002_vehicles_records.sql"),
+];
 
 pub const LATEST: u32 = MIGRATIONS.len() as u32;
 

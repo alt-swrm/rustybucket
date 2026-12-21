@@ -223,16 +223,340 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidOutOfRange => 'Value is out of range';
 
   @override
-  String get recordsEmpty =>
-      'No records yet. Vehicles and records arrive in the next update.';
-
-  @override
-  String get reportsEmpty =>
-      'Upcoming maintenance and tracking totals will appear here.';
-
-  @override
   String get aboutCommit => 'Commit';
 
   @override
   String get secretChanged => 'PIN or password changed';
+
+  @override
+  String get presetEngineOil => 'Engine oil & filter';
+
+  @override
+  String get presetAirFilter => 'Air filter';
+
+  @override
+  String get presetCabinFilter => 'Cabin filter';
+
+  @override
+  String get presetFuelFilter => 'Fuel filter';
+
+  @override
+  String get presetSparkPlugs => 'Spark plugs';
+
+  @override
+  String get presetBrakeFluid => 'Brake fluid';
+
+  @override
+  String get presetBrakePads => 'Brake pads';
+
+  @override
+  String get presetCoolant => 'Coolant';
+
+  @override
+  String get presetTransmissionFluid => 'Transmission fluid';
+
+  @override
+  String get presetTimingBelt => 'Timing belt';
+
+  @override
+  String get vehicles => 'Vehicles';
+
+  @override
+  String get addVehicle => 'Add vehicle';
+
+  @override
+  String get editVehicle => 'Edit vehicle';
+
+  @override
+  String get firstVehicleTitle => 'Add your first vehicle';
+
+  @override
+  String get firstVehicleBody =>
+      'Records, maintenance and reports are kept per vehicle.';
+
+  @override
+  String get vehicleName => 'Name';
+
+  @override
+  String get vehicleNameHint => 'e.g. Family car';
+
+  @override
+  String get vehicleMake => 'Make';
+
+  @override
+  String get vehicleModel => 'Model';
+
+  @override
+  String get vehicleYear => 'Year';
+
+  @override
+  String get vehiclePlate => 'Licence plate';
+
+  @override
+  String get vehicleVin => 'VIN';
+
+  @override
+  String get distanceUnit => 'Distance unit';
+
+  @override
+  String get unitKm => 'km';
+
+  @override
+  String get unitMi => 'mi';
+
+  @override
+  String get distanceUnitFixed => 'Can\'t be changed later';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get currencyHint => 'Three letters, e.g. EUR';
+
+  @override
+  String get presetTypesTitle => 'Maintenance to track';
+
+  @override
+  String get presetTypesHint =>
+      'Intervals can be adjusted later in Maintenance types.';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Restore from archive';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String deleteNamed(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteVehicleBody =>
+      'All its records and maintenance types will be deleted.';
+
+  @override
+  String get maintenanceTypes => 'Maintenance types';
+
+  @override
+  String get addMaintenanceType => 'Add maintenance type';
+
+  @override
+  String get editMaintenanceType => 'Edit maintenance type';
+
+  @override
+  String intervalDistance(String unit) {
+    return 'Every ($unit)';
+  }
+
+  @override
+  String get intervalMonths => 'Every (months)';
+
+  @override
+  String get intervalHint => 'Fill in one or both: whichever comes first';
+
+  @override
+  String get lastDoneBeforeApp => 'Last done before the app';
+
+  @override
+  String get lastDoneBeforeAppHint =>
+      'If it was done before your first record here';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String odometerUnit(String unit) {
+    return 'Odometer ($unit)';
+  }
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String everyDistance(String distance, String unit) {
+    return 'every $distance $unit';
+  }
+
+  @override
+  String everyMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count months',
+      one: 'every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orSeparator => ' or ';
+
+  @override
+  String get addMileage => 'Add mileage';
+
+  @override
+  String get addMaintenance => 'Add maintenance';
+
+  @override
+  String get editRecord => 'Edit record';
+
+  @override
+  String get recordKindMileage => 'Mileage';
+
+  @override
+  String get recordKindMaintenance => 'Maintenance';
+
+  @override
+  String get odometerRequired => 'Enter the odometer reading';
+
+  @override
+  String get whatWasDone => 'What was done';
+
+  @override
+  String costIn(String currency) {
+    return 'Cost ($currency)';
+  }
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get invalidNumber => 'Enter a number';
+
+  @override
+  String get noRecords =>
+      'No records yet. Add your current mileage or a service.';
+
+  @override
+  String get deleteRecordTitle => 'Delete this record?';
+
+  @override
+  String get odometerConflictTitle => 'Check the odometer';
+
+  @override
+  String odometerConflictEarlier(String date, String odometer) {
+    return 'On $date the odometer showed $odometer, more than this reading.';
+  }
+
+  @override
+  String odometerConflictLater(String date, String odometer) {
+    return 'On $date the odometer showed $odometer, less than this reading.';
+  }
+
+  @override
+  String get saveAnyway => 'Save anyway';
+
+  @override
+  String get noMaintenanceTypes => 'This vehicle has no maintenance types yet.';
+
+  @override
+  String get latestReading => 'Last reading';
+
+  @override
+  String get estimatedNow => 'Estimated now';
+
+  @override
+  String get drivingRate => 'Driving';
+
+  @override
+  String perMonth(String distance, String unit) {
+    return '$distance $unit/month';
+  }
+
+  @override
+  String get notEnoughData =>
+      'Add mileage over at least two weeks to predict dates from distance.';
+
+  @override
+  String get statusOverdue => 'Overdue';
+
+  @override
+  String get statusDueSoon => 'Due soon';
+
+  @override
+  String get statusUnknown => 'When was it last done? Tap to set.';
+
+  @override
+  String dueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String dueAt(String odometer, String unit) {
+    return 'at $odometer $unit';
+  }
+
+  @override
+  String distanceLeft(String distance, String unit) {
+    return '$distance $unit left';
+  }
+
+  @override
+  String distanceOver(String distance, String unit) {
+    return '$distance $unit over';
+  }
+
+  @override
+  String inDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count days',
+      one: 'tomorrow',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastDone(String date, String odometer, String unit) {
+    return 'Last: $date, $odometer $unit';
+  }
+
+  @override
+  String lastDoneDate(String date) {
+    return 'Last: $date';
+  }
+
+  @override
+  String lastDoneOdometer(String odometer, String unit) {
+    return 'Last: $odometer $unit';
+  }
+
+  @override
+  String get invalidDate => 'Enter a valid date';
+
+  @override
+  String get invalidCurrencyCode => 'Currency code is three letters';
+
+  @override
+  String get invalidIntervalRequired => 'Enter a distance or a time interval';
+
+  @override
+  String get invalidMaintenanceTypeRequired => 'Choose what was done';
+
+  @override
+  String get invalidWrongVehicle =>
+      'That maintenance type belongs to another vehicle';
+
+  @override
+  String get invalidInUse => 'It\'s used by records. Archive it instead.';
 }

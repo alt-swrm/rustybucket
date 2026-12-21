@@ -476,18 +476,6 @@ abstract class AppLocalizations {
   /// **'Value is out of range'**
   String get invalidOutOfRange;
 
-  /// No description provided for @recordsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No records yet. Vehicles and records arrive in the next update.'**
-  String get recordsEmpty;
-
-  /// No description provided for @reportsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Upcoming maintenance and tracking totals will appear here.'**
-  String get reportsEmpty;
-
   /// No description provided for @aboutCommit.
   ///
   /// In en, this message translates to:
@@ -499,6 +487,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PIN or password changed'**
   String get secretChanged;
+
+  /// No description provided for @presetEngineOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine oil & filter'**
+  String get presetEngineOil;
+
+  /// No description provided for @presetAirFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Air filter'**
+  String get presetAirFilter;
+
+  /// No description provided for @presetCabinFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Cabin filter'**
+  String get presetCabinFilter;
+
+  /// No description provided for @presetFuelFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel filter'**
+  String get presetFuelFilter;
+
+  /// No description provided for @presetSparkPlugs.
+  ///
+  /// In en, this message translates to:
+  /// **'Spark plugs'**
+  String get presetSparkPlugs;
+
+  /// No description provided for @presetBrakeFluid.
+  ///
+  /// In en, this message translates to:
+  /// **'Brake fluid'**
+  String get presetBrakeFluid;
+
+  /// No description provided for @presetBrakePads.
+  ///
+  /// In en, this message translates to:
+  /// **'Brake pads'**
+  String get presetBrakePads;
+
+  /// No description provided for @presetCoolant.
+  ///
+  /// In en, this message translates to:
+  /// **'Coolant'**
+  String get presetCoolant;
+
+  /// No description provided for @presetTransmissionFluid.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmission fluid'**
+  String get presetTransmissionFluid;
+
+  /// No description provided for @presetTimingBelt.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing belt'**
+  String get presetTimingBelt;
+
+  /// No description provided for @vehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get vehicles;
+
+  /// No description provided for @addVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vehicle'**
+  String get addVehicle;
+
+  /// No description provided for @editVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit vehicle'**
+  String get editVehicle;
+
+  /// No description provided for @firstVehicleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first vehicle'**
+  String get firstVehicleTitle;
+
+  /// No description provided for @firstVehicleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Records, maintenance and reports are kept per vehicle.'**
+  String get firstVehicleBody;
+
+  /// No description provided for @vehicleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get vehicleName;
+
+  /// No description provided for @vehicleNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Family car'**
+  String get vehicleNameHint;
+
+  /// No description provided for @vehicleMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get vehicleMake;
+
+  /// No description provided for @vehicleModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get vehicleModel;
+
+  /// No description provided for @vehicleYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get vehicleYear;
+
+  /// No description provided for @vehiclePlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence plate'**
+  String get vehiclePlate;
+
+  /// No description provided for @vehicleVin.
+  ///
+  /// In en, this message translates to:
+  /// **'VIN'**
+  String get vehicleVin;
+
+  /// No description provided for @distanceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance unit'**
+  String get distanceUnit;
+
+  /// No description provided for @unitKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get unitKm;
+
+  /// No description provided for @unitMi.
+  ///
+  /// In en, this message translates to:
+  /// **'mi'**
+  String get unitMi;
+
+  /// No description provided for @distanceUnitFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be changed later'**
+  String get distanceUnitFixed;
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @currencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Three letters, e.g. EUR'**
+  String get currencyHint;
+
+  /// No description provided for @presetTypesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance to track'**
+  String get presetTypesTitle;
+
+  /// No description provided for @presetTypesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals can be adjusted later in Maintenance types.'**
+  String get presetTypesHint;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from archive'**
+  String get unarchive;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteNamed(String name);
+
+  /// No description provided for @deleteVehicleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All its records and maintenance types will be deleted.'**
+  String get deleteVehicleBody;
+
+  /// No description provided for @maintenanceTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance types'**
+  String get maintenanceTypes;
+
+  /// No description provided for @addMaintenanceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Add maintenance type'**
+  String get addMaintenanceType;
+
+  /// No description provided for @editMaintenanceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit maintenance type'**
+  String get editMaintenanceType;
+
+  /// No description provided for @intervalDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Every ({unit})'**
+  String intervalDistance(String unit);
+
+  /// No description provided for @intervalMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every (months)'**
+  String get intervalMonths;
+
+  /// No description provided for @intervalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in one or both: whichever comes first'**
+  String get intervalHint;
+
+  /// No description provided for @lastDoneBeforeApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Last done before the app'**
+  String get lastDoneBeforeApp;
+
+  /// No description provided for @lastDoneBeforeAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If it was done before your first record here'**
+  String get lastDoneBeforeAppHint;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @odometerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer ({unit})'**
+  String odometerUnit(String unit);
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @everyDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'every {distance} {unit}'**
+  String everyDistance(String distance, String unit);
+
+  /// No description provided for @everyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{every month} other{every {count} months}}'**
+  String everyMonths(int count);
+
+  /// No description provided for @orSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **' or '**
+  String get orSeparator;
+
+  /// No description provided for @addMileage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mileage'**
+  String get addMileage;
+
+  /// No description provided for @addMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Add maintenance'**
+  String get addMaintenance;
+
+  /// No description provided for @editRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit record'**
+  String get editRecord;
+
+  /// No description provided for @recordKindMileage.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage'**
+  String get recordKindMileage;
+
+  /// No description provided for @recordKindMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get recordKindMaintenance;
+
+  /// No description provided for @odometerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the odometer reading'**
+  String get odometerRequired;
+
+  /// No description provided for @whatWasDone.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done'**
+  String get whatWasDone;
+
+  /// No description provided for @costIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost ({currency})'**
+  String costIn(String currency);
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get invalidNumber;
+
+  /// No description provided for @noRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet. Add your current mileage or a service.'**
+  String get noRecords;
+
+  /// No description provided for @deleteRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this record?'**
+  String get deleteRecordTitle;
+
+  /// No description provided for @odometerConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the odometer'**
+  String get odometerConflictTitle;
+
+  /// No description provided for @odometerConflictEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date} the odometer showed {odometer}, more than this reading.'**
+  String odometerConflictEarlier(String date, String odometer);
+
+  /// No description provided for @odometerConflictLater.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date} the odometer showed {odometer}, less than this reading.'**
+  String odometerConflictLater(String date, String odometer);
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnyway;
+
+  /// No description provided for @noMaintenanceTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'This vehicle has no maintenance types yet.'**
+  String get noMaintenanceTypes;
+
+  /// No description provided for @latestReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading'**
+  String get latestReading;
+
+  /// No description provided for @estimatedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated now'**
+  String get estimatedNow;
+
+  /// No description provided for @drivingRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving'**
+  String get drivingRate;
+
+  /// No description provided for @perMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} {unit}/month'**
+  String perMonth(String distance, String unit);
+
+  /// No description provided for @notEnoughData.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mileage over at least two weeks to predict dates from distance.'**
+  String get notEnoughData;
+
+  /// No description provided for @statusOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get statusOverdue;
+
+  /// No description provided for @statusDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get statusDueSoon;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'When was it last done? Tap to set.'**
+  String get statusUnknown;
+
+  /// No description provided for @dueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String dueOn(String date);
+
+  /// No description provided for @dueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at {odometer} {unit}'**
+  String dueAt(String odometer, String unit);
+
+  /// No description provided for @distanceLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} {unit} left'**
+  String distanceLeft(String distance, String unit);
+
+  /// No description provided for @distanceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} {unit} over'**
+  String distanceOver(String distance, String unit);
+
+  /// No description provided for @inDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{today} =1{tomorrow} other{in {count} days}}'**
+  String inDays(int count);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String daysAgo(int count);
+
+  /// No description provided for @lastDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {date}, {odometer} {unit}'**
+  String lastDone(String date, String odometer, String unit);
+
+  /// No description provided for @lastDoneDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {date}'**
+  String lastDoneDate(String date);
+
+  /// No description provided for @lastDoneOdometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {odometer} {unit}'**
+  String lastDoneOdometer(String odometer, String unit);
+
+  /// No description provided for @invalidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid date'**
+  String get invalidDate;
+
+  /// No description provided for @invalidCurrencyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency code is three letters'**
+  String get invalidCurrencyCode;
+
+  /// No description provided for @invalidIntervalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a distance or a time interval'**
+  String get invalidIntervalRequired;
+
+  /// No description provided for @invalidMaintenanceTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what was done'**
+  String get invalidMaintenanceTypeRequired;
+
+  /// No description provided for @invalidWrongVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'That maintenance type belongs to another vehicle'**
+  String get invalidWrongVehicle;
+
+  /// No description provided for @invalidInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s used by records. Archive it instead.'**
+  String get invalidInUse;
 }
 
 class _AppLocalizationsDelegate

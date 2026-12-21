@@ -10,6 +10,7 @@ import '../../state/vault_controller.dart';
 import '../errors.dart';
 import '../lock/recovery_code_screen.dart';
 import '../lock/secret_form.dart';
+import '../vehicles/vehicles_screen.dart';
 
 final coreInfoProvider = FutureProvider<CoreInfo>((ref) => coreInfo());
 
@@ -45,6 +46,14 @@ class SettingsPage extends ConsumerWidget {
     final info = ref.watch(coreInfoProvider);
     return ListView(
       children: [
+        ListTile(
+          key: const Key('open_vehicles'),
+          leading: const Icon(Icons.directions_car_outlined),
+          title: Text(l.vehicles),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const VehiclesScreen()),
+          ),
+        ),
         _SectionHeader(l.settingsSecurity),
         ...switch (ref.watch(_biometricProvider).value) {
           (available: true, :final enabled) => [
@@ -123,15 +132,13 @@ class SettingsPage extends ConsumerWidget {
       }
     } on BiometricException catch (e) {
       if (e.error != BiometricError.cancelled && context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.biometricFailed)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.biometricFailed)));
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(describeError(l, e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(describeError(l, e))));
       }
     }
     ref.invalidate(_biometricProvider);
@@ -232,9 +239,8 @@ class SettingsPage extends ConsumerWidget {
       );
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(describeError(l, e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(describeError(l, e))));
       }
     }
   }

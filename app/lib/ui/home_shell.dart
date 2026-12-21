@@ -2,11 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../src/rust/domain/record.dart';
+import '../src/rust/domain/vehicle.dart';
+import '../state/data.dart';
 import '../state/vault_controller.dart';
+import 'errors.dart';
 import 'pages/settings_page.dart';
+import 'records/record_editor.dart';
+import 'records/records_page.dart';
+import 'reports/reports_page.dart';
+import 'vehicles/vehicle_editor.dart';
 
-/// Top-level tabs: Records, Reports, Settings. Records and Reports are
-/// placeholders until vehicles and records arrive (phase 2).
+/// Top-level tabs: Records, Reports, Settings. Records and Reports show the
+/// vehicle picked in the app bar.
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
@@ -21,9 +29,22 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final titles = [l.tabRecords, l.tabReports, l.tabSettings];
+    final selected = ref.watch(selectedVehicleProvider);
+    final vehicle = selected.value;
+    final perVehicle = _tab < 2;
+
+    Widget vehicleBody(Widget Function(Vehicle) build) => switch (selected) {
+      AsyncData(value: final v?) => build(v),
+      AsyncData() => const _FirstVehicle(),
+      AsyncError(:final error) => Center(child: Text(describeError(l, error))),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(titles[_tab]),
+        title: perVehicle && vehicle != null
+            ? _VehicleSwitcher(selected: vehicle)
+            : Text(titles[_tab]),
         actions: [
           IconButton(
             key: const Key('lock_now'),
@@ -36,11 +57,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          _Placeholder(icon: Icons.list_alt, text: l.recordsEmpty),
-          _Placeholder(icon: Icons.insights, text: l.reportsEmpty),
+          vehicleBody((v) => RecordsPage(vehicle: v)),
+          vehicleBody((v) => ReportsPage(vehicle: v)),
           const SettingsPage(),
         ],
       ),
+      floatingActionButton: _tab == 0 && vehicle != null
+          ? _AddRecordButton(vehicle: vehicle)
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
@@ -63,24 +87,99 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 }
 
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.icon, required this.text});
+/// App bar title: the vehicle's name; a menu when there are several.
+class _VehicleSwitcher extends ConsumerWidget {
+  const _VehicleSwitcher({required this.selected});
 
-  final IconData icon;
-  final String text;
+  final Vehicle selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = (ref.watch(vehiclesProvider).value ?? const [])
+        .where((v) => !v.archived)
+        .toList();
+    if (active.length < 2) return Text(selected.name);
+    return PopupMenuButton<String>(
+      key: const Key('vehicle_switcher'),
+      initialValue: selected.id,
+      onSelected: ref.read(selectedVehicleIdProvider.notifier).select,
+      itemBuilder: (_) => [
+        for (final v in active) PopupMenuItem(value: v.id, child: Text(v.name)),
+      ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(selected.name, overflow: TextOverflow.ellipsis)),
+          const Icon(Icons.arrow_drop_down),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddRecordButton extends StatelessWidget {
+  const _AddRecordButton({required this.vehicle});
+
+  final Vehicle vehicle;
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    final l = AppLocalizations.of(context);
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, -8),
+      menuChildren: [
+        MenuItemButton(
+          key: const Key('add_mileage'),
+          leadingIcon: const Icon(Icons.speed),
+          onPressed: () => openRecordEditor(context, vehicle),
+          child: Text(l.addMileage),
+        ),
+        MenuItemButton(
+          key: const Key('add_maintenance'),
+          leadingIcon: const Icon(Icons.build_outlined),
+          onPressed: () =>
+              openRecordEditor(context, vehicle, kind: RecordKind.maintenance),
+          child: Text(l.addMaintenance),
+        ),
+      ],
+      builder: (context, menu, _) => FloatingActionButton(
+        key: const Key('add_record'),
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class _FirstVehicle extends StatelessWidget {
+  const _FirstVehicle();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: color),
+            Icon(
+              Icons.directions_car_outlined,
+              size: 56,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(height: 16),
-            Text(text, textAlign: TextAlign.center),
+            Text(l.firstVehicleTitle, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(l.firstVehicleBody, textAlign: TextAlign.center),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              key: const Key('first_vehicle'),
+              onPressed: () => openVehicleEditor(context),
+              icon: const Icon(Icons.add),
+              label: Text(l.addVehicle),
+            ),
           ],
         ),
       ),

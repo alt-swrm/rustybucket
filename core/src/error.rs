@@ -46,7 +46,6 @@ impl From<std::io::Error> for CoreError {
 }
 
 /// Why an input was rejected; the UI shows a localized message per variant.
-/// Grows with the domain (vehicles, records) from phase 2 on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InvalidReason {
     InvalidId,
@@ -54,6 +53,18 @@ pub enum InvalidReason {
     DuplicateName,
     /// A setting value outside its allowed range.
     OutOfRange,
+    /// Dates are `YYYY-MM-DD`.
+    InvalidDate,
+    /// Currency codes are three letters (ISO 4217).
+    InvalidCurrencyCode,
+    /// A maintenance type needs a distance or a time interval (or both).
+    IntervalRequired,
+    /// A maintenance record must cover at least one maintenance type.
+    MaintenanceTypeRequired,
+    /// Still referenced, e.g. a maintenance type that records use.
+    InUse,
+    /// A record refers to a maintenance type of another vehicle.
+    WrongVehicle,
 }
 
 impl From<InvalidReason> for CoreError {

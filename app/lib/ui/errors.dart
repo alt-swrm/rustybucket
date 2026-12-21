@@ -27,4 +27,10 @@ String describeInvalid(AppLocalizations l, InvalidReason r) => switch (r) {
   InvalidReason.emptyName => l.invalidEmptyName,
   InvalidReason.duplicateName => l.invalidDuplicateName,
   InvalidReason.outOfRange => l.invalidOutOfRange,
+  InvalidReason.invalidDate => l.invalidDate,
+  InvalidReason.invalidCurrencyCode => l.invalidCurrencyCode,
+  InvalidReason.intervalRequired => l.invalidIntervalRequired,
+  InvalidReason.maintenanceTypeRequired => l.invalidMaintenanceTypeRequired,
+  InvalidReason.wrongVehicle => l.invalidWrongVehicle,
+  InvalidReason.inUse => l.invalidInUse,
 };

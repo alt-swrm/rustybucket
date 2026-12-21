@@ -33,7 +33,6 @@ sealed class CoreError with _$CoreError implements FrbException {
 }
 
 /// Why an input was rejected; the UI shows a localized message per variant.
-/// Grows with the domain (vehicles, records) from phase 2 on.
 enum InvalidReason {
   invalidId,
   emptyName,
@@ -41,4 +40,22 @@ enum InvalidReason {
 
   /// A setting value outside its allowed range.
   outOfRange,
+
+  /// Dates are `YYYY-MM-DD`.
+  invalidDate,
+
+  /// Currency codes are three letters (ISO 4217).
+  invalidCurrencyCode,
+
+  /// A maintenance type needs a distance or a time interval (or both).
+  intervalRequired,
+
+  /// A maintenance record must cover at least one maintenance type.
+  maintenanceTypeRequired,
+
+  /// Still referenced, e.g. a maintenance type that records use.
+  inUse,
+
+  /// A record refers to a maintenance type of another vehicle.
+  wrongVehicle,
 }

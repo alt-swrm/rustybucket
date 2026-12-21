@@ -6,13 +6,20 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/maintenance.dart';
+import 'api/record.dart';
 import 'api/settings.dart';
 import 'api/system.dart';
 import 'api/vault.dart';
+import 'api/vehicle.dart';
 
 import 'dart:async';
 import 'dart:convert';
 
+import 'domain/forecast.dart';
+import 'domain/maintenance.dart';
+import 'domain/record.dart';
+import 'domain/vehicle.dart';
 import 'error.dart';
 import 'frb_generated.dart';
 
@@ -29,10 +36,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   });
 
   @protected
+  Map<String, String> dco_decode_Map_String_String_None(dynamic raw);
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_i_32(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  MaintenanceTypeInput dco_decode_box_autoadd_maintenance_type_input(
+    dynamic raw,
+  );
+
+  @protected
+  OdometerConflict dco_decode_box_autoadd_odometer_conflict(dynamic raw);
+
+  @protected
+  RecordInput dco_decode_box_autoadd_record_input(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  VehicleInput dco_decode_box_autoadd_vehicle_input(dynamic raw);
 
   @protected
   CoreError dco_decode_core_error(dynamic raw);
@@ -41,16 +77,97 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoreInfo dco_decode_core_info(dynamic raw);
 
   @protected
+  DistanceUnit dco_decode_distance_unit(dynamic raw);
+
+  @protected
+  DueItem dco_decode_due_item(dynamic raw);
+
+  @protected
+  DueStatus dco_decode_due_status(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
+  Forecast dco_decode_forecast(dynamic raw);
+
+  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
   InvalidReason dco_decode_invalid_reason(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<DueItem> dco_decode_list_due_item(dynamic raw);
+
+  @protected
+  List<MaintenanceType> dco_decode_list_maintenance_type(dynamic raw);
+
+  @protected
+  List<Preset> dco_decode_list_preset(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<Record> dco_decode_list_record(dynamic raw);
+
+  @protected
+  List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
+
+  @protected
+  List<Vehicle> dco_decode_list_vehicle(dynamic raw);
+
+  @protected
+  MaintenanceType dco_decode_maintenance_type(dynamic raw);
+
+  @protected
+  MaintenanceTypeInput dco_decode_maintenance_type_input(dynamic raw);
+
+  @protected
+  OdometerConflict dco_decode_odometer_conflict(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  OdometerConflict? dco_decode_opt_box_autoadd_odometer_conflict(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  Preset dco_decode_preset(dynamic raw);
+
+  @protected
+  Record dco_decode_record(dynamic raw);
+
+  @protected
+  RecordInput dco_decode_record_input(dynamic raw);
+
+  @protected
+  RecordKind dco_decode_record_kind(dynamic raw);
+
+  @protected
+  (String, String) dco_decode_record_string_string(dynamic raw);
 
   @protected
   SecretKind dco_decode_secret_kind(dynamic raw);
@@ -71,10 +188,51 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   VaultStatus dco_decode_vault_status(dynamic raw);
 
   @protected
+  Vehicle dco_decode_vehicle(dynamic raw);
+
+  @protected
+  VehicleInput dco_decode_vehicle_input(dynamic raw);
+
+  @protected
+  Map<String, String> sse_decode_Map_String_String_None(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  MaintenanceTypeInput sse_decode_box_autoadd_maintenance_type_input(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  OdometerConflict sse_decode_box_autoadd_odometer_conflict(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RecordInput sse_decode_box_autoadd_record_input(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  VehicleInput sse_decode_box_autoadd_vehicle_input(
+    SseDeserializer deserializer,
+  );
 
   @protected
   CoreError sse_decode_core_error(SseDeserializer deserializer);
@@ -83,16 +241,107 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoreInfo sse_decode_core_info(SseDeserializer deserializer);
 
   @protected
+  DistanceUnit sse_decode_distance_unit(SseDeserializer deserializer);
+
+  @protected
+  DueItem sse_decode_due_item(SseDeserializer deserializer);
+
+  @protected
+  DueStatus sse_decode_due_status(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  Forecast sse_decode_forecast(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
   InvalidReason sse_decode_invalid_reason(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<DueItem> sse_decode_list_due_item(SseDeserializer deserializer);
+
+  @protected
+  List<MaintenanceType> sse_decode_list_maintenance_type(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<Preset> sse_decode_list_preset(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<Record> sse_decode_list_record(SseDeserializer deserializer);
+
+  @protected
+  List<(String, String)> sse_decode_list_record_string_string(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<Vehicle> sse_decode_list_vehicle(SseDeserializer deserializer);
+
+  @protected
+  MaintenanceType sse_decode_maintenance_type(SseDeserializer deserializer);
+
+  @protected
+  MaintenanceTypeInput sse_decode_maintenance_type_input(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  OdometerConflict sse_decode_odometer_conflict(SseDeserializer deserializer);
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  OdometerConflict? sse_decode_opt_box_autoadd_odometer_conflict(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  Preset sse_decode_preset(SseDeserializer deserializer);
+
+  @protected
+  Record sse_decode_record(SseDeserializer deserializer);
+
+  @protected
+  RecordInput sse_decode_record_input(SseDeserializer deserializer);
+
+  @protected
+  RecordKind sse_decode_record_kind(SseDeserializer deserializer);
+
+  @protected
+  (String, String) sse_decode_record_string_string(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SecretKind sse_decode_secret_kind(SseDeserializer deserializer);
@@ -113,10 +362,61 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   VaultStatus sse_decode_vault_status(SseDeserializer deserializer);
 
   @protected
+  Vehicle sse_decode_vehicle(SseDeserializer deserializer);
+
+  @protected
+  VehicleInput sse_decode_vehicle_input(SseDeserializer deserializer);
+
+  @protected
+  void sse_encode_Map_String_String_None(
+    Map<String, String> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_maintenance_type_input(
+    MaintenanceTypeInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_odometer_conflict(
+    OdometerConflict self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_record_input(
+    RecordInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_vehicle_input(
+    VehicleInput self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_core_error(CoreError self, SseSerializer serializer);
@@ -125,10 +425,43 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_core_info(CoreInfo self, SseSerializer serializer);
 
   @protected
+  void sse_encode_distance_unit(DistanceUnit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_due_item(DueItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_due_status(DueStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_forecast(Forecast self, SseSerializer serializer);
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
   void sse_encode_invalid_reason(InvalidReason self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_due_item(List<DueItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_maintenance_type(
+    List<MaintenanceType> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_preset(List<Preset> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
@@ -136,6 +469,78 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_record(List<Record> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_record_string_string(
+    List<(String, String)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_vehicle(List<Vehicle> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_maintenance_type(
+    MaintenanceType self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_maintenance_type_input(
+    MaintenanceTypeInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_odometer_conflict(
+    OdometerConflict self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_odometer_conflict(
+    OdometerConflict? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_preset(Preset self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record(Record self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_input(RecordInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_kind(RecordKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_string_string(
+    (String, String) self,
     SseSerializer serializer,
   );
 
@@ -156,6 +561,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_vault_status(VaultStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_vehicle(Vehicle self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_vehicle_input(VehicleInput self, SseSerializer serializer);
 }
 
 // Section: wire_class

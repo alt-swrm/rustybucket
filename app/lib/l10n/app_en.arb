@@ -105,8 +105,252 @@
   "enableFingerprintTitle": "Enable fingerprint unlock",
   "tabRecords": "Records",
   "invalidOutOfRange": "Value is out of range",
-  "recordsEmpty": "No records yet. Vehicles and records arrive in the next update.",
-  "reportsEmpty": "Upcoming maintenance and tracking totals will appear here.",
   "aboutCommit": "Commit",
-  "secretChanged": "PIN or password changed"
+  "secretChanged": "PIN or password changed",
+  "presetEngineOil": "Engine oil & filter",
+  "presetAirFilter": "Air filter",
+  "presetCabinFilter": "Cabin filter",
+  "presetFuelFilter": "Fuel filter",
+  "presetSparkPlugs": "Spark plugs",
+  "presetBrakeFluid": "Brake fluid",
+  "presetBrakePads": "Brake pads",
+  "presetCoolant": "Coolant",
+  "presetTransmissionFluid": "Transmission fluid",
+  "presetTimingBelt": "Timing belt",
+  "vehicles": "Vehicles",
+  "addVehicle": "Add vehicle",
+  "editVehicle": "Edit vehicle",
+  "firstVehicleTitle": "Add your first vehicle",
+  "firstVehicleBody": "Records, maintenance and reports are kept per vehicle.",
+  "vehicleName": "Name",
+  "vehicleNameHint": "e.g. Family car",
+  "vehicleMake": "Make",
+  "vehicleModel": "Model",
+  "vehicleYear": "Year",
+  "vehiclePlate": "Licence plate",
+  "vehicleVin": "VIN",
+  "distanceUnit": "Distance unit",
+  "unitKm": "km",
+  "unitMi": "mi",
+  "distanceUnitFixed": "Can't be changed later",
+  "currency": "Currency",
+  "currencyHint": "Three letters, e.g. EUR",
+  "presetTypesTitle": "Maintenance to track",
+  "presetTypesHint": "Intervals can be adjusted later in Maintenance types.",
+  "archive": "Archive",
+  "unarchive": "Restore from archive",
+  "archived": "Archived",
+  "delete": "Delete",
+  "deleteNamed": "Delete {name}?",
+  "@deleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteVehicleBody": "All its records and maintenance types will be deleted.",
+  "maintenanceTypes": "Maintenance types",
+  "addMaintenanceType": "Add maintenance type",
+  "editMaintenanceType": "Edit maintenance type",
+  "intervalDistance": "Every ({unit})",
+  "@intervalDistance": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "intervalMonths": "Every (months)",
+  "intervalHint": "Fill in one or both: whichever comes first",
+  "lastDoneBeforeApp": "Last done before the app",
+  "lastDoneBeforeAppHint": "If it was done before your first record here",
+  "date": "Date",
+  "odometerUnit": "Odometer ({unit})",
+  "@odometerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "clear": "Clear",
+  "everyDistance": "every {distance} {unit}",
+  "@everyDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "everyMonths": "{count, plural, =1{every month} other{every {count} months}}",
+  "@everyMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orSeparator": " or ",
+  "addMileage": "Add mileage",
+  "addMaintenance": "Add maintenance",
+  "editRecord": "Edit record",
+  "recordKindMileage": "Mileage",
+  "recordKindMaintenance": "Maintenance",
+  "odometerRequired": "Enter the odometer reading",
+  "whatWasDone": "What was done",
+  "costIn": "Cost ({currency})",
+  "@costIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "notes": "Notes",
+  "invalidNumber": "Enter a number",
+  "noRecords": "No records yet. Add your current mileage or a service.",
+  "deleteRecordTitle": "Delete this record?",
+  "odometerConflictTitle": "Check the odometer",
+  "odometerConflictEarlier": "On {date} the odometer showed {odometer}, more than this reading.",
+  "@odometerConflictEarlier": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "odometer": {
+        "type": "String"
+      }
+    }
+  },
+  "odometerConflictLater": "On {date} the odometer showed {odometer}, less than this reading.",
+  "@odometerConflictLater": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "odometer": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAnyway": "Save anyway",
+  "noMaintenanceTypes": "This vehicle has no maintenance types yet.",
+  "latestReading": "Last reading",
+  "estimatedNow": "Estimated now",
+  "drivingRate": "Driving",
+  "perMonth": "{distance} {unit}/month",
+  "@perMonth": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughData": "Add mileage over at least two weeks to predict dates from distance.",
+  "statusOverdue": "Overdue",
+  "statusDueSoon": "Due soon",
+  "statusUnknown": "When was it last done? Tap to set.",
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueAt": "at {odometer} {unit}",
+  "@dueAt": {
+    "placeholders": {
+      "odometer": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceLeft": "{distance} {unit} left",
+  "@distanceLeft": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceOver": "{distance} {unit} over",
+  "@distanceOver": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "inDays": "{count, plural, =0{today} =1{tomorrow} other{in {count} days}}",
+  "@inDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastDone": "Last: {date}, {odometer} {unit}",
+  "@lastDone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "odometer": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDoneDate": "Last: {date}",
+  "@lastDoneDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDoneOdometer": "Last: {odometer} {unit}",
+  "@lastDoneOdometer": {
+    "placeholders": {
+      "odometer": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidDate": "Enter a valid date",
+  "invalidCurrencyCode": "Currency code is three letters",
+  "invalidIntervalRequired": "Enter a distance or a time interval",
+  "invalidMaintenanceTypeRequired": "Choose what was done",
+  "invalidWrongVehicle": "That maintenance type belongs to another vehicle",
+  "invalidInUse": "It's used by records. Archive it instead."
 }
