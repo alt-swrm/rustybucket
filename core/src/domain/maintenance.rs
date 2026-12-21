@@ -26,7 +26,7 @@ const PRESETS: &[(&str, Option<i64>, Option<u32>)] = &[
     ("air_filter", Some(20_000), Some(24)),
     ("cabin_filter", Some(15_000), Some(12)),
     ("fuel_filter", Some(40_000), Some(48)),
-    ("spark_plugs", Some(20_000), Some(24)),
+    ("spark_plugs", Some(60_000), Some(60)),
     ("brake_fluid", None, Some(24)),
     ("brake_pads", Some(30_000), None),
     ("coolant", Some(60_000), Some(60)),
@@ -268,7 +268,7 @@ mod tests {
         assert_eq!(t.len(), 1);
         assert_eq!(t[0].name, "Свічки");
         assert_eq!(t[0].system_key.as_deref(), Some("spark_plugs"));
-        assert_eq!((t[0].interval_distance, t[0].interval_months), (Some(20_000), Some(24)));
+        assert_eq!((t[0].interval_distance, t[0].interval_months), (Some(60_000), Some(60)));
     }
 
     #[test]

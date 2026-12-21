@@ -10,6 +10,7 @@ import 'api/maintenance.dart';
 import 'api/record.dart';
 import 'api/settings.dart';
 import 'api/system.dart';
+import 'api/tracking.dart';
 import 'api/vault.dart';
 import 'api/vehicle.dart';
 
@@ -19,6 +20,8 @@ import 'dart:convert';
 import 'domain/forecast.dart';
 import 'domain/maintenance.dart';
 import 'domain/record.dart';
+import 'domain/reminders.dart';
+import 'domain/tracking.dart';
 import 'domain/vehicle.dart';
 import 'error.dart';
 import 'frb_generated.dart';
@@ -65,6 +68,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordInput dco_decode_box_autoadd_record_input(dynamic raw);
 
   @protected
+  TrackedItemInput dco_decode_box_autoadd_tracked_item_input(dynamic raw);
+
+  @protected
+  TrackingEvent dco_decode_box_autoadd_tracking_event(dynamic raw);
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -101,13 +110,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InvalidReason dco_decode_invalid_reason(dynamic raw);
 
   @protected
+  ItemTotals dco_decode_item_totals(dynamic raw);
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
   List<DueItem> dco_decode_list_due_item(dynamic raw);
 
   @protected
+  List<ItemTotals> dco_decode_list_item_totals(dynamic raw);
+
+  @protected
+  List<MaintenanceReminder> dco_decode_list_maintenance_reminder(dynamic raw);
+
+  @protected
   List<MaintenanceType> dco_decode_list_maintenance_type(dynamic raw);
+
+  @protected
+  List<MileageReminder> dco_decode_list_mileage_reminder(dynamic raw);
 
   @protected
   List<Preset> dco_decode_list_preset(dynamic raw);
@@ -125,13 +146,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
 
   @protected
+  List<Span> dco_decode_list_span(dynamic raw);
+
+  @protected
+  List<TrackedItem> dco_decode_list_tracked_item(dynamic raw);
+
+  @protected
   List<Vehicle> dco_decode_list_vehicle(dynamic raw);
+
+  @protected
+  MaintenanceReminder dco_decode_maintenance_reminder(dynamic raw);
 
   @protected
   MaintenanceType dco_decode_maintenance_type(dynamic raw);
 
   @protected
   MaintenanceTypeInput dco_decode_maintenance_type_input(dynamic raw);
+
+  @protected
+  MileageReminder dco_decode_mileage_reminder(dynamic raw);
 
   @protected
   OdometerConflict dco_decode_odometer_conflict(dynamic raw);
@@ -152,6 +185,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OdometerConflict? dco_decode_opt_box_autoadd_odometer_conflict(dynamic raw);
 
   @protected
+  TrackingEvent? dco_decode_opt_box_autoadd_tracking_event(dynamic raw);
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -170,7 +206,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   (String, String) dco_decode_record_string_string(dynamic raw);
 
   @protected
+  Reminders dco_decode_reminders(dynamic raw);
+
+  @protected
   SecretKind dco_decode_secret_kind(dynamic raw);
+
+  @protected
+  Span dco_decode_span(dynamic raw);
+
+  @protected
+  TrackedItem dco_decode_tracked_item(dynamic raw);
+
+  @protected
+  TrackedItemInput dco_decode_tracked_item_input(dynamic raw);
+
+  @protected
+  TrackingAction dco_decode_tracking_action(dynamic raw);
+
+  @protected
+  TrackingEvent dco_decode_tracking_event(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -227,6 +281,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordInput sse_decode_box_autoadd_record_input(SseDeserializer deserializer);
 
   @protected
+  TrackedItemInput sse_decode_box_autoadd_tracked_item_input(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TrackingEvent sse_decode_box_autoadd_tracking_event(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -265,13 +329,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InvalidReason sse_decode_invalid_reason(SseDeserializer deserializer);
 
   @protected
+  ItemTotals sse_decode_item_totals(SseDeserializer deserializer);
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
   List<DueItem> sse_decode_list_due_item(SseDeserializer deserializer);
 
   @protected
+  List<ItemTotals> sse_decode_list_item_totals(SseDeserializer deserializer);
+
+  @protected
+  List<MaintenanceReminder> sse_decode_list_maintenance_reminder(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<MaintenanceType> sse_decode_list_maintenance_type(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MileageReminder> sse_decode_list_mileage_reminder(
     SseDeserializer deserializer,
   );
 
@@ -293,7 +373,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<Span> sse_decode_list_span(SseDeserializer deserializer);
+
+  @protected
+  List<TrackedItem> sse_decode_list_tracked_item(SseDeserializer deserializer);
+
+  @protected
   List<Vehicle> sse_decode_list_vehicle(SseDeserializer deserializer);
+
+  @protected
+  MaintenanceReminder sse_decode_maintenance_reminder(
+    SseDeserializer deserializer,
+  );
 
   @protected
   MaintenanceType sse_decode_maintenance_type(SseDeserializer deserializer);
@@ -302,6 +393,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MaintenanceTypeInput sse_decode_maintenance_type_input(
     SseDeserializer deserializer,
   );
+
+  @protected
+  MileageReminder sse_decode_mileage_reminder(SseDeserializer deserializer);
 
   @protected
   OdometerConflict sse_decode_odometer_conflict(SseDeserializer deserializer);
@@ -320,6 +414,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OdometerConflict? sse_decode_opt_box_autoadd_odometer_conflict(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TrackingEvent? sse_decode_opt_box_autoadd_tracking_event(
     SseDeserializer deserializer,
   );
 
@@ -344,7 +443,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  Reminders sse_decode_reminders(SseDeserializer deserializer);
+
+  @protected
   SecretKind sse_decode_secret_kind(SseDeserializer deserializer);
+
+  @protected
+  Span sse_decode_span(SseDeserializer deserializer);
+
+  @protected
+  TrackedItem sse_decode_tracked_item(SseDeserializer deserializer);
+
+  @protected
+  TrackedItemInput sse_decode_tracked_item_input(SseDeserializer deserializer);
+
+  @protected
+  TrackingAction sse_decode_tracking_action(SseDeserializer deserializer);
+
+  @protected
+  TrackingEvent sse_decode_tracking_event(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -410,6 +527,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_tracked_item_input(
+    TrackedItemInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_tracking_event(
+    TrackingEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -449,14 +578,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_invalid_reason(InvalidReason self, SseSerializer serializer);
 
   @protected
+  void sse_encode_item_totals(ItemTotals self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_due_item(List<DueItem> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_item_totals(
+    List<ItemTotals> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_maintenance_reminder(
+    List<MaintenanceReminder> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_maintenance_type(
     List<MaintenanceType> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_mileage_reminder(
+    List<MileageReminder> self,
     SseSerializer serializer,
   );
 
@@ -482,7 +632,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_span(List<Span> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_tracked_item(
+    List<TrackedItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_vehicle(List<Vehicle> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_maintenance_reminder(
+    MaintenanceReminder self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_maintenance_type(
@@ -493,6 +658,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_maintenance_type_input(
     MaintenanceTypeInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_mileage_reminder(
+    MileageReminder self,
     SseSerializer serializer,
   );
 
@@ -524,6 +695,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_tracking_event(
+    TrackingEvent? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
@@ -545,7 +722,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_reminders(Reminders self, SseSerializer serializer);
+
+  @protected
   void sse_encode_secret_kind(SecretKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_span(Span self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tracked_item(TrackedItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tracked_item_input(
+    TrackedItemInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_tracking_action(
+    TrackingAction self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_tracking_event(TrackingEvent self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);

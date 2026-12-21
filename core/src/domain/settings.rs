@@ -6,10 +6,14 @@ use crate::clock;
 use crate::error::{CoreResult, InvalidReason};
 
 const AUTO_LOCK_SECS: &str = "auto_lock_secs";
+const MILEAGE_REMINDER_DAYS: &str = "mileage_reminder_days";
 
 pub const DEFAULT_AUTO_LOCK_SECS: u32 = 60;
 /// One day; longer would defeat the point of locking.
 pub const MAX_AUTO_LOCK_SECS: u32 = 86_400;
+/// Ask for a reading when a vehicle has no record for this long; 0 = off.
+pub const DEFAULT_MILEAGE_REMINDER_DAYS: u32 = 30;
+pub const MAX_MILEAGE_REMINDER_DAYS: u32 = 365;
 
 fn get(conn: &Connection, key: &str) -> CoreResult<Option<String>> {
     Ok(conn
@@ -35,6 +39,17 @@ pub fn set_auto_lock_secs(conn: &Connection, secs: u32) -> CoreResult<()> {
         return Err(InvalidReason::OutOfRange.into());
     }
     set(conn, AUTO_LOCK_SECS, &secs.to_string())
+}
+
+pub fn mileage_reminder_days(conn: &Connection) -> CoreResult<u32> {
+    Ok(get(conn, MILEAGE_REMINDER_DAYS)?.and_then(|v| v.parse().ok()).unwrap_or(DEFAULT_MILEAGE_REMINDER_DAYS))
+}
+
+pub fn set_mileage_reminder_days(conn: &Connection, days: u32) -> CoreResult<()> {
+    if days > MAX_MILEAGE_REMINDER_DAYS {
+        return Err(InvalidReason::OutOfRange.into());
+    }
+    set(conn, MILEAGE_REMINDER_DAYS, &days.to_string())
 }
 
 #[cfg(test)]

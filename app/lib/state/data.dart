@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../src/rust/api/maintenance.dart' as maintenance_api;
 import '../src/rust/api/record.dart' as record_api;
+import '../src/rust/api/tracking.dart' as tracking_api;
 import '../src/rust/api/vehicle.dart' as vehicle_api;
 import '../src/rust/domain/forecast.dart';
 import '../src/rust/domain/maintenance.dart';
 import '../src/rust/domain/record.dart';
+import '../src/rust/domain/reminders.dart';
+import '../src/rust/domain/tracking.dart';
 import '../src/rust/domain/vehicle.dart';
 
 /// All vehicles, archived last.
@@ -52,6 +55,22 @@ final forecastProvider = FutureProvider.family<Forecast, String>(
   ),
 );
 
+final trackedItemsProvider = FutureProvider.family<List<TrackedItem>, String>(
+  (ref, vehicleId) => tracking_api.listTrackedItems(vehicleId: vehicleId),
+);
+
+final trackingTotalsProvider = FutureProvider.family<List<ItemTotals>, String>(
+  (ref, vehicleId) => tracking_api.trackingTotals(
+    vehicleId: vehicleId,
+    today: isoDate(DateTime.now()),
+  ),
+);
+
+/// Mileage and maintenance reminders across active vehicles.
+final remindersProvider = FutureProvider<Reminders>(
+  (ref) => tracking_api.getReminders(today: isoDate(DateTime.now())),
+);
+
 /// `YYYY-MM-DD` of a local date, the format the core uses.
 String isoDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}'
@@ -59,10 +78,13 @@ String isoDate(DateTime d) =>
 
 DateTime parseIsoDate(String s) => DateTime.parse(s);
 
-/// After any change: everything derived from vehicles, records or types.
+/// After any change: everything derived from vehicles, records, types or items.
 void invalidateData(WidgetRef ref) {
   ref.invalidate(vehiclesProvider);
   ref.invalidate(recordsProvider);
   ref.invalidate(maintenanceTypesProvider);
   ref.invalidate(forecastProvider);
+  ref.invalidate(trackedItemsProvider);
+  ref.invalidate(trackingTotalsProvider);
+  ref.invalidate(remindersProvider);
 }

@@ -56,6 +56,9 @@ enum InvalidReason {
   /// Still referenced, e.g. a maintenance type that records use.
   inUse,
 
-  /// A record refers to a maintenance type of another vehicle.
+  /// A record refers to a maintenance type or tracked item of another vehicle.
   wrongVehicle,
+
+  /// A tracking record must name the item installed or removed.
+  trackedItemRequired,
 }

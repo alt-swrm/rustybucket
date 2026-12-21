@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../platform/notifications.dart';
 import '../src/rust/domain/record.dart';
 import '../src/rust/domain/vehicle.dart';
 import '../state/data.dart';
@@ -32,6 +33,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final selected = ref.watch(selectedVehicleProvider);
     final vehicle = selected.value;
     final perVehicle = _tab < 2;
+    // Whenever the data behind reminders changes, replace the scheduled ones.
+    ref.listen(remindersProvider, (_, next) {
+      final r = next.value;
+      if (r != null) {
+        ReminderNotifications.instance.reschedule(r, l, DateTime.now());
+      }
+    });
 
     Widget vehicleBody(Widget Function(Vehicle) build) => switch (selected) {
       AsyncData(value: final v?) => build(v),
@@ -140,6 +148,13 @@ class _AddRecordButton extends StatelessWidget {
           onPressed: () =>
               openRecordEditor(context, vehicle, kind: RecordKind.maintenance),
           child: Text(l.addMaintenance),
+        ),
+        MenuItemButton(
+          key: const Key('add_tracking'),
+          leadingIcon: const Icon(Icons.swap_horiz),
+          onPressed: () =>
+              openRecordEditor(context, vehicle, kind: RecordKind.tracking),
+          child: Text(l.addTracking),
         ),
       ],
       builder: (context, menu, _) => FloatingActionButton(

@@ -33,4 +33,5 @@ String describeInvalid(AppLocalizations l, InvalidReason r) => switch (r) {
   InvalidReason.maintenanceTypeRequired => l.invalidMaintenanceTypeRequired,
   InvalidReason.wrongVehicle => l.invalidWrongVehicle,
   InvalidReason.inUse => l.invalidInUse,
+  InvalidReason.trackedItemRequired => l.invalidTrackedItemRequired,
 };

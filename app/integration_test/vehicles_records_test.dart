@@ -76,14 +76,57 @@ void main() {
     await settle();
     expect(find.text('Mileage'), findsOneWidget);
 
-    // Reports: spark plugs due at 70 000 km.
+    // Reports: spark plugs due at 110 000 km (every 60 000).
     await tester.tap(find.text('Reports'));
     await settle();
     expect(find.text('Spark plugs'), findsOneWidget);
-    expect(find.textContaining('at 70,000 km'), findsOneWidget);
+    expect(find.textContaining('at 110,000 km'), findsOneWidget);
     expect(find.textContaining('Add mileage over at least two weeks'), findsOneWidget);
     // Never-done presets ask for their last date.
     expect(find.textContaining('When was it last done?'), findsWidgets);
+
+    // Tracked items: summer and winter tyres from the suggestions.
+    await tester.tap(find.text('Settings'));
+    await settle();
+    await tester.tap(find.byKey(const Key('open_vehicles')));
+    await settle();
+    await tester.tap(find.byKey(const Key('vehicle_menu_Octavia')));
+    await settle();
+    await tester.tap(find.text('Tracked items'));
+    await settle();
+    await tester.tap(find.widgetWithText(ActionChip, 'Summer tyres'));
+    await settle();
+    await tester.tap(find.widgetWithText(ActionChip, 'Winter tyres'));
+    await settle();
+    expect(find.text('Winter tyres'), findsOneWidget);
+    // Only the roof rack is still suggested.
+    expect(find.byType(ActionChip), findsOneWidget);
+    await tester.pageBack();
+    await settle();
+    await tester.pageBack();
+    await settle();
+
+    // Winter tyres on at 50 000.
+    await tester.tap(find.text('Records'));
+    await settle();
+    await tester.tap(find.byKey(const Key('add_record')));
+    await settle();
+    await tester.tap(find.byKey(const Key('add_tracking')));
+    await settle();
+    await tester.enterText(find.byKey(const Key('record_odometer')), '50000');
+    await tester.tap(find.byKey(const Key('record_item')));
+    await settle();
+    await tester.tap(find.text('Winter tyres').last);
+    await settle();
+    await tester.tap(find.byKey(const Key('record_save')));
+    await settle();
+    expect(find.text('Winter tyres installed'), findsOneWidget);
+
+    // Reports: winter tyres on now; summer never on.
+    await tester.tap(find.text('Reports'));
+    await settle();
+    await tester.scrollUntilVisible(find.text('Winter tyres'), 200);
+    expect(find.textContaining('On now'), findsOneWidget);
 
     // A second vehicle appears in the switcher.
     await tester.tap(find.text('Settings'));

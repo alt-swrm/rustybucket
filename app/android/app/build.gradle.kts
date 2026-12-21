@@ -6,10 +6,12 @@ plugins {
 
 android {
     namespace = "dev.rustybucket.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = "29.0.14206865"
 
     compileOptions {
+        // Required by flutter_local_notifications (scheduled notifications).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -51,4 +53,5 @@ flutter {
 dependencies {
     // BiometricPrompt with CryptoObject (Keystore-bound biometric unlock).
     implementation("androidx.biometric:biometric:1.1.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

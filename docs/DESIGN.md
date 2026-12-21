@@ -62,8 +62,16 @@
 ## Phase 2 status (vehicles, records, forecast) — done 2026-12-21
 - Schema v002: `vehicle`, `maintenance_type` (per vehicle, interval distance and/or months, optional baseline "last done before the app"), `record` (kind mileage|maintenance, date, odometer, cost), `record_maintenance` (types a visit covers; travels with its record for sync).
 - Distances are stored in the vehicle's unit, fixed at creation. Costs are minor units (2 decimals assumed in the UI).
-- Presets (10 types, km/months) are seeded per vehicle with localized names; miles are rounded to 500.
+- Presets (10 types, km/months) are seeded per vehicle with localized names; miles are rounded to 500. Spark plugs default to 60 000 km / 60 months (iridium/platinum, the common modern value).
 - Odometer check: a reading that's below an earlier day's or above a later day's needs confirmation; same-day readings are free.
 - Forecast: least-squares rate over the last 365 days (fallback: all history; needs ≥14 days span). Due = sooner of last+months and the date the rate reaches last+distance. Status: overdue / due soon (≤30 days or ≤1000 units) / ok / unknown (never done, no baseline).
 - UI: vehicle switcher, Records tab (add mileage / maintenance, edit, delete), Reports tab (summary + due list), Settings → Vehicles → Maintenance types.
 - Tests: `tool/test_all.sh`.
+
+## Phase 3 status (tracking, reminders) — done 2026-12-21
+- Schema v003: `record` rebuilt to allow kinds tracking, fuel, expense (migrations run with foreign keys off and check references before commit); `tracked_item` (name, slot, initial distance); `tracking_event` (record → item, install|remove).
+- Items sharing a slot (e.g. Tyres) exclude each other: installing winter tyres closes the summer span at that reading. Duplicate installs and removals of an item that isn't on are ignored. An open span runs to today's estimated odometer.
+- Totals per item: distance (incl. distance before the app), days, and every span; shown on Reports under Tracking.
+- Mileage reminder: setting `mileage_reminder_days` (default 30, 0 = off); due when the latest record (or vehicle creation) is older. In-app banner on Records.
+- Notifications (Android only, device setting, default on): rescheduled whenever reminder data changes while unlocked; one for mileage (earliest due, at 10:00, at least tomorrow), one for maintenance (7 days before the earliest non-overdue due date). Generic text: nothing about the vehicle on the lock screen. Desktop: banners only.
+- Android compileSdk 37 (flutter_local_notifications 23), core library desugaring.

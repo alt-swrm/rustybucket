@@ -5,5 +5,6 @@ pub mod maintenance;
 pub mod record;
 pub mod settings;
 pub mod system;
+pub mod tracking;
 pub mod vault;
 pub mod vehicle;

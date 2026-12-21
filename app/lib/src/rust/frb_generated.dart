@@ -7,6 +7,7 @@ import 'api/maintenance.dart';
 import 'api/record.dart';
 import 'api/settings.dart';
 import 'api/system.dart';
+import 'api/tracking.dart';
 import 'api/vault.dart';
 import 'api/vehicle.dart';
 
@@ -16,6 +17,8 @@ import 'dart:convert';
 import 'domain/forecast.dart';
 import 'domain/maintenance.dart';
 import 'domain/record.dart';
+import 'domain/reminders.dart';
+import 'domain/tracking.dart';
 import 'domain/vehicle.dart';
 import 'error.dart';
 import 'frb_generated.dart';
@@ -81,7 +84,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1959969610;
+  int get rustContentHash => 1669521751;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -109,6 +112,11 @@ abstract class RustLibApi extends BaseApi {
 
   Future<Record> crateApiRecordCreateRecord({required RecordInput input});
 
+  Future<TrackedItem> crateApiTrackingCreateTrackedItem({
+    required String vehicleId,
+    required TrackedItemInput input,
+  });
+
   Future<Vehicle> crateApiVehicleCreateVehicle({
     required VehicleInput input,
     required Map<String, String> presetNames,
@@ -118,9 +126,15 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiRecordDeleteRecord({required String id});
 
+  Future<void> crateApiTrackingDeleteTrackedItem({required String id});
+
   Future<void> crateApiVehicleDeleteVehicle({required String id});
 
   Future<int> crateApiSettingsGetAutoLockSecs();
+
+  Future<int> crateApiSettingsGetMileageReminderDays();
+
+  Future<Reminders> crateApiTrackingGetReminders({required String today});
 
   Future<void> crateApiSystemInitApp();
 
@@ -129,6 +143,10 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<List<Record>> crateApiRecordListRecords({required String vehicleId});
+
+  Future<List<TrackedItem>> crateApiTrackingListTrackedItems({
+    required String vehicleId,
+  });
 
   Future<List<Vehicle>> crateApiVehicleListVehicles();
 
@@ -146,9 +164,21 @@ abstract class RustLibApi extends BaseApi {
     required bool archived,
   });
 
+  Future<void> crateApiSettingsSetMileageReminderDays({required int days});
+
+  Future<void> crateApiTrackingSetTrackedItemArchived({
+    required String id,
+    required bool archived,
+  });
+
   Future<void> crateApiVehicleSetVehicleArchived({
     required String id,
     required bool archived,
+  });
+
+  Future<List<ItemTotals>> crateApiTrackingTrackingTotals({
+    required String vehicleId,
+    required String today,
   });
 
   Future<MaintenanceType> crateApiMaintenanceUpdateMaintenanceType({
@@ -159,6 +189,11 @@ abstract class RustLibApi extends BaseApi {
   Future<Record> crateApiRecordUpdateRecord({
     required String id,
     required RecordInput input,
+  });
+
+  Future<TrackedItem> crateApiTrackingUpdateTrackedItem({
+    required String id,
+    required TrackedItemInput input,
   });
 
   Future<Vehicle> crateApiVehicleUpdateVehicle({
@@ -345,6 +380,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "create_record", argNames: ["input"]);
 
   @override
+  Future<TrackedItem> crateApiTrackingCreateTrackedItem({
+    required String vehicleId,
+    required TrackedItemInput input,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(vehicleId, serializer);
+          sse_encode_box_autoadd_tracked_item_input(input, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_tracked_item,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiTrackingCreateTrackedItemConstMeta,
+        argValues: [vehicleId, input],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTrackingCreateTrackedItemConstMeta =>
+      const TaskConstMeta(
+        debugName: "create_tracked_item",
+        argNames: ["vehicleId", "input"],
+      );
+
+  @override
   Future<Vehicle> crateApiVehicleCreateVehicle({
     required VehicleInput input,
     required Map<String, String> presetNames,
@@ -358,7 +428,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -389,7 +459,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -420,7 +490,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -439,6 +509,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "delete_record", argNames: ["id"]);
 
   @override
+  Future<void> crateApiTrackingDeleteTrackedItem({required String id}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiTrackingDeleteTrackedItemConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTrackingDeleteTrackedItemConstMeta =>
+      const TaskConstMeta(debugName: "delete_tracked_item", argNames: ["id"]);
+
+  @override
   Future<void> crateApiVehicleDeleteVehicle({required String id}) {
     return handler.executeNormal(
       NormalTask(
@@ -448,7 +546,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 10,
             port: port_,
           );
         },
@@ -475,7 +573,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 11,
             port: port_,
           );
         },
@@ -494,6 +592,61 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "get_auto_lock_secs", argNames: []);
 
   @override
+  Future<int> crateApiSettingsGetMileageReminderDays() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiSettingsGetMileageReminderDaysConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSettingsGetMileageReminderDaysConstMeta =>
+      const TaskConstMeta(debugName: "get_mileage_reminder_days", argNames: []);
+
+  @override
+  Future<Reminders> crateApiTrackingGetReminders({required String today}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(today, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_reminders,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiTrackingGetRemindersConstMeta,
+        argValues: [today],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTrackingGetRemindersConstMeta =>
+      const TaskConstMeta(debugName: "get_reminders", argNames: ["today"]);
+
+  @override
   Future<void> crateApiSystemInitApp() {
     return handler.executeNormal(
       NormalTask(
@@ -502,7 +655,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 14,
             port: port_,
           );
         },
@@ -532,7 +685,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 15,
             port: port_,
           );
         },
@@ -563,7 +716,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 16,
             port: port_,
           );
         },
@@ -582,6 +735,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "list_records", argNames: ["vehicleId"]);
 
   @override
+  Future<List<TrackedItem>> crateApiTrackingListTrackedItems({
+    required String vehicleId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(vehicleId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 17,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_tracked_item,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiTrackingListTrackedItemsConstMeta,
+        argValues: [vehicleId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTrackingListTrackedItemsConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_tracked_items",
+        argNames: ["vehicleId"],
+      );
+
+  @override
   Future<List<Vehicle>> crateApiVehicleListVehicles() {
     return handler.executeNormal(
       NormalTask(
@@ -590,7 +776,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 18,
             port: port_,
           );
         },
@@ -622,7 +808,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 19,
             port: port_,
           );
         },
@@ -649,7 +835,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_preset,
@@ -675,7 +861,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 21,
             port: port_,
           );
         },
@@ -707,7 +893,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 22,
             port: port_,
           );
         },
@@ -729,6 +915,72 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiSettingsSetMileageReminderDays({required int days}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(days, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiSettingsSetMileageReminderDaysConstMeta,
+        argValues: [days],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSettingsSetMileageReminderDaysConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_mileage_reminder_days",
+        argNames: ["days"],
+      );
+
+  @override
+  Future<void> crateApiTrackingSetTrackedItemArchived({
+    required String id,
+    required bool archived,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(id, serializer);
+          sse_encode_bool(archived, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 24,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiTrackingSetTrackedItemArchivedConstMeta,
+        argValues: [id, archived],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTrackingSetTrackedItemArchivedConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_tracked_item_archived",
+        argNames: ["id", "archived"],
+      );
+
+  @override
   Future<void> crateApiVehicleSetVehicleArchived({
     required String id,
     required bool archived,
@@ -742,7 +994,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 25,
             port: port_,
           );
         },
@@ -764,6 +1016,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<ItemTotals>> crateApiTrackingTrackingTotals({
+    required String vehicleId,
+    required String today,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(vehicleId, serializer);
+          sse_encode_String(today, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 26,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_item_totals,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiTrackingTrackingTotalsConstMeta,
+        argValues: [vehicleId, today],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTrackingTrackingTotalsConstMeta =>
+      const TaskConstMeta(
+        debugName: "tracking_totals",
+        argNames: ["vehicleId", "today"],
+      );
+
+  @override
   Future<MaintenanceType> crateApiMaintenanceUpdateMaintenanceType({
     required String id,
     required MaintenanceTypeInput input,
@@ -777,7 +1064,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 27,
             port: port_,
           );
         },
@@ -812,7 +1099,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 28,
             port: port_,
           );
         },
@@ -833,6 +1120,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  Future<TrackedItem> crateApiTrackingUpdateTrackedItem({
+    required String id,
+    required TrackedItemInput input,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(id, serializer);
+          sse_encode_box_autoadd_tracked_item_input(input, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_tracked_item,
+          decodeErrorData: sse_decode_core_error,
+        ),
+        constMeta: kCrateApiTrackingUpdateTrackedItemConstMeta,
+        argValues: [id, input],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTrackingUpdateTrackedItemConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_tracked_item",
+        argNames: ["id", "input"],
+      );
+
+  @override
   Future<Vehicle> crateApiVehicleUpdateVehicle({
     required String id,
     required VehicleInput input,
@@ -846,7 +1168,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 30,
             port: port_,
           );
         },
@@ -873,7 +1195,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -903,7 +1225,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 32,
             port: port_,
           );
         },
@@ -940,7 +1262,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 33,
             port: port_,
           );
         },
@@ -969,7 +1291,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 34,
             port: port_,
           );
         },
@@ -996,7 +1318,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1020,7 +1342,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -1042,7 +1364,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1067,7 +1389,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1098,7 +1420,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1130,7 +1452,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1165,7 +1487,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1200,7 +1522,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1278,6 +1600,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RecordInput dco_decode_box_autoadd_record_input(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_record_input(raw);
+  }
+
+  @protected
+  TrackedItemInput dco_decode_box_autoadd_tracked_item_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_tracked_item_input(raw);
+  }
+
+  @protected
+  TrackingEvent dco_decode_box_autoadd_tracking_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_tracking_event(raw);
   }
 
   @protected
@@ -1423,6 +1757,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ItemTotals dco_decode_item_totals(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ItemTotals(
+      item: dco_decode_tracked_item(arr[0]),
+      installed: dco_decode_bool(arr[1]),
+      totalDistance: dco_decode_i_64(arr[2]),
+      totalDays: dco_decode_i_64(arr[3]),
+      spans: dco_decode_list_span(arr[4]),
+    );
+  }
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
@@ -1435,9 +1784,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ItemTotals> dco_decode_list_item_totals(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_item_totals).toList();
+  }
+
+  @protected
+  List<MaintenanceReminder> dco_decode_list_maintenance_reminder(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_maintenance_reminder).toList();
+  }
+
+  @protected
   List<MaintenanceType> dco_decode_list_maintenance_type(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_maintenance_type).toList();
+  }
+
+  @protected
+  List<MileageReminder> dco_decode_list_mileage_reminder(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_mileage_reminder).toList();
   }
 
   @protected
@@ -1471,9 +1838,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<Span> dco_decode_list_span(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_span).toList();
+  }
+
+  @protected
+  List<TrackedItem> dco_decode_list_tracked_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_tracked_item).toList();
+  }
+
+  @protected
   List<Vehicle> dco_decode_list_vehicle(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_vehicle).toList();
+  }
+
+  @protected
+  MaintenanceReminder dco_decode_maintenance_reminder(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return MaintenanceReminder(
+      vehicleId: dco_decode_String(arr[0]),
+      vehicleName: dco_decode_String(arr[1]),
+      typeId: dco_decode_String(arr[2]),
+      typeName: dco_decode_String(arr[3]),
+      dueDate: dco_decode_String(arr[4]),
+      status: dco_decode_due_status(arr[5]),
+    );
   }
 
   @protected
@@ -1507,6 +1902,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       intervalMonths: dco_decode_opt_box_autoadd_u_32(arr[2]),
       baselineDate: dco_decode_opt_String(arr[3]),
       baselineOdometer: dco_decode_opt_box_autoadd_i_64(arr[4]),
+    );
+  }
+
+  @protected
+  MileageReminder dco_decode_mileage_reminder(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return MileageReminder(
+      vehicleId: dco_decode_String(arr[0]),
+      vehicleName: dco_decode_String(arr[1]),
+      lastDate: dco_decode_opt_String(arr[2]),
+      dueDate: dco_decode_String(arr[3]),
+      due: dco_decode_bool(arr[4]),
     );
   }
 
@@ -1554,6 +1964,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TrackingEvent? dco_decode_opt_box_autoadd_tracking_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_tracking_event(raw);
+  }
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
@@ -1576,8 +1992,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Record dco_decode_record(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return Record(
       id: dco_decode_String(arr[0]),
       vehicleId: dco_decode_String(arr[1]),
@@ -1587,6 +2003,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       cost: dco_decode_opt_box_autoadd_i_64(arr[5]),
       notes: dco_decode_String(arr[6]),
       typeIds: dco_decode_list_String(arr[7]),
+      tracking: dco_decode_opt_box_autoadd_tracking_event(arr[8]),
     );
   }
 
@@ -1594,8 +2011,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RecordInput dco_decode_record_input(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return RecordInput(
       vehicleId: dco_decode_String(arr[0]),
       kind: dco_decode_record_kind(arr[1]),
@@ -1604,6 +2021,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       cost: dco_decode_opt_box_autoadd_i_64(arr[4]),
       notes: dco_decode_String(arr[5]),
       typeIds: dco_decode_list_String(arr[6]),
+      tracking: dco_decode_opt_box_autoadd_tracking_event(arr[7]),
     );
   }
 
@@ -1624,9 +2042,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Reminders dco_decode_reminders(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return Reminders(
+      mileage: dco_decode_list_mileage_reminder(arr[0]),
+      maintenance: dco_decode_list_maintenance_reminder(arr[1]),
+    );
+  }
+
+  @protected
   SecretKind dco_decode_secret_kind(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return SecretKind.values[raw as int];
+  }
+
+  @protected
+  Span dco_decode_span(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return Span(
+      startDate: dco_decode_String(arr[0]),
+      startOdometer: dco_decode_i_64(arr[1]),
+      endDate: dco_decode_opt_String(arr[2]),
+      endOdometer: dco_decode_opt_box_autoadd_i_64(arr[3]),
+      distance: dco_decode_i_64(arr[4]),
+      days: dco_decode_i_64(arr[5]),
+    );
+  }
+
+  @protected
+  TrackedItem dco_decode_tracked_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return TrackedItem(
+      id: dco_decode_String(arr[0]),
+      vehicleId: dco_decode_String(arr[1]),
+      name: dco_decode_String(arr[2]),
+      slot: dco_decode_opt_String(arr[3]),
+      initialDistance: dco_decode_i_64(arr[4]),
+      archived: dco_decode_bool(arr[5]),
+    );
+  }
+
+  @protected
+  TrackedItemInput dco_decode_tracked_item_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return TrackedItemInput(
+      name: dco_decode_String(arr[0]),
+      slot: dco_decode_opt_String(arr[1]),
+      initialDistance: dco_decode_i_64(arr[2]),
+    );
+  }
+
+  @protected
+  TrackingAction dco_decode_tracking_action(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TrackingAction.values[raw as int];
+  }
+
+  @protected
+  TrackingEvent dco_decode_tracking_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return TrackingEvent(
+      itemId: dco_decode_String(arr[0]),
+      action: dco_decode_tracking_action(arr[1]),
+    );
   }
 
   @protected
@@ -1769,6 +2262,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_record_input(deserializer));
+  }
+
+  @protected
+  TrackedItemInput sse_decode_box_autoadd_tracked_item_input(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_tracked_item_input(deserializer));
+  }
+
+  @protected
+  TrackingEvent sse_decode_box_autoadd_tracking_event(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_tracking_event(deserializer));
   }
 
   @protected
@@ -1940,6 +2449,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ItemTotals sse_decode_item_totals(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_item = sse_decode_tracked_item(deserializer);
+    var var_installed = sse_decode_bool(deserializer);
+    var var_totalDistance = sse_decode_i_64(deserializer);
+    var var_totalDays = sse_decode_i_64(deserializer);
+    var var_spans = sse_decode_list_span(deserializer);
+    return ItemTotals(
+      item: var_item,
+      installed: var_installed,
+      totalDistance: var_totalDistance,
+      totalDays: var_totalDays,
+      spans: var_spans,
+    );
+  }
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1964,6 +2490,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ItemTotals> sse_decode_list_item_totals(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ItemTotals>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_item_totals(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<MaintenanceReminder> sse_decode_list_maintenance_reminder(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <MaintenanceReminder>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_maintenance_reminder(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<MaintenanceType> sse_decode_list_maintenance_type(
     SseDeserializer deserializer,
   ) {
@@ -1973,6 +2525,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <MaintenanceType>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_maintenance_type(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<MileageReminder> sse_decode_list_mileage_reminder(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <MileageReminder>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_mileage_reminder(deserializer));
     }
     return ans_;
   }
@@ -2030,6 +2596,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<Span> sse_decode_list_span(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Span>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_span(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<TrackedItem> sse_decode_list_tracked_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <TrackedItem>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_tracked_item(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<Vehicle> sse_decode_list_vehicle(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2039,6 +2629,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       ans_.add(sse_decode_vehicle(deserializer));
     }
     return ans_;
+  }
+
+  @protected
+  MaintenanceReminder sse_decode_maintenance_reminder(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_vehicleId = sse_decode_String(deserializer);
+    var var_vehicleName = sse_decode_String(deserializer);
+    var var_typeId = sse_decode_String(deserializer);
+    var var_typeName = sse_decode_String(deserializer);
+    var var_dueDate = sse_decode_String(deserializer);
+    var var_status = sse_decode_due_status(deserializer);
+    return MaintenanceReminder(
+      vehicleId: var_vehicleId,
+      vehicleName: var_vehicleName,
+      typeId: var_typeId,
+      typeName: var_typeName,
+      dueDate: var_dueDate,
+      status: var_status,
+    );
   }
 
   @protected
@@ -2082,6 +2693,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       intervalMonths: var_intervalMonths,
       baselineDate: var_baselineDate,
       baselineOdometer: var_baselineOdometer,
+    );
+  }
+
+  @protected
+  MileageReminder sse_decode_mileage_reminder(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_vehicleId = sse_decode_String(deserializer);
+    var var_vehicleName = sse_decode_String(deserializer);
+    var var_lastDate = sse_decode_opt_String(deserializer);
+    var var_dueDate = sse_decode_String(deserializer);
+    var var_due = sse_decode_bool(deserializer);
+    return MileageReminder(
+      vehicleId: var_vehicleId,
+      vehicleName: var_vehicleName,
+      lastDate: var_lastDate,
+      dueDate: var_dueDate,
+      due: var_due,
     );
   }
 
@@ -2156,6 +2784,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TrackingEvent? sse_decode_opt_box_autoadd_tracking_event(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_tracking_event(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2190,6 +2831,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_cost = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_notes = sse_decode_String(deserializer);
     var var_typeIds = sse_decode_list_String(deserializer);
+    var var_tracking = sse_decode_opt_box_autoadd_tracking_event(deserializer);
     return Record(
       id: var_id,
       vehicleId: var_vehicleId,
@@ -2199,6 +2841,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       cost: var_cost,
       notes: var_notes,
       typeIds: var_typeIds,
+      tracking: var_tracking,
     );
   }
 
@@ -2212,6 +2855,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_cost = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_notes = sse_decode_String(deserializer);
     var var_typeIds = sse_decode_list_String(deserializer);
+    var var_tracking = sse_decode_opt_box_autoadd_tracking_event(deserializer);
     return RecordInput(
       vehicleId: var_vehicleId,
       kind: var_kind,
@@ -2220,6 +2864,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       cost: var_cost,
       notes: var_notes,
       typeIds: var_typeIds,
+      tracking: var_tracking,
     );
   }
 
@@ -2241,10 +2886,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Reminders sse_decode_reminders(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_mileage = sse_decode_list_mileage_reminder(deserializer);
+    var var_maintenance = sse_decode_list_maintenance_reminder(deserializer);
+    return Reminders(mileage: var_mileage, maintenance: var_maintenance);
+  }
+
+  @protected
   SecretKind sse_decode_secret_kind(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return SecretKind.values[inner];
+  }
+
+  @protected
+  Span sse_decode_span(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_startDate = sse_decode_String(deserializer);
+    var var_startOdometer = sse_decode_i_64(deserializer);
+    var var_endDate = sse_decode_opt_String(deserializer);
+    var var_endOdometer = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_distance = sse_decode_i_64(deserializer);
+    var var_days = sse_decode_i_64(deserializer);
+    return Span(
+      startDate: var_startDate,
+      startOdometer: var_startOdometer,
+      endDate: var_endDate,
+      endOdometer: var_endOdometer,
+      distance: var_distance,
+      days: var_days,
+    );
+  }
+
+  @protected
+  TrackedItem sse_decode_tracked_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_vehicleId = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_slot = sse_decode_opt_String(deserializer);
+    var var_initialDistance = sse_decode_i_64(deserializer);
+    var var_archived = sse_decode_bool(deserializer);
+    return TrackedItem(
+      id: var_id,
+      vehicleId: var_vehicleId,
+      name: var_name,
+      slot: var_slot,
+      initialDistance: var_initialDistance,
+      archived: var_archived,
+    );
+  }
+
+  @protected
+  TrackedItemInput sse_decode_tracked_item_input(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_slot = sse_decode_opt_String(deserializer);
+    var var_initialDistance = sse_decode_i_64(deserializer);
+    return TrackedItemInput(
+      name: var_name,
+      slot: var_slot,
+      initialDistance: var_initialDistance,
+    );
+  }
+
+  @protected
+  TrackingAction sse_decode_tracking_action(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return TrackingAction.values[inner];
+  }
+
+  @protected
+  TrackingEvent sse_decode_tracking_event(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_itemId = sse_decode_String(deserializer);
+    var var_action = sse_decode_tracking_action(deserializer);
+    return TrackingEvent(itemId: var_itemId, action: var_action);
   }
 
   @protected
@@ -2413,6 +3132,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_tracked_item_input(
+    TrackedItemInput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_tracked_item_input(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_tracking_event(
+    TrackingEvent self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_tracking_event(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self, serializer);
@@ -2545,6 +3282,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_item_totals(ItemTotals self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_tracked_item(self.item, serializer);
+    sse_encode_bool(self.installed, serializer);
+    sse_encode_i_64(self.totalDistance, serializer);
+    sse_encode_i_64(self.totalDays, serializer);
+    sse_encode_list_span(self.spans, serializer);
+  }
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -2563,6 +3310,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_item_totals(
+    List<ItemTotals> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_item_totals(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_maintenance_reminder(
+    List<MaintenanceReminder> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_maintenance_reminder(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_maintenance_type(
     List<MaintenanceType> self,
     SseSerializer serializer,
@@ -2571,6 +3342,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_maintenance_type(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_mileage_reminder(
+    List<MileageReminder> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_mileage_reminder(item, serializer);
     }
   }
 
@@ -2627,12 +3410,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_span(List<Span> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_span(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_tracked_item(
+    List<TrackedItem> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_tracked_item(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_vehicle(List<Vehicle> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_vehicle(item, serializer);
     }
+  }
+
+  @protected
+  void sse_encode_maintenance_reminder(
+    MaintenanceReminder self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.vehicleId, serializer);
+    sse_encode_String(self.vehicleName, serializer);
+    sse_encode_String(self.typeId, serializer);
+    sse_encode_String(self.typeName, serializer);
+    sse_encode_String(self.dueDate, serializer);
+    sse_encode_due_status(self.status, serializer);
   }
 
   @protected
@@ -2663,6 +3481,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_u_32(self.intervalMonths, serializer);
     sse_encode_opt_String(self.baselineDate, serializer);
     sse_encode_opt_box_autoadd_i_64(self.baselineOdometer, serializer);
+  }
+
+  @protected
+  void sse_encode_mileage_reminder(
+    MileageReminder self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.vehicleId, serializer);
+    sse_encode_String(self.vehicleName, serializer);
+    sse_encode_opt_String(self.lastDate, serializer);
+    sse_encode_String(self.dueDate, serializer);
+    sse_encode_bool(self.due, serializer);
   }
 
   @protected
@@ -2733,6 +3564,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_tracking_event(
+    TrackingEvent? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_tracking_event(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2761,6 +3605,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_i_64(self.cost, serializer);
     sse_encode_String(self.notes, serializer);
     sse_encode_list_String(self.typeIds, serializer);
+    sse_encode_opt_box_autoadd_tracking_event(self.tracking, serializer);
   }
 
   @protected
@@ -2773,6 +3618,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_i_64(self.cost, serializer);
     sse_encode_String(self.notes, serializer);
     sse_encode_list_String(self.typeIds, serializer);
+    sse_encode_opt_box_autoadd_tracking_event(self.tracking, serializer);
   }
 
   @protected
@@ -2792,9 +3638,65 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_reminders(Reminders self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_mileage_reminder(self.mileage, serializer);
+    sse_encode_list_maintenance_reminder(self.maintenance, serializer);
+  }
+
+  @protected
   void sse_encode_secret_kind(SecretKind self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_span(Span self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.startDate, serializer);
+    sse_encode_i_64(self.startOdometer, serializer);
+    sse_encode_opt_String(self.endDate, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.endOdometer, serializer);
+    sse_encode_i_64(self.distance, serializer);
+    sse_encode_i_64(self.days, serializer);
+  }
+
+  @protected
+  void sse_encode_tracked_item(TrackedItem self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.vehicleId, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_opt_String(self.slot, serializer);
+    sse_encode_i_64(self.initialDistance, serializer);
+    sse_encode_bool(self.archived, serializer);
+  }
+
+  @protected
+  void sse_encode_tracked_item_input(
+    TrackedItemInput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_opt_String(self.slot, serializer);
+    sse_encode_i_64(self.initialDistance, serializer);
+  }
+
+  @protected
+  void sse_encode_tracking_action(
+    TrackingAction self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_tracking_event(TrackingEvent self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.itemId, serializer);
+    sse_encode_tracking_action(self.action, serializer);
   }
 
   @protected

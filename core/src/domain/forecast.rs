@@ -94,6 +94,20 @@ pub fn daily_rate(readings: &[Reading]) -> Option<f64> {
     fit(&readings[start..]).or_else(|| fit(readings))
 }
 
+/// The latest reading moved forward to `today` at the driving rate.
+fn estimate(latest: Option<Reading>, rate: Option<f64>, today: Date) -> Option<i64> {
+    latest.map(|l| {
+        let ahead = l.date.days_until(today).max(0) as f64;
+        l.odometer + rate.map_or(0, |r| (r * ahead).round() as i64)
+    })
+}
+
+/// Estimated odometer of a vehicle today, from its readings.
+pub(crate) fn estimated_odometer(readings: &[Reading], today: Date) -> Option<i64> {
+    let latest = readings.iter().copied().max_by_key(|r| (r.date, r.odometer));
+    estimate(latest, daily_rate(readings), today)
+}
+
 fn item(t: &MaintenanceType, last: Option<Reading>, baseline: (Option<Date>, Option<i64>),
         rate: Option<f64>, latest: Option<Reading>, estimated: Option<i64>, today: Date) -> DueItem {
     let (last_date, last_odometer, from_baseline) = match last {
@@ -152,10 +166,7 @@ pub fn forecast(conn: &Connection, vehicle_id: &str, today: &str) -> CoreResult<
     let readings = record::readings(conn, vehicle)?;
     let latest = readings.iter().copied().max_by_key(|r| (r.date, r.odometer));
     let rate = daily_rate(&readings);
-    let estimated = latest.map(|l| {
-        let ahead = l.date.days_until(today).max(0) as f64;
-        l.odometer + rate.map_or(0, |r| (r * ahead).round() as i64)
-    });
+    let estimated = estimate(latest, rate, today);
     let done = record::last_done(conn, vehicle)?;
 
     let mut items = Vec::new();

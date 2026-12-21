@@ -5,7 +5,9 @@ pub mod date;
 pub mod forecast;
 pub mod maintenance;
 pub mod record;
+pub mod reminders;
 pub mod settings;
+pub mod tracking;
 pub mod vehicle;
 
 use uuid::Uuid;

@@ -47,12 +47,15 @@ class Record {
   /// In the vehicle's distance unit.
   final PlatformInt64 odometer;
 
-  /// Minor units of the vehicle's currency; maintenance only.
+  /// Minor units of the vehicle's currency; not on mileage records.
   final PlatformInt64? cost;
   final String notes;
 
   /// Maintenance types covered, ids of live types only.
   final List<String> typeIds;
+
+  /// Set on tracking records.
+  final TrackingEvent? tracking;
 
   const Record({
     required this.id,
@@ -63,6 +66,7 @@ class Record {
     this.cost,
     required this.notes,
     required this.typeIds,
+    this.tracking,
   });
 
   @override
@@ -74,7 +78,8 @@ class Record {
       odometer.hashCode ^
       cost.hashCode ^
       notes.hashCode ^
-      typeIds.hashCode;
+      typeIds.hashCode ^
+      tracking.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -88,7 +93,8 @@ class Record {
           odometer == other.odometer &&
           cost == other.cost &&
           notes == other.notes &&
-          typeIds == other.typeIds;
+          typeIds == other.typeIds &&
+          tracking == other.tracking;
 }
 
 class RecordInput {
@@ -100,6 +106,9 @@ class RecordInput {
   final String notes;
   final List<String> typeIds;
 
+  /// Required for tracking records, refused on others.
+  final TrackingEvent? tracking;
+
   const RecordInput({
     required this.vehicleId,
     required this.kind,
@@ -108,6 +117,7 @@ class RecordInput {
     this.cost,
     required this.notes,
     required this.typeIds,
+    this.tracking,
   });
 
   @override
@@ -118,7 +128,8 @@ class RecordInput {
       odometer.hashCode ^
       cost.hashCode ^
       notes.hashCode ^
-      typeIds.hashCode;
+      typeIds.hashCode ^
+      tracking.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -131,7 +142,8 @@ class RecordInput {
           odometer == other.odometer &&
           cost == other.cost &&
           notes == other.notes &&
-          typeIds == other.typeIds;
+          typeIds == other.typeIds &&
+          tracking == other.tracking;
 }
 
 enum RecordKind {
@@ -140,4 +152,28 @@ enum RecordKind {
 
   /// One service visit covering one or more maintenance types.
   maintenance,
+
+  /// A tracked item installed or removed (see `tracking`).
+  tracking,
+}
+
+enum TrackingAction { install, remove }
+
+/// What a tracking record does.
+class TrackingEvent {
+  final String itemId;
+  final TrackingAction action;
+
+  const TrackingEvent({required this.itemId, required this.action});
+
+  @override
+  int get hashCode => itemId.hashCode ^ action.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TrackingEvent &&
+          runtimeType == other.runtimeType &&
+          itemId == other.itemId &&
+          action == other.action;
 }

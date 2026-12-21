@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1959969610;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1669521751;
 
 // Section: executor
 
@@ -191,6 +191,42 @@ fn wire__crate__api__record__create_record_impl(
         },
     )
 }
+fn wire__crate__api__tracking__create_tracked_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "create_tracked_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_vehicle_id = <String>::sse_decode(&mut deserializer);
+            let api_input =
+                <crate::domain::tracking::TrackedItemInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok =
+                        crate::api::tracking::create_tracked_item(api_vehicle_id, api_input)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__vehicle__create_vehicle_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -293,6 +329,39 @@ fn wire__crate__api__record__delete_record_impl(
         },
     )
 }
+fn wire__crate__api__tracking__delete_tracked_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "delete_tracked_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::tracking::delete_tracked_item(api_id)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__vehicle__delete_vehicle_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -352,6 +421,71 @@ fn wire__crate__api__settings__get_auto_lock_secs_impl(
             move |context| {
                 transform_result_sse::<_, crate::error::CoreError>((move || {
                     let output_ok = crate::api::settings::get_auto_lock_secs()?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__settings__get_mileage_reminder_days_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_mileage_reminder_days",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::settings::get_mileage_reminder_days()?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__tracking__get_reminders_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_reminders",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_today = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::tracking::get_reminders(api_today)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -453,6 +587,39 @@ fn wire__crate__api__record__list_records_impl(
             move |context| {
                 transform_result_sse::<_, crate::error::CoreError>((move || {
                     let output_ok = crate::api::record::list_records(api_vehicle_id)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__tracking__list_tracked_items_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "list_tracked_items",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_vehicle_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::tracking::list_tracked_items(api_vehicle_id)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -625,6 +792,74 @@ fn wire__crate__api__maintenance__set_maintenance_type_archived_impl(
         },
     )
 }
+fn wire__crate__api__settings__set_mileage_reminder_days_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "set_mileage_reminder_days",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_days = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::settings::set_mileage_reminder_days(api_days)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__tracking__set_tracked_item_archived_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "set_tracked_item_archived",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            let api_archived = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok =
+                        crate::api::tracking::set_tracked_item_archived(api_id, api_archived)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__vehicle__set_vehicle_archived_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -654,6 +889,41 @@ fn wire__crate__api__vehicle__set_vehicle_archived_impl(
                 transform_result_sse::<_, crate::error::CoreError>((move || {
                     let output_ok =
                         crate::api::vehicle::set_vehicle_archived(api_id, api_archived)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__tracking__tracking_totals_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "tracking_totals",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_vehicle_id = <String>::sse_decode(&mut deserializer);
+            let api_today = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok =
+                        crate::api::tracking::tracking_totals(api_vehicle_id, api_today)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -724,6 +994,41 @@ fn wire__crate__api__record__update_record_impl(
             move |context| {
                 transform_result_sse::<_, crate::error::CoreError>((move || {
                     let output_ok = crate::api::record::update_record(api_id, api_input)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__tracking__update_tracked_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "update_tracked_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            let api_input =
+                <crate::domain::tracking::TrackedItemInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::tracking::update_tracked_item(api_id, api_input)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1379,7 +1684,26 @@ impl SseDecode for crate::error::InvalidReason {
             7 => crate::error::InvalidReason::MaintenanceTypeRequired,
             8 => crate::error::InvalidReason::InUse,
             9 => crate::error::InvalidReason::WrongVehicle,
+            10 => crate::error::InvalidReason::TrackedItemRequired,
             _ => unreachable!("Invalid variant for InvalidReason: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::tracking::ItemTotals {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_item = <crate::domain::tracking::TrackedItem>::sse_decode(deserializer);
+        let mut var_installed = <bool>::sse_decode(deserializer);
+        let mut var_totalDistance = <i64>::sse_decode(deserializer);
+        let mut var_totalDays = <i64>::sse_decode(deserializer);
+        let mut var_spans = <Vec<crate::domain::tracking::Span>>::sse_decode(deserializer);
+        return crate::domain::tracking::ItemTotals {
+            item: var_item,
+            installed: var_installed,
+            total_distance: var_totalDistance,
+            total_days: var_totalDays,
+            spans: var_spans,
         };
     }
 }
@@ -1408,6 +1732,34 @@ impl SseDecode for Vec<crate::domain::forecast::DueItem> {
     }
 }
 
+impl SseDecode for Vec<crate::domain::tracking::ItemTotals> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::tracking::ItemTotals>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::reminders::MaintenanceReminder> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::reminders::MaintenanceReminder>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::domain::maintenance::MaintenanceType> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1415,6 +1767,20 @@ impl SseDecode for Vec<crate::domain::maintenance::MaintenanceType> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::domain::maintenance::MaintenanceType>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::reminders::MileageReminder> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::reminders::MileageReminder>::sse_decode(
                 deserializer,
             ));
         }
@@ -1472,6 +1838,32 @@ impl SseDecode for Vec<(String, String)> {
     }
 }
 
+impl SseDecode for Vec<crate::domain::tracking::Span> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::tracking::Span>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::tracking::TrackedItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::tracking::TrackedItem>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::domain::vehicle::Vehicle> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1481,6 +1873,26 @@ impl SseDecode for Vec<crate::domain::vehicle::Vehicle> {
             ans_.push(<crate::domain::vehicle::Vehicle>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for crate::domain::reminders::MaintenanceReminder {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_vehicleId = <String>::sse_decode(deserializer);
+        let mut var_vehicleName = <String>::sse_decode(deserializer);
+        let mut var_typeId = <String>::sse_decode(deserializer);
+        let mut var_typeName = <String>::sse_decode(deserializer);
+        let mut var_dueDate = <String>::sse_decode(deserializer);
+        let mut var_status = <crate::domain::forecast::DueStatus>::sse_decode(deserializer);
+        return crate::domain::reminders::MaintenanceReminder {
+            vehicle_id: var_vehicleId,
+            vehicle_name: var_vehicleName,
+            type_id: var_typeId,
+            type_name: var_typeName,
+            due_date: var_dueDate,
+            status: var_status,
+        };
     }
 }
 
@@ -1524,6 +1936,24 @@ impl SseDecode for crate::domain::maintenance::MaintenanceTypeInput {
             interval_months: var_intervalMonths,
             baseline_date: var_baselineDate,
             baseline_odometer: var_baselineOdometer,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::reminders::MileageReminder {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_vehicleId = <String>::sse_decode(deserializer);
+        let mut var_vehicleName = <String>::sse_decode(deserializer);
+        let mut var_lastDate = <Option<String>>::sse_decode(deserializer);
+        let mut var_dueDate = <String>::sse_decode(deserializer);
+        let mut var_due = <bool>::sse_decode(deserializer);
+        return crate::domain::reminders::MileageReminder {
+            vehicle_id: var_vehicleId,
+            vehicle_name: var_vehicleName,
+            last_date: var_lastDate,
+            due_date: var_dueDate,
+            due: var_due,
         };
     }
 }
@@ -1599,6 +2029,19 @@ impl SseDecode for Option<crate::domain::record::OdometerConflict> {
     }
 }
 
+impl SseDecode for Option<crate::domain::record::TrackingEvent> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::domain::record::TrackingEvent>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<u32> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1635,6 +2078,8 @@ impl SseDecode for crate::domain::record::Record {
         let mut var_cost = <Option<i64>>::sse_decode(deserializer);
         let mut var_notes = <String>::sse_decode(deserializer);
         let mut var_typeIds = <Vec<String>>::sse_decode(deserializer);
+        let mut var_tracking =
+            <Option<crate::domain::record::TrackingEvent>>::sse_decode(deserializer);
         return crate::domain::record::Record {
             id: var_id,
             vehicle_id: var_vehicleId,
@@ -1644,6 +2089,7 @@ impl SseDecode for crate::domain::record::Record {
             cost: var_cost,
             notes: var_notes,
             type_ids: var_typeIds,
+            tracking: var_tracking,
         };
     }
 }
@@ -1658,6 +2104,8 @@ impl SseDecode for crate::domain::record::RecordInput {
         let mut var_cost = <Option<i64>>::sse_decode(deserializer);
         let mut var_notes = <String>::sse_decode(deserializer);
         let mut var_typeIds = <Vec<String>>::sse_decode(deserializer);
+        let mut var_tracking =
+            <Option<crate::domain::record::TrackingEvent>>::sse_decode(deserializer);
         return crate::domain::record::RecordInput {
             vehicle_id: var_vehicleId,
             kind: var_kind,
@@ -1666,6 +2114,7 @@ impl SseDecode for crate::domain::record::RecordInput {
             cost: var_cost,
             notes: var_notes,
             type_ids: var_typeIds,
+            tracking: var_tracking,
         };
     }
 }
@@ -1677,6 +2126,7 @@ impl SseDecode for crate::domain::record::RecordKind {
         return match inner {
             0 => crate::domain::record::RecordKind::Mileage,
             1 => crate::domain::record::RecordKind::Maintenance,
+            2 => crate::domain::record::RecordKind::Tracking,
             _ => unreachable!("Invalid variant for RecordKind: {}", inner),
         };
     }
@@ -1691,6 +2141,20 @@ impl SseDecode for (String, String) {
     }
 }
 
+impl SseDecode for crate::domain::reminders::Reminders {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_mileage =
+            <Vec<crate::domain::reminders::MileageReminder>>::sse_decode(deserializer);
+        let mut var_maintenance =
+            <Vec<crate::domain::reminders::MaintenanceReminder>>::sse_decode(deserializer);
+        return crate::domain::reminders::Reminders {
+            mileage: var_mileage,
+            maintenance: var_maintenance,
+        };
+    }
+}
+
 impl SseDecode for crate::vault::SecretKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1699,6 +2163,84 @@ impl SseDecode for crate::vault::SecretKind {
             0 => crate::vault::SecretKind::Pin,
             1 => crate::vault::SecretKind::Password,
             _ => unreachable!("Invalid variant for SecretKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::tracking::Span {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_startDate = <String>::sse_decode(deserializer);
+        let mut var_startOdometer = <i64>::sse_decode(deserializer);
+        let mut var_endDate = <Option<String>>::sse_decode(deserializer);
+        let mut var_endOdometer = <Option<i64>>::sse_decode(deserializer);
+        let mut var_distance = <i64>::sse_decode(deserializer);
+        let mut var_days = <i64>::sse_decode(deserializer);
+        return crate::domain::tracking::Span {
+            start_date: var_startDate,
+            start_odometer: var_startOdometer,
+            end_date: var_endDate,
+            end_odometer: var_endOdometer,
+            distance: var_distance,
+            days: var_days,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::tracking::TrackedItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_vehicleId = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_slot = <Option<String>>::sse_decode(deserializer);
+        let mut var_initialDistance = <i64>::sse_decode(deserializer);
+        let mut var_archived = <bool>::sse_decode(deserializer);
+        return crate::domain::tracking::TrackedItem {
+            id: var_id,
+            vehicle_id: var_vehicleId,
+            name: var_name,
+            slot: var_slot,
+            initial_distance: var_initialDistance,
+            archived: var_archived,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::tracking::TrackedItemInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_slot = <Option<String>>::sse_decode(deserializer);
+        let mut var_initialDistance = <i64>::sse_decode(deserializer);
+        return crate::domain::tracking::TrackedItemInput {
+            name: var_name,
+            slot: var_slot,
+            initial_distance: var_initialDistance,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::record::TrackingAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::domain::record::TrackingAction::Install,
+            1 => crate::domain::record::TrackingAction::Remove,
+            _ => unreachable!("Invalid variant for TrackingAction: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::record::TrackingEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_itemId = <String>::sse_decode(deserializer);
+        let mut var_action = <crate::domain::record::TrackingAction>::sse_decode(deserializer);
+        return crate::domain::record::TrackingEvent {
+            item_id: var_itemId,
+            action: var_action,
         };
     }
 }
@@ -1822,79 +2364,113 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         4 => wire__crate__api__record__create_record_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__vehicle__create_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__maintenance__delete_maintenance_type_impl(
+        5 => {
+            wire__crate__api__tracking__create_tracked_item_impl(port, ptr, rust_vec_len, data_len)
+        }
+        6 => wire__crate__api__vehicle__create_vehicle_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__maintenance__delete_maintenance_type_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__record__delete_record_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__vehicle__delete_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__settings__get_auto_lock_secs_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__system__init_app_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__maintenance__list_maintenance_types_impl(
+        8 => wire__crate__api__record__delete_record_impl(port, ptr, rust_vec_len, data_len),
+        9 => {
+            wire__crate__api__tracking__delete_tracked_item_impl(port, ptr, rust_vec_len, data_len)
+        }
+        10 => wire__crate__api__vehicle__delete_vehicle_impl(port, ptr, rust_vec_len, data_len),
+        11 => {
+            wire__crate__api__settings__get_auto_lock_secs_impl(port, ptr, rust_vec_len, data_len)
+        }
+        12 => wire__crate__api__settings__get_mileage_reminder_days_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__record__list_records_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__vehicle__list_vehicles_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__maintenance__maintenance_forecast_impl(
+        13 => wire__crate__api__tracking__get_reminders_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__system__init_app_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__maintenance__list_maintenance_types_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => {
+        16 => wire__crate__api__record__list_records_impl(port, ptr, rust_vec_len, data_len),
+        17 => {
+            wire__crate__api__tracking__list_tracked_items_impl(port, ptr, rust_vec_len, data_len)
+        }
+        18 => wire__crate__api__vehicle__list_vehicles_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__maintenance__maintenance_forecast_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        21 => {
             wire__crate__api__settings__set_auto_lock_secs_impl(port, ptr, rust_vec_len, data_len)
         }
-        17 => wire__crate__api__maintenance__set_maintenance_type_archived_impl(
+        22 => wire__crate__api__maintenance__set_maintenance_type_archived_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => {
+        23 => wire__crate__api__settings__set_mileage_reminder_days_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        24 => wire__crate__api__tracking__set_tracked_item_archived_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        25 => {
             wire__crate__api__vehicle__set_vehicle_archived_impl(port, ptr, rust_vec_len, data_len)
         }
-        19 => wire__crate__api__maintenance__update_maintenance_type_impl(
+        26 => wire__crate__api__tracking__tracking_totals_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__maintenance__update_maintenance_type_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__record__update_record_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__vehicle__update_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__vault__vault_change_secret_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
-        25 => {
+        28 => wire__crate__api__record__update_record_impl(port, ptr, rust_vec_len, data_len),
+        29 => {
+            wire__crate__api__tracking__update_tracked_item_impl(port, ptr, rust_vec_len, data_len)
+        }
+        30 => wire__crate__api__vehicle__update_vehicle_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__vault__vault_change_secret_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
+        34 => {
             wire__crate__api__vault__vault_disable_biometric_impl(port, ptr, rust_vec_len, data_len)
         }
-        26 => {
+        35 => {
             wire__crate__api__vault__vault_enable_biometric_impl(port, ptr, rust_vec_len, data_len)
         }
-        29 => wire__crate__api__vault__vault_regenerate_recovery_code_impl(
+        38 => wire__crate__api__vault__vault_regenerate_recovery_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__vault__vault_unlock_with_biometric_key_impl(
+        39 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__vault__vault_unlock_with_biometric_key_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__vault__vault_unlock_with_recovery_code_impl(
+        41 => wire__crate__api__vault__vault_unlock_with_recovery_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__vault__vault_unlock_with_secret_impl(
+        42 => wire__crate__api__vault__vault_unlock_with_secret_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1912,10 +2488,10 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        15 => wire__crate__api__vehicle__maintenance_presets_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__vault__vault_biometric_enabled_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__vault__vault_is_unlocked_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__vault__vault_lock_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__vehicle__maintenance_presets_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__vault__vault_biometric_enabled_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__vault__vault_is_unlocked_impl(ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__vault__vault_lock_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2100,6 +2676,7 @@ impl flutter_rust_bridge::IntoDart for crate::error::InvalidReason {
             Self::MaintenanceTypeRequired => 7.into_dart(),
             Self::InUse => 8.into_dart(),
             Self::WrongVehicle => 9.into_dart(),
+            Self::TrackedItemRequired => 10.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -2109,6 +2686,55 @@ impl flutter_rust_bridge::IntoIntoDart<crate::error::InvalidReason>
     for crate::error::InvalidReason
 {
     fn into_into_dart(self) -> crate::error::InvalidReason {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::tracking::ItemTotals {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.item.into_into_dart().into_dart(),
+            self.installed.into_into_dart().into_dart(),
+            self.total_distance.into_into_dart().into_dart(),
+            self.total_days.into_into_dart().into_dart(),
+            self.spans.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::tracking::ItemTotals
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::tracking::ItemTotals>
+    for crate::domain::tracking::ItemTotals
+{
+    fn into_into_dart(self) -> crate::domain::tracking::ItemTotals {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::reminders::MaintenanceReminder {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.vehicle_id.into_into_dart().into_dart(),
+            self.vehicle_name.into_into_dart().into_dart(),
+            self.type_id.into_into_dart().into_dart(),
+            self.type_name.into_into_dart().into_dart(),
+            self.due_date.into_into_dart().into_dart(),
+            self.status.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::reminders::MaintenanceReminder
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::reminders::MaintenanceReminder>
+    for crate::domain::reminders::MaintenanceReminder
+{
+    fn into_into_dart(self) -> crate::domain::reminders::MaintenanceReminder {
         self
     }
 }
@@ -2161,6 +2787,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::maintenance::MaintenanceTy
     for crate::domain::maintenance::MaintenanceTypeInput
 {
     fn into_into_dart(self) -> crate::domain::maintenance::MaintenanceTypeInput {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::reminders::MileageReminder {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.vehicle_id.into_into_dart().into_dart(),
+            self.vehicle_name.into_into_dart().into_dart(),
+            self.last_date.into_into_dart().into_dart(),
+            self.due_date.into_into_dart().into_dart(),
+            self.due.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::reminders::MileageReminder
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::reminders::MileageReminder>
+    for crate::domain::reminders::MileageReminder
+{
+    fn into_into_dart(self) -> crate::domain::reminders::MileageReminder {
         self
     }
 }
@@ -2220,6 +2870,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::Record {
             self.cost.into_into_dart().into_dart(),
             self.notes.into_into_dart().into_dart(),
             self.type_ids.into_into_dart().into_dart(),
+            self.tracking.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2243,6 +2894,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::RecordInput {
             self.cost.into_into_dart().into_dart(),
             self.notes.into_into_dart().into_dart(),
             self.type_ids.into_into_dart().into_dart(),
+            self.tracking.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2264,6 +2916,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::RecordKind {
         match self {
             Self::Mileage => 0.into_dart(),
             Self::Maintenance => 1.into_dart(),
+            Self::Tracking => 2.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -2280,6 +2933,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::record::RecordKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::reminders::Reminders {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.mileage.into_into_dart().into_dart(),
+            self.maintenance.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::reminders::Reminders
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::reminders::Reminders>
+    for crate::domain::reminders::Reminders
+{
+    fn into_into_dart(self) -> crate::domain::reminders::Reminders {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::vault::SecretKind {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -2292,6 +2966,117 @@ impl flutter_rust_bridge::IntoDart for crate::vault::SecretKind {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::vault::SecretKind {}
 impl flutter_rust_bridge::IntoIntoDart<crate::vault::SecretKind> for crate::vault::SecretKind {
     fn into_into_dart(self) -> crate::vault::SecretKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::tracking::Span {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.start_date.into_into_dart().into_dart(),
+            self.start_odometer.into_into_dart().into_dart(),
+            self.end_date.into_into_dart().into_dart(),
+            self.end_odometer.into_into_dart().into_dart(),
+            self.distance.into_into_dart().into_dart(),
+            self.days.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::domain::tracking::Span {}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::tracking::Span>
+    for crate::domain::tracking::Span
+{
+    fn into_into_dart(self) -> crate::domain::tracking::Span {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::tracking::TrackedItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.vehicle_id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.slot.into_into_dart().into_dart(),
+            self.initial_distance.into_into_dart().into_dart(),
+            self.archived.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::tracking::TrackedItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::tracking::TrackedItem>
+    for crate::domain::tracking::TrackedItem
+{
+    fn into_into_dart(self) -> crate::domain::tracking::TrackedItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::tracking::TrackedItemInput {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.slot.into_into_dart().into_dart(),
+            self.initial_distance.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::tracking::TrackedItemInput
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::tracking::TrackedItemInput>
+    for crate::domain::tracking::TrackedItemInput
+{
+    fn into_into_dart(self) -> crate::domain::tracking::TrackedItemInput {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::record::TrackingAction {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Install => 0.into_dart(),
+            Self::Remove => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::record::TrackingAction
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::record::TrackingAction>
+    for crate::domain::record::TrackingAction
+{
+    fn into_into_dart(self) -> crate::domain::record::TrackingAction {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::record::TrackingEvent {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.item_id.into_into_dart().into_dart(),
+            self.action.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::record::TrackingEvent
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::record::TrackingEvent>
+    for crate::domain::record::TrackingEvent
+{
+    fn into_into_dart(self) -> crate::domain::record::TrackingEvent {
         self
     }
 }
@@ -2567,12 +3352,24 @@ impl SseEncode for crate::error::InvalidReason {
                 crate::error::InvalidReason::MaintenanceTypeRequired => 7,
                 crate::error::InvalidReason::InUse => 8,
                 crate::error::InvalidReason::WrongVehicle => 9,
+                crate::error::InvalidReason::TrackedItemRequired => 10,
                 _ => {
                     unimplemented!("");
                 }
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::domain::tracking::ItemTotals {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::domain::tracking::TrackedItem>::sse_encode(self.item, serializer);
+        <bool>::sse_encode(self.installed, serializer);
+        <i64>::sse_encode(self.total_distance, serializer);
+        <i64>::sse_encode(self.total_days, serializer);
+        <Vec<crate::domain::tracking::Span>>::sse_encode(self.spans, serializer);
     }
 }
 
@@ -2596,12 +3393,42 @@ impl SseEncode for Vec<crate::domain::forecast::DueItem> {
     }
 }
 
+impl SseEncode for Vec<crate::domain::tracking::ItemTotals> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::tracking::ItemTotals>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::reminders::MaintenanceReminder> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::reminders::MaintenanceReminder>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::domain::maintenance::MaintenanceType> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::domain::maintenance::MaintenanceType>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::reminders::MileageReminder> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::reminders::MileageReminder>::sse_encode(item, serializer);
         }
     }
 }
@@ -2646,6 +3473,26 @@ impl SseEncode for Vec<(String, String)> {
     }
 }
 
+impl SseEncode for Vec<crate::domain::tracking::Span> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::tracking::Span>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::tracking::TrackedItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::tracking::TrackedItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::domain::vehicle::Vehicle> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2653,6 +3500,18 @@ impl SseEncode for Vec<crate::domain::vehicle::Vehicle> {
         for item in self {
             <crate::domain::vehicle::Vehicle>::sse_encode(item, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::domain::reminders::MaintenanceReminder {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.vehicle_id, serializer);
+        <String>::sse_encode(self.vehicle_name, serializer);
+        <String>::sse_encode(self.type_id, serializer);
+        <String>::sse_encode(self.type_name, serializer);
+        <String>::sse_encode(self.due_date, serializer);
+        <crate::domain::forecast::DueStatus>::sse_encode(self.status, serializer);
     }
 }
 
@@ -2679,6 +3538,17 @@ impl SseEncode for crate::domain::maintenance::MaintenanceTypeInput {
         <Option<u32>>::sse_encode(self.interval_months, serializer);
         <Option<String>>::sse_encode(self.baseline_date, serializer);
         <Option<i64>>::sse_encode(self.baseline_odometer, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::reminders::MileageReminder {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.vehicle_id, serializer);
+        <String>::sse_encode(self.vehicle_name, serializer);
+        <Option<String>>::sse_encode(self.last_date, serializer);
+        <String>::sse_encode(self.due_date, serializer);
+        <bool>::sse_encode(self.due, serializer);
     }
 }
 
@@ -2741,6 +3611,16 @@ impl SseEncode for Option<crate::domain::record::OdometerConflict> {
     }
 }
 
+impl SseEncode for Option<crate::domain::record::TrackingEvent> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::record::TrackingEvent>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<u32> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2771,6 +3651,7 @@ impl SseEncode for crate::domain::record::Record {
         <Option<i64>>::sse_encode(self.cost, serializer);
         <String>::sse_encode(self.notes, serializer);
         <Vec<String>>::sse_encode(self.type_ids, serializer);
+        <Option<crate::domain::record::TrackingEvent>>::sse_encode(self.tracking, serializer);
     }
 }
 
@@ -2784,6 +3665,7 @@ impl SseEncode for crate::domain::record::RecordInput {
         <Option<i64>>::sse_encode(self.cost, serializer);
         <String>::sse_encode(self.notes, serializer);
         <Vec<String>>::sse_encode(self.type_ids, serializer);
+        <Option<crate::domain::record::TrackingEvent>>::sse_encode(self.tracking, serializer);
     }
 }
 
@@ -2794,6 +3676,7 @@ impl SseEncode for crate::domain::record::RecordKind {
             match self {
                 crate::domain::record::RecordKind::Mileage => 0,
                 crate::domain::record::RecordKind::Maintenance => 1,
+                crate::domain::record::RecordKind::Tracking => 2,
                 _ => {
                     unimplemented!("");
                 }
@@ -2811,6 +3694,17 @@ impl SseEncode for (String, String) {
     }
 }
 
+impl SseEncode for crate::domain::reminders::Reminders {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::domain::reminders::MileageReminder>>::sse_encode(self.mileage, serializer);
+        <Vec<crate::domain::reminders::MaintenanceReminder>>::sse_encode(
+            self.maintenance,
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for crate::vault::SecretKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2824,6 +3718,63 @@ impl SseEncode for crate::vault::SecretKind {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::domain::tracking::Span {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.start_date, serializer);
+        <i64>::sse_encode(self.start_odometer, serializer);
+        <Option<String>>::sse_encode(self.end_date, serializer);
+        <Option<i64>>::sse_encode(self.end_odometer, serializer);
+        <i64>::sse_encode(self.distance, serializer);
+        <i64>::sse_encode(self.days, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::tracking::TrackedItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.vehicle_id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <Option<String>>::sse_encode(self.slot, serializer);
+        <i64>::sse_encode(self.initial_distance, serializer);
+        <bool>::sse_encode(self.archived, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::tracking::TrackedItemInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <Option<String>>::sse_encode(self.slot, serializer);
+        <i64>::sse_encode(self.initial_distance, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::record::TrackingAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::domain::record::TrackingAction::Install => 0,
+                crate::domain::record::TrackingAction::Remove => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::domain::record::TrackingEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.item_id, serializer);
+        <crate::domain::record::TrackingAction>::sse_encode(self.action, serializer);
     }
 }
 

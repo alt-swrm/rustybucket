@@ -184,12 +184,12 @@ pub fn set_archived(conn: &Connection, id: &str, archived: bool) -> CoreResult<(
     Ok(())
 }
 
-/// Soft-deletes the vehicle with its records and maintenance types.
+/// Soft-deletes the vehicle with its records, maintenance types and tracked items.
 pub fn delete(conn: &Connection, id: &str) -> CoreResult<()> {
     let id = parse_id(id)?;
     require(conn, id)?;
     let now = clock::now_ms();
-    for table in ["record", "maintenance_type"] {
+    for table in ["record", "maintenance_type", "tracked_item"] {
         conn.execute(
             &format!("UPDATE {table} SET deleted = 1, updated_at = ?2 WHERE vehicle_id = ?1 AND deleted = 0"),
             params![id, now],

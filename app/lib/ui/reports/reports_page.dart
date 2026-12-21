@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../../src/rust/domain/forecast.dart';
+import '../../src/rust/domain/tracking.dart';
 import '../../src/rust/domain/vehicle.dart';
 import '../../state/data.dart';
 import '../errors.dart';
@@ -18,11 +19,17 @@ class ReportsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final tracking =
+        ref.watch(trackingTotalsProvider(vehicle.id)).value ?? const [];
+    final active = tracking
+        .where((t) => !t.item.archived || t.spans.isNotEmpty)
+        .toList();
     return switch (ref.watch(forecastProvider(vehicle.id))) {
       AsyncData(:final value) => ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           _Summary(vehicle: vehicle, forecast: value),
+          _Header(l.sectionMaintenance),
           if (value.items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
@@ -30,6 +37,10 @@ class ReportsPage extends ConsumerWidget {
             ),
           for (final item in value.items)
             _DueTile(vehicle: vehicle, item: item),
+          if (active.isNotEmpty) ...[
+            _Header(l.sectionTracking),
+            for (final t in active) _TrackingTile(vehicle: vehicle, totals: t),
+          ],
         ],
       ),
       AsyncError(:final error) => Center(child: Text(describeError(l, error))),
@@ -175,6 +186,73 @@ class _DueTile extends ConsumerWidget {
           await openMaintenanceTypeEditor(context, vehicle, type: t);
         }
       },
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+/// An item's totals; expands to its spans, newest first.
+class _TrackingTile extends StatelessWidget {
+  const _TrackingTile({required this.vehicle, required this.totals});
+
+  final Vehicle vehicle;
+  final ItemTotals totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = totals;
+    final unit = unitLabel(l, vehicle.distanceUnit);
+    String dist(int n) => '${formatInt(context, n)} $unit';
+    return ExpansionTile(
+      leading: Icon(
+        t.installed ? Icons.check_circle : Icons.circle_outlined,
+        color: t.installed ? Theme.of(context).colorScheme.primary : null,
+      ),
+      title: Text(t.item.name),
+      subtitle: Text(
+        [
+          '${dist(t.totalDistance)} · ${l.daysCount(t.totalDays)}',
+          if (t.installed) l.installedNow,
+        ].join(' · '),
+      ),
+      children: [
+        for (final s in t.spans)
+          ListTile(
+            dense: true,
+            title: Text(
+              '${formatDate(context, s.startDate)} – '
+              '${s.endDate == null ? l.spanNow : formatDate(context, s.endDate!)}',
+            ),
+            trailing: Text('${dist(s.distance)} · ${l.daysCount(s.days)}'),
+          ),
+        if (t.item.initialDistance > 0)
+          ListTile(
+            dense: true,
+            title: Text(
+              l.beforeApp(formatInt(context, t.item.initialDistance), unit),
+            ),
+          ),
+      ],
     );
   }
 }

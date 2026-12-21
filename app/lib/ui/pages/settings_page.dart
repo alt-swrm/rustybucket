@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../../platform/biometric.dart';
+import '../../platform/notifications.dart';
 import '../../src/rust/api/settings.dart' as settings_api;
 import '../../src/rust/api/system.dart';
 import '../../src/rust/api/vault.dart' as vault_api;
+import '../../state/data.dart';
 import '../../state/vault_controller.dart';
 import '../errors.dart';
 import '../lock/recovery_code_screen.dart';
@@ -31,6 +33,19 @@ final _autoLockProvider = FutureProvider<int>(
 
 const _autoLockChoices = [0, 30, 60, 300, 900];
 
+final _mileageReminderProvider = FutureProvider<int>(
+  (ref) => settings_api.getMileageReminderDays(),
+);
+
+final _notificationsProvider = FutureProvider<bool>(
+  (ref) => ReminderNotifications.instance.enabled(),
+);
+
+const _reminderChoices = [0, 14, 30, 60, 90];
+
+String _reminderLabel(AppLocalizations l, int days) =>
+    days == 0 ? l.reminderOff : l.afterDays(days);
+
 String _autoLockLabel(AppLocalizations l, int secs) => switch (secs) {
   0 => l.autoLockImmediately,
   < 60 => l.autoLockSeconds(secs),
@@ -54,6 +69,29 @@ class SettingsPage extends ConsumerWidget {
             MaterialPageRoute<void>(builder: (_) => const VehiclesScreen()),
           ),
         ),
+        _SectionHeader(l.settingsReminders),
+        ListTile(
+          key: const Key('mileage_reminder'),
+          leading: const Icon(Icons.speed),
+          title: Text(l.mileageReminder),
+          subtitle: Text(
+            _reminderLabel(l, ref.watch(_mileageReminderProvider).value ?? 30),
+          ),
+          onTap: () => _pickReminder(context, ref),
+        ),
+        if (ReminderNotifications.instance.supported)
+          SwitchListTile(
+            secondary: const Icon(Icons.notifications_outlined),
+            title: Text(l.notifications),
+            subtitle: Text(l.notificationsHint),
+            value: ref.watch(_notificationsProvider).value ?? false,
+            onChanged: (on) async {
+              await ReminderNotifications.instance.setEnabled(on);
+              ref.invalidate(_notificationsProvider);
+              // Reschedules through the home screen's listener.
+              ref.invalidate(remindersProvider);
+            },
+          ),
         _SectionHeader(l.settingsSecurity),
         ...switch (ref.watch(_biometricProvider).value) {
           (available: true, :final enabled) => [
@@ -171,6 +209,36 @@ class SettingsPage extends ConsumerWidget {
     if (picked == null) return;
     await settings_api.setAutoLockSecs(secs: picked);
     ref.invalidate(_autoLockProvider);
+  }
+
+  Future<void> _pickReminder(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final current = ref.read(_mileageReminderProvider).value ?? 30;
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(l.mileageReminder),
+        children: [
+          RadioGroup<int>(
+            groupValue: current,
+            onChanged: (v) => Navigator.pop(ctx, v),
+            child: Column(
+              children: [
+                for (final d in _reminderChoices)
+                  RadioListTile<int>(
+                    value: d,
+                    title: Text(_reminderLabel(l, d)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (picked == null) return;
+    await settings_api.setMileageReminderDays(days: picked);
+    ref.invalidate(_mileageReminderProvider);
+    ref.invalidate(remindersProvider);
   }
 
   void _changeSecret(BuildContext context, WidgetRef ref) {

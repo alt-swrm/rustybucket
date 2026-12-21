@@ -559,4 +559,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidInUse => 'It\'s used by records. Archive it instead.';
+
+  @override
+  String get trackedItems => 'Tracked items';
+
+  @override
+  String get addTrackedItem => 'Add item';
+
+  @override
+  String get editTrackedItem => 'Edit item';
+
+  @override
+  String get trackedItemSlot => 'Group';
+
+  @override
+  String get trackedItemSlotHint =>
+      'Items in the same group replace each other, e.g. Tyres';
+
+  @override
+  String initialDistance(String unit) {
+    return 'Distance before the app ($unit)';
+  }
+
+  @override
+  String get trackedItemsEmpty =>
+      'Track how far you drive on each set of tyres, a roof rack and more.';
+
+  @override
+  String get suggestSummerTyres => 'Summer tyres';
+
+  @override
+  String get suggestWinterTyres => 'Winter tyres';
+
+  @override
+  String get suggestRoofRack => 'Roof rack';
+
+  @override
+  String get slotTyres => 'Tyres';
+
+  @override
+  String get recordKindTracking => 'Fit/remove';
+
+  @override
+  String get addTracking => 'Install or remove';
+
+  @override
+  String get trackingItem => 'Item';
+
+  @override
+  String get actionInstall => 'Installed';
+
+  @override
+  String get actionRemove => 'Removed';
+
+  @override
+  String trackingInstalled(String item) {
+    return '$item installed';
+  }
+
+  @override
+  String trackingRemoved(String item) {
+    return '$item removed';
+  }
+
+  @override
+  String get invalidTrackedItemRequired => 'Choose an item';
+
+  @override
+  String get noTrackedItems => 'No tracked items for this vehicle yet.';
+
+  @override
+  String get sectionMaintenance => 'Next maintenance';
+
+  @override
+  String get sectionTracking => 'Tracking';
+
+  @override
+  String get installedNow => 'On now';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spanNow => 'now';
+
+  @override
+  String beforeApp(String distance, String unit) {
+    return 'Before the app: $distance $unit';
+  }
+
+  @override
+  String mileageReminderBanner(String date) {
+    return 'No mileage recorded since $date';
+  }
+
+  @override
+  String get mileageReminderNever =>
+      'Add the current mileage to start tracking';
+
+  @override
+  String get mileageReminder => 'Mileage reminder';
+
+  @override
+  String get reminderOff => 'Off';
+
+  @override
+  String afterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'After $count days without a record',
+      one: 'After 1 day without a record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsHint => 'Mileage and maintenance reminders';
+
+  @override
+  String get notifMileageTitle => 'Time to add your mileage';
+
+  @override
+  String get notifMileageBody =>
+      'Open RustyBucket and enter the odometer reading.';
+
+  @override
+  String get notifMaintenanceTitle => 'Maintenance due soon';
+
+  @override
+  String get notifMaintenanceBody => 'Open RustyBucket to see what\'s due.';
+
+  @override
+  String get notifChannel => 'Reminders';
+
+  @override
+  String get settingsReminders => 'Reminders';
 }

@@ -7,6 +7,7 @@ import '../../src/rust/domain/vehicle.dart';
 import '../../state/data.dart';
 import '../errors.dart';
 import 'maintenance_types_screen.dart';
+import 'tracked_items_screen.dart';
 import 'vehicle_editor.dart';
 
 /// Settings → Vehicles: list, add, edit, archive, delete.
@@ -46,7 +47,7 @@ String vehicleSubtitle(Vehicle v) => [
   ?v.plate,
 ].where((s) => s.isNotEmpty).join(' · ');
 
-enum _Action { edit, types, archive, delete }
+enum _Action { edit, types, items, archive, delete }
 
 class _VehicleTile extends ConsumerWidget {
   const _VehicleTile(this.v);
@@ -71,10 +72,12 @@ class _VehicleTile extends ConsumerWidget {
       ),
       onTap: () => openVehicleEditor(context, vehicle: v),
       trailing: PopupMenuButton<_Action>(
+        key: Key('vehicle_menu_${v.name}'),
         onSelected: (a) => _act(context, ref, a),
         itemBuilder: (_) => [
           PopupMenuItem(value: _Action.edit, child: Text(l.editVehicle)),
           PopupMenuItem(value: _Action.types, child: Text(l.maintenanceTypes)),
+          PopupMenuItem(value: _Action.items, child: Text(l.trackedItems)),
           PopupMenuItem(
             value: _Action.archive,
             child: Text(v.archived ? l.unarchive : l.archive),
@@ -96,6 +99,12 @@ class _VehicleTile extends ConsumerWidget {
           await Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => MaintenanceTypesScreen(vehicle: v),
+            ),
+          );
+        case _Action.items:
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => TrackedItemsScreen(vehicle: v),
             ),
           );
         case _Action.archive:

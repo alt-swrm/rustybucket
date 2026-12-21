@@ -13,3 +13,10 @@ Future<int> getAutoLockSecs() =>
 
 Future<void> setAutoLockSecs({required int secs}) =>
     RustLib.instance.api.crateApiSettingsSetAutoLockSecs(secs: secs);
+
+/// 0 = off.
+Future<int> getMileageReminderDays() =>
+    RustLib.instance.api.crateApiSettingsGetMileageReminderDays();
+
+Future<void> setMileageReminderDays({required int days}) =>
+    RustLib.instance.api.crateApiSettingsSetMileageReminderDays(days: days);

@@ -352,5 +352,96 @@
   "invalidIntervalRequired": "Enter a distance or a time interval",
   "invalidMaintenanceTypeRequired": "Choose what was done",
   "invalidWrongVehicle": "That maintenance type belongs to another vehicle",
-  "invalidInUse": "It's used by records. Archive it instead."
+  "invalidInUse": "It's used by records. Archive it instead.",
+  "trackedItems": "Tracked items",
+  "addTrackedItem": "Add item",
+  "editTrackedItem": "Edit item",
+  "trackedItemSlot": "Group",
+  "trackedItemSlotHint": "Items in the same group replace each other, e.g. Tyres",
+  "initialDistance": "Distance before the app ({unit})",
+  "@initialDistance": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "trackedItemsEmpty": "Track how far you drive on each set of tyres, a roof rack and more.",
+  "suggestSummerTyres": "Summer tyres",
+  "suggestWinterTyres": "Winter tyres",
+  "suggestRoofRack": "Roof rack",
+  "slotTyres": "Tyres",
+  "recordKindTracking": "Fit/remove",
+  "addTracking": "Install or remove",
+  "trackingItem": "Item",
+  "actionInstall": "Installed",
+  "actionRemove": "Removed",
+  "trackingInstalled": "{item} installed",
+  "@trackingInstalled": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingRemoved": "{item} removed",
+  "@trackingRemoved": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidTrackedItemRequired": "Choose an item",
+  "noTrackedItems": "No tracked items for this vehicle yet.",
+  "sectionMaintenance": "Next maintenance",
+  "sectionTracking": "Tracking",
+  "installedNow": "On now",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spanNow": "now",
+  "beforeApp": "Before the app: {distance} {unit}",
+  "@beforeApp": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "mileageReminderBanner": "No mileage recorded since {date}",
+  "@mileageReminderBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mileageReminderNever": "Add the current mileage to start tracking",
+  "mileageReminder": "Mileage reminder",
+  "reminderOff": "Off",
+  "afterDays": "{count, plural, =1{After 1 day without a record} other{After {count} days without a record}}",
+  "@afterDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifications": "Notifications",
+  "notificationsHint": "Mileage and maintenance reminders",
+  "notifMileageTitle": "Time to add your mileage",
+  "notifMileageBody": "Open RustyBucket and enter the odometer reading.",
+  "notifMaintenanceTitle": "Maintenance due soon",
+  "notifMaintenanceBody": "Open RustyBucket to see what's due.",
+  "notifChannel": "Reminders",
+  "settingsReminders": "Reminders"
 }

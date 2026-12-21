@@ -558,4 +558,157 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get invalidInUse => 'Використовується в записах. Архівуйте його.';
+
+  @override
+  String get trackedItems => 'Відстежувані предмети';
+
+  @override
+  String get addTrackedItem => 'Додати предмет';
+
+  @override
+  String get editTrackedItem => 'Редагувати предмет';
+
+  @override
+  String get trackedItemSlot => 'Група';
+
+  @override
+  String get trackedItemSlotHint =>
+      'Предмети однієї групи замінюють одне одного, напр. Шини';
+
+  @override
+  String initialDistance(String unit) {
+    return 'Пробіг до застосунку ($unit)';
+  }
+
+  @override
+  String get trackedItemsEmpty =>
+      'Відстежуйте пробіг на кожному комплекті шин, багажнику на даху тощо.';
+
+  @override
+  String get suggestSummerTyres => 'Літні шини';
+
+  @override
+  String get suggestWinterTyres => 'Зимові шини';
+
+  @override
+  String get suggestRoofRack => 'Багажник на даху';
+
+  @override
+  String get slotTyres => 'Шини';
+
+  @override
+  String get recordKindTracking => 'Встановлення';
+
+  @override
+  String get addTracking => 'Встановити або зняти';
+
+  @override
+  String get trackingItem => 'Предмет';
+
+  @override
+  String get actionInstall => 'Встановлено';
+
+  @override
+  String get actionRemove => 'Знято';
+
+  @override
+  String trackingInstalled(String item) {
+    return '$item: встановлено';
+  }
+
+  @override
+  String trackingRemoved(String item) {
+    return '$item: знято';
+  }
+
+  @override
+  String get invalidTrackedItemRequired => 'Оберіть предмет';
+
+  @override
+  String get noTrackedItems =>
+      'Для цього автомобіля ще немає предметів для відстеження.';
+
+  @override
+  String get sectionMaintenance => 'Наступне ТО';
+
+  @override
+  String get sectionTracking => 'Відстеження';
+
+  @override
+  String get installedNow => 'Встановлено';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count днів',
+      few: '$count дні',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spanNow => 'зараз';
+
+  @override
+  String beforeApp(String distance, String unit) {
+    return 'До застосунку: $distance $unit';
+  }
+
+  @override
+  String mileageReminderBanner(String date) {
+    return 'Пробіг не записувався з $date';
+  }
+
+  @override
+  String get mileageReminderNever =>
+      'Додайте поточний пробіг, щоб почати відстеження';
+
+  @override
+  String get mileageReminder => 'Нагадування про пробіг';
+
+  @override
+  String get reminderOff => 'Вимкнено';
+
+  @override
+  String afterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Через $count дня без записів',
+      many: 'Через $count днів без записів',
+      few: 'Через $count дні без записів',
+      one: 'Через $count день без записів',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifications => 'Сповіщення';
+
+  @override
+  String get notificationsHint => 'Нагадування про пробіг і ТО';
+
+  @override
+  String get notifMileageTitle => 'Час записати пробіг';
+
+  @override
+  String get notifMileageBody =>
+      'Відкрийте RustyBucket і введіть показ одометра.';
+
+  @override
+  String get notifMaintenanceTitle => 'Незабаром ТО';
+
+  @override
+  String get notifMaintenanceBody =>
+      'Відкрийте RustyBucket, щоб побачити, що потрібно зробити.';
+
+  @override
+  String get notifChannel => 'Нагадування';
+
+  @override
+  String get settingsReminders => 'Нагадування';
 }

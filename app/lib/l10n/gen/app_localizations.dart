@@ -1027,6 +1027,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It\'s used by records. Archive it instead.'**
   String get invalidInUse;
+
+  /// No description provided for @trackedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked items'**
+  String get trackedItems;
+
+  /// No description provided for @addTrackedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addTrackedItem;
+
+  /// No description provided for @editTrackedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get editTrackedItem;
+
+  /// No description provided for @trackedItemSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get trackedItemSlot;
+
+  /// No description provided for @trackedItemSlotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Items in the same group replace each other, e.g. Tyres'**
+  String get trackedItemSlotHint;
+
+  /// No description provided for @initialDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance before the app ({unit})'**
+  String initialDistance(String unit);
+
+  /// No description provided for @trackedItemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Track how far you drive on each set of tyres, a roof rack and more.'**
+  String get trackedItemsEmpty;
+
+  /// No description provided for @suggestSummerTyres.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer tyres'**
+  String get suggestSummerTyres;
+
+  /// No description provided for @suggestWinterTyres.
+  ///
+  /// In en, this message translates to:
+  /// **'Winter tyres'**
+  String get suggestWinterTyres;
+
+  /// No description provided for @suggestRoofRack.
+  ///
+  /// In en, this message translates to:
+  /// **'Roof rack'**
+  String get suggestRoofRack;
+
+  /// No description provided for @slotTyres.
+  ///
+  /// In en, this message translates to:
+  /// **'Tyres'**
+  String get slotTyres;
+
+  /// No description provided for @recordKindTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit/remove'**
+  String get recordKindTracking;
+
+  /// No description provided for @addTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Install or remove'**
+  String get addTracking;
+
+  /// No description provided for @trackingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get trackingItem;
+
+  /// No description provided for @actionInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get actionInstall;
+
+  /// No description provided for @actionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get actionRemove;
+
+  /// No description provided for @trackingInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} installed'**
+  String trackingInstalled(String item);
+
+  /// No description provided for @trackingRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} removed'**
+  String trackingRemoved(String item);
+
+  /// No description provided for @invalidTrackedItemRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an item'**
+  String get invalidTrackedItemRequired;
+
+  /// No description provided for @noTrackedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracked items for this vehicle yet.'**
+  String get noTrackedItems;
+
+  /// No description provided for @sectionMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Next maintenance'**
+  String get sectionMaintenance;
+
+  /// No description provided for @sectionTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get sectionTracking;
+
+  /// No description provided for @installedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'On now'**
+  String get installedNow;
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCount(int count);
+
+  /// No description provided for @spanNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get spanNow;
+
+  /// No description provided for @beforeApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the app: {distance} {unit}'**
+  String beforeApp(String distance, String unit);
+
+  /// No description provided for @mileageReminderBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No mileage recorded since {date}'**
+  String mileageReminderBanner(String date);
+
+  /// No description provided for @mileageReminderNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the current mileage to start tracking'**
+  String get mileageReminderNever;
+
+  /// No description provided for @mileageReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage reminder'**
+  String get mileageReminder;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOff;
+
+  /// No description provided for @afterDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{After 1 day without a record} other{After {count} days without a record}}'**
+  String afterDays(int count);
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage and maintenance reminders'**
+  String get notificationsHint;
+
+  /// No description provided for @notifMileageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to add your mileage'**
+  String get notifMileageTitle;
+
+  /// No description provided for @notifMileageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open RustyBucket and enter the odometer reading.'**
+  String get notifMileageBody;
+
+  /// No description provided for @notifMaintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance due soon'**
+  String get notifMaintenanceTitle;
+
+  /// No description provided for @notifMaintenanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open RustyBucket to see what\'s due.'**
+  String get notifMaintenanceBody;
+
+  /// No description provided for @notifChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notifChannel;
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsReminders;
 }
 
 class _AppLocalizationsDelegate

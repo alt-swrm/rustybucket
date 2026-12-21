@@ -24,7 +24,18 @@ class RecordsPage extends ConsumerWidget {
           in ref.watch(maintenanceTypesProvider(vehicle.id)).value ?? const [])
         t.id: t.name,
     };
-    return switch (records) {
+    final items = <String, String>{
+      for (final t
+          in ref.watch(trackedItemsProvider(vehicle.id)).value ?? const [])
+        t.id: t.name,
+    };
+    final reminder = ref
+        .watch(remindersProvider)
+        .value
+        ?.mileage
+        .where((m) => m.vehicleId == vehicle.id && m.due)
+        .firstOrNull;
+    final list = switch (records) {
       AsyncData(:final value) when value.isEmpty => Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -35,12 +46,62 @@ class RecordsPage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 88),
         itemCount: value.length,
         separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, i) =>
-            _RecordTile(vehicle: vehicle, record: value[i], typeNames: types),
+        itemBuilder: (context, i) => _RecordTile(
+          vehicle: vehicle,
+          record: value[i],
+          typeNames: types,
+          itemNames: items,
+        ),
       ),
       AsyncError(:final error) => Center(child: Text(describeError(l, error))),
       _ => const Center(child: CircularProgressIndicator()),
     };
+    if (reminder == null) return list;
+    return Column(
+      children: [
+        _MileageBanner(vehicle: vehicle, lastDate: reminder.lastDate),
+        Expanded(child: list),
+      ],
+    );
+  }
+}
+
+/// Shown while the vehicle's mileage reminder is due.
+class _MileageBanner extends StatelessWidget {
+  const _MileageBanner({required this.vehicle, required this.lastDate});
+
+  final Vehicle vehicle;
+  final String? lastDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      key: const Key('mileage_banner'),
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: Row(
+          children: [
+            Icon(Icons.speed, color: scheme.onSecondaryContainer),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                lastDate == null
+                    ? l.mileageReminderNever
+                    : l.mileageReminderBanner(formatDate(context, lastDate!)),
+                style: TextStyle(color: scheme.onSecondaryContainer),
+              ),
+            ),
+            TextButton(
+              onPressed: () => openRecordEditor(context, vehicle),
+              child: Text(l.addMileage),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -49,25 +110,37 @@ class _RecordTile extends StatelessWidget {
     required this.vehicle,
     required this.record,
     required this.typeNames,
+    required this.itemNames,
   });
 
   final Vehicle vehicle;
   final Record record;
   final Map<String, String> typeNames;
+  final Map<String, String> itemNames;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final r = record;
-    final maintenance = r.kind == RecordKind.maintenance;
     final odo =
         '${formatInt(context, r.odometer)} ${unitLabel(l, vehicle.distanceUnit)}';
-    final title = maintenance
-        ? r.typeIds.map((id) => typeNames[id] ?? '?').join(', ')
-        : l.recordKindMileage;
+    final ev = r.tracking;
+    final title = switch (r.kind) {
+      RecordKind.maintenance =>
+        r.typeIds.map((id) => typeNames[id] ?? '?').join(', '),
+      RecordKind.tracking when ev != null =>
+        ev.action == TrackingAction.install
+            ? l.trackingInstalled(itemNames[ev.itemId] ?? '?')
+            : l.trackingRemoved(itemNames[ev.itemId] ?? '?'),
+      _ => l.recordKindMileage,
+    };
     return ListTile(
       leading: CircleAvatar(
-        child: Icon(maintenance ? Icons.build_outlined : Icons.speed),
+        child: Icon(switch (r.kind) {
+          RecordKind.maintenance => Icons.build_outlined,
+          RecordKind.tracking => Icons.swap_horiz,
+          RecordKind.mileage => Icons.speed,
+        }),
       ),
       title: Text(title),
       subtitle: Text(
