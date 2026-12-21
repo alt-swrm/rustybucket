@@ -56,7 +56,7 @@ extension CoreErrorPatterns on CoreError {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CoreError_WrongCredentials value)?  wrongCredentials,TResult Function( CoreError_TooManyAttempts value)?  tooManyAttempts,TResult Function( CoreError_WeakSecret value)?  weakSecret,TResult Function( CoreError_VaultNotFound value)?  vaultNotFound,TResult Function( CoreError_VaultAlreadyExists value)?  vaultAlreadyExists,TResult Function( CoreError_VaultLocked value)?  vaultLocked,TResult Function( CoreError_CorruptKeyFile value)?  corruptKeyFile,TResult Function( CoreError_WrongKeyOrCorrupt value)?  wrongKeyOrCorrupt,TResult Function( CoreError_SchemaTooNew value)?  schemaTooNew,TResult Function( CoreError_NotFound value)?  notFound,TResult Function( CoreError_Invalid value)?  invalid,TResult Function( CoreError_Storage value)?  storage,TResult Function( CoreError_Io value)?  io,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CoreError_WrongCredentials value)?  wrongCredentials,TResult Function( CoreError_TooManyAttempts value)?  tooManyAttempts,TResult Function( CoreError_WeakSecret value)?  weakSecret,TResult Function( CoreError_VaultNotFound value)?  vaultNotFound,TResult Function( CoreError_VaultAlreadyExists value)?  vaultAlreadyExists,TResult Function( CoreError_VaultLocked value)?  vaultLocked,TResult Function( CoreError_CorruptKeyFile value)?  corruptKeyFile,TResult Function( CoreError_WrongKeyOrCorrupt value)?  wrongKeyOrCorrupt,TResult Function( CoreError_SchemaTooNew value)?  schemaTooNew,TResult Function( CoreError_NotFound value)?  notFound,TResult Function( CoreError_Invalid value)?  invalid,TResult Function( CoreError_Storage value)?  storage,TResult Function( CoreError_Io value)?  io,TResult Function( CoreError_Sync value)?  sync_,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case CoreError_WrongCredentials() when wrongCredentials != null:
@@ -72,7 +72,8 @@ return schemaTooNew(_that);case CoreError_NotFound() when notFound != null:
 return notFound(_that);case CoreError_Invalid() when invalid != null:
 return invalid(_that);case CoreError_Storage() when storage != null:
 return storage(_that);case CoreError_Io() when io != null:
-return io(_that);case _:
+return io(_that);case CoreError_Sync() when sync_ != null:
+return sync_(_that);case _:
   return orElse();
 
 }
@@ -90,7 +91,7 @@ return io(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CoreError_WrongCredentials value)  wrongCredentials,required TResult Function( CoreError_TooManyAttempts value)  tooManyAttempts,required TResult Function( CoreError_WeakSecret value)  weakSecret,required TResult Function( CoreError_VaultNotFound value)  vaultNotFound,required TResult Function( CoreError_VaultAlreadyExists value)  vaultAlreadyExists,required TResult Function( CoreError_VaultLocked value)  vaultLocked,required TResult Function( CoreError_CorruptKeyFile value)  corruptKeyFile,required TResult Function( CoreError_WrongKeyOrCorrupt value)  wrongKeyOrCorrupt,required TResult Function( CoreError_SchemaTooNew value)  schemaTooNew,required TResult Function( CoreError_NotFound value)  notFound,required TResult Function( CoreError_Invalid value)  invalid,required TResult Function( CoreError_Storage value)  storage,required TResult Function( CoreError_Io value)  io,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CoreError_WrongCredentials value)  wrongCredentials,required TResult Function( CoreError_TooManyAttempts value)  tooManyAttempts,required TResult Function( CoreError_WeakSecret value)  weakSecret,required TResult Function( CoreError_VaultNotFound value)  vaultNotFound,required TResult Function( CoreError_VaultAlreadyExists value)  vaultAlreadyExists,required TResult Function( CoreError_VaultLocked value)  vaultLocked,required TResult Function( CoreError_CorruptKeyFile value)  corruptKeyFile,required TResult Function( CoreError_WrongKeyOrCorrupt value)  wrongKeyOrCorrupt,required TResult Function( CoreError_SchemaTooNew value)  schemaTooNew,required TResult Function( CoreError_NotFound value)  notFound,required TResult Function( CoreError_Invalid value)  invalid,required TResult Function( CoreError_Storage value)  storage,required TResult Function( CoreError_Io value)  io,required TResult Function( CoreError_Sync value)  sync_,}){
 final _that = this;
 switch (_that) {
 case CoreError_WrongCredentials():
@@ -106,7 +107,8 @@ return schemaTooNew(_that);case CoreError_NotFound():
 return notFound(_that);case CoreError_Invalid():
 return invalid(_that);case CoreError_Storage():
 return storage(_that);case CoreError_Io():
-return io(_that);}
+return io(_that);case CoreError_Sync():
+return sync_(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -120,7 +122,7 @@ return io(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CoreError_WrongCredentials value)?  wrongCredentials,TResult? Function( CoreError_TooManyAttempts value)?  tooManyAttempts,TResult? Function( CoreError_WeakSecret value)?  weakSecret,TResult? Function( CoreError_VaultNotFound value)?  vaultNotFound,TResult? Function( CoreError_VaultAlreadyExists value)?  vaultAlreadyExists,TResult? Function( CoreError_VaultLocked value)?  vaultLocked,TResult? Function( CoreError_CorruptKeyFile value)?  corruptKeyFile,TResult? Function( CoreError_WrongKeyOrCorrupt value)?  wrongKeyOrCorrupt,TResult? Function( CoreError_SchemaTooNew value)?  schemaTooNew,TResult? Function( CoreError_NotFound value)?  notFound,TResult? Function( CoreError_Invalid value)?  invalid,TResult? Function( CoreError_Storage value)?  storage,TResult? Function( CoreError_Io value)?  io,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CoreError_WrongCredentials value)?  wrongCredentials,TResult? Function( CoreError_TooManyAttempts value)?  tooManyAttempts,TResult? Function( CoreError_WeakSecret value)?  weakSecret,TResult? Function( CoreError_VaultNotFound value)?  vaultNotFound,TResult? Function( CoreError_VaultAlreadyExists value)?  vaultAlreadyExists,TResult? Function( CoreError_VaultLocked value)?  vaultLocked,TResult? Function( CoreError_CorruptKeyFile value)?  corruptKeyFile,TResult? Function( CoreError_WrongKeyOrCorrupt value)?  wrongKeyOrCorrupt,TResult? Function( CoreError_SchemaTooNew value)?  schemaTooNew,TResult? Function( CoreError_NotFound value)?  notFound,TResult? Function( CoreError_Invalid value)?  invalid,TResult? Function( CoreError_Storage value)?  storage,TResult? Function( CoreError_Io value)?  io,TResult? Function( CoreError_Sync value)?  sync_,}){
 final _that = this;
 switch (_that) {
 case CoreError_WrongCredentials() when wrongCredentials != null:
@@ -136,7 +138,8 @@ return schemaTooNew(_that);case CoreError_NotFound() when notFound != null:
 return notFound(_that);case CoreError_Invalid() when invalid != null:
 return invalid(_that);case CoreError_Storage() when storage != null:
 return storage(_that);case CoreError_Io() when io != null:
-return io(_that);case _:
+return io(_that);case CoreError_Sync() when sync_ != null:
+return sync_(_that);case _:
   return null;
 
 }
@@ -153,7 +156,7 @@ return io(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  wrongCredentials,TResult Function( BigInt retryAfterSecs)?  tooManyAttempts,TResult Function()?  weakSecret,TResult Function()?  vaultNotFound,TResult Function()?  vaultAlreadyExists,TResult Function()?  vaultLocked,TResult Function()?  corruptKeyFile,TResult Function()?  wrongKeyOrCorrupt,TResult Function( int found,  int supported)?  schemaTooNew,TResult Function()?  notFound,TResult Function( InvalidReason field0)?  invalid,TResult Function( String field0)?  storage,TResult Function( String field0)?  io,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  wrongCredentials,TResult Function( BigInt retryAfterSecs)?  tooManyAttempts,TResult Function()?  weakSecret,TResult Function()?  vaultNotFound,TResult Function()?  vaultAlreadyExists,TResult Function()?  vaultLocked,TResult Function()?  corruptKeyFile,TResult Function()?  wrongKeyOrCorrupt,TResult Function( int found,  int supported)?  schemaTooNew,TResult Function()?  notFound,TResult Function( InvalidReason field0)?  invalid,TResult Function( String field0)?  storage,TResult Function( String field0)?  io,TResult Function( String code)?  sync_,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CoreError_WrongCredentials() when wrongCredentials != null:
 return wrongCredentials();case CoreError_TooManyAttempts() when tooManyAttempts != null:
@@ -168,7 +171,8 @@ return schemaTooNew(_that.found,_that.supported);case CoreError_NotFound() when 
 return notFound();case CoreError_Invalid() when invalid != null:
 return invalid(_that.field0);case CoreError_Storage() when storage != null:
 return storage(_that.field0);case CoreError_Io() when io != null:
-return io(_that.field0);case _:
+return io(_that.field0);case CoreError_Sync() when sync_ != null:
+return sync_(_that.code);case _:
   return orElse();
 
 }
@@ -186,7 +190,7 @@ return io(_that.field0);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  wrongCredentials,required TResult Function( BigInt retryAfterSecs)  tooManyAttempts,required TResult Function()  weakSecret,required TResult Function()  vaultNotFound,required TResult Function()  vaultAlreadyExists,required TResult Function()  vaultLocked,required TResult Function()  corruptKeyFile,required TResult Function()  wrongKeyOrCorrupt,required TResult Function( int found,  int supported)  schemaTooNew,required TResult Function()  notFound,required TResult Function( InvalidReason field0)  invalid,required TResult Function( String field0)  storage,required TResult Function( String field0)  io,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  wrongCredentials,required TResult Function( BigInt retryAfterSecs)  tooManyAttempts,required TResult Function()  weakSecret,required TResult Function()  vaultNotFound,required TResult Function()  vaultAlreadyExists,required TResult Function()  vaultLocked,required TResult Function()  corruptKeyFile,required TResult Function()  wrongKeyOrCorrupt,required TResult Function( int found,  int supported)  schemaTooNew,required TResult Function()  notFound,required TResult Function( InvalidReason field0)  invalid,required TResult Function( String field0)  storage,required TResult Function( String field0)  io,required TResult Function( String code)  sync_,}) {final _that = this;
 switch (_that) {
 case CoreError_WrongCredentials():
 return wrongCredentials();case CoreError_TooManyAttempts():
@@ -201,7 +205,8 @@ return schemaTooNew(_that.found,_that.supported);case CoreError_NotFound():
 return notFound();case CoreError_Invalid():
 return invalid(_that.field0);case CoreError_Storage():
 return storage(_that.field0);case CoreError_Io():
-return io(_that.field0);}
+return io(_that.field0);case CoreError_Sync():
+return sync_(_that.code);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -215,7 +220,7 @@ return io(_that.field0);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  wrongCredentials,TResult? Function( BigInt retryAfterSecs)?  tooManyAttempts,TResult? Function()?  weakSecret,TResult? Function()?  vaultNotFound,TResult? Function()?  vaultAlreadyExists,TResult? Function()?  vaultLocked,TResult? Function()?  corruptKeyFile,TResult? Function()?  wrongKeyOrCorrupt,TResult? Function( int found,  int supported)?  schemaTooNew,TResult? Function()?  notFound,TResult? Function( InvalidReason field0)?  invalid,TResult? Function( String field0)?  storage,TResult? Function( String field0)?  io,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  wrongCredentials,TResult? Function( BigInt retryAfterSecs)?  tooManyAttempts,TResult? Function()?  weakSecret,TResult? Function()?  vaultNotFound,TResult? Function()?  vaultAlreadyExists,TResult? Function()?  vaultLocked,TResult? Function()?  corruptKeyFile,TResult? Function()?  wrongKeyOrCorrupt,TResult? Function( int found,  int supported)?  schemaTooNew,TResult? Function()?  notFound,TResult? Function( InvalidReason field0)?  invalid,TResult? Function( String field0)?  storage,TResult? Function( String field0)?  io,TResult? Function( String code)?  sync_,}) {final _that = this;
 switch (_that) {
 case CoreError_WrongCredentials() when wrongCredentials != null:
 return wrongCredentials();case CoreError_TooManyAttempts() when tooManyAttempts != null:
@@ -230,7 +235,8 @@ return schemaTooNew(_that.found,_that.supported);case CoreError_NotFound() when 
 return notFound();case CoreError_Invalid() when invalid != null:
 return invalid(_that.field0);case CoreError_Storage() when storage != null:
 return storage(_that.field0);case CoreError_Io() when io != null:
-return io(_that.field0);case _:
+return io(_that.field0);case CoreError_Sync() when sync_ != null:
+return sync_(_that.code);case _:
   return null;
 
 }
@@ -829,6 +835,74 @@ class _$CoreError_IoCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? field0 = null,}) {
   return _then(CoreError_Io(
 null == field0 ? _self.field0 : field0 // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class CoreError_Sync extends CoreError {
+  const CoreError_Sync({required this.code}): super._();
+  
+
+ final  String code;
+
+/// Create a copy of CoreError
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CoreError_SyncCopyWith<CoreError_Sync> get copyWith => _$CoreError_SyncCopyWithImpl<CoreError_Sync>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CoreError_Sync&&(identical(other.code, code) || other.code == code));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code);
+}
+
+@override
+String toString() {
+    return 'CoreError.sync_(code: $code)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CoreError_SyncCopyWith<$Res> implements $CoreErrorCopyWith<$Res> {
+  factory $CoreError_SyncCopyWith(CoreError_Sync value, $Res Function(CoreError_Sync) _then) = _$CoreError_SyncCopyWithImpl;
+@useResult
+$Res call({
+ String code
+});
+
+
+
+
+}
+/// @nodoc
+class _$CoreError_SyncCopyWithImpl<$Res>
+    implements $CoreError_SyncCopyWith<$Res> {
+  _$CoreError_SyncCopyWithImpl(this._self, this._then);
+
+  final CoreError_Sync _self;
+  final $Res Function(CoreError_Sync) _then;
+
+/// Create a copy of CoreError
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? code = null,}) {
+  return _then(CoreError_Sync(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

@@ -1261,6 +1261,702 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders'**
   String get settingsReminders;
+
+  /// No description provided for @backupChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking backup…'**
+  String get backupChecking;
+
+  /// No description provided for @backupCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating backup…'**
+  String get backupCreating;
+
+  /// No description provided for @backupEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get backupEnterPassword;
+
+  /// No description provided for @backupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This password protects the backup file. You\'ll need it to restore; it can\'t be recovered.'**
+  String get backupPasswordHint;
+
+  /// No description provided for @backupPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get backupPasswordTitle;
+
+  /// No description provided for @backupRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get backupRestoring;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @backupSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}\nVehicles: {vehicles} · Records: {records}'**
+  String backupSummary(String date, int vehicles, int records);
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong backup password'**
+  String get backupWrongPassword;
+
+  /// No description provided for @invalidEmptyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password'**
+  String get invalidEmptyPassword;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored. Records: {count}'**
+  String restoreDone(int count);
+
+  /// No description provided for @restoreMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get restoreMerge;
+
+  /// No description provided for @restoreMergeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what\'s missing; where both have a record, keep the more recent one'**
+  String get restoreMergeHint;
+
+  /// No description provided for @restoreReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get restoreReplace;
+
+  /// No description provided for @restoreReplaceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything currently in the app will be replaced by the backup. This can\'t be undone.'**
+  String get restoreReplaceConfirm;
+
+  /// No description provided for @restoreReplaceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get restoreReplaceConfirmTitle;
+
+  /// No description provided for @restoreReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the current data and use the backup\'s'**
+  String get restoreReplaceHint;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get restoreTitle;
+
+  /// No description provided for @settingsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get settingsSync;
+
+  /// No description provided for @syncAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'{login} on {server}'**
+  String syncAccount(String login, String server);
+
+  /// No description provided for @syncAccountGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive · {email}'**
+  String syncAccountGoogle(String email);
+
+  /// No description provided for @syncAppPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'App password'**
+  String get syncAppPassword;
+
+  /// No description provided for @syncAppPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one in Nextcloud → Settings → Security'**
+  String get syncAppPasswordHint;
+
+  /// No description provided for @syncCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'RustyBucket needs camera access to scan the code. You can paste the code instead.'**
+  String get syncCameraDenied;
+
+  /// No description provided for @syncClockWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device\'s clock is more than a day ahead. Check the date and time on your devices.'**
+  String get syncClockWarning;
+
+  /// No description provided for @syncCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get syncCodeCopied;
+
+  /// No description provided for @syncConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Nextcloud'**
+  String get syncConnect;
+
+  /// No description provided for @syncConnectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get syncConnectAction;
+
+  /// No description provided for @syncConnectGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Drive'**
+  String get syncConnectGoogle;
+
+  /// No description provided for @syncConnectGoogleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In a hidden app folder, apart from your files'**
+  String get syncConnectGoogleHint;
+
+  /// No description provided for @syncConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start syncing this device\'s data'**
+  String get syncConnectHint;
+
+  /// No description provided for @syncCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get syncCopyCode;
+
+  /// No description provided for @syncDeviceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of this device'**
+  String get syncDeviceName;
+
+  /// No description provided for @syncDeviceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was removed from sync'**
+  String syncDeviceRemoved(String name);
+
+  /// No description provided for @syncDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get syncDevices;
+
+  /// No description provided for @syncDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get syncDisconnect;
+
+  /// No description provided for @syncDisconnectConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop syncing on this device and sign out? Your data stays on this device and on your other devices.'**
+  String get syncDisconnectConfirm;
+
+  /// No description provided for @syncErasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Erased {date}'**
+  String syncErasedOn(String date);
+
+  /// No description provided for @syncEraseWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to erase: happens the next time it\'s unlocked and online'**
+  String get syncEraseWaiting;
+
+  /// No description provided for @syncEraseWaitingNextcloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to erase: happens the next time it\'s unlocked and online. Revoke its app password after that.'**
+  String get syncEraseWaitingNextcloud;
+
+  /// No description provided for @syncGoogleBrowserDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. You can close this tab and go back to RustyBucket.'**
+  String get syncGoogleBrowserDone;
+
+  /// No description provided for @syncGoogleIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'RustyBucket can only see its own hidden folder in your Google Drive, not your files. What it stores there is encrypted and counts against your Google storage.'**
+  String get syncGoogleIntro;
+
+  /// No description provided for @syncGoogleSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Google again'**
+  String get syncGoogleSignInAgain;
+
+  /// No description provided for @syncIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is encrypted on this device before it is uploaded. Nextcloud or Google Drive only store files they can\'t read.'**
+  String get syncIntro;
+
+  /// No description provided for @syncJoinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get syncJoinAction;
+
+  /// No description provided for @syncJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined. This device now syncs.'**
+  String get syncJoined;
+
+  /// No description provided for @syncJoinWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get syncJoinWithCode;
+
+  /// No description provided for @syncJoinWithCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device already syncs: scan or paste its code'**
+  String get syncJoinWithCodeHint;
+
+  /// No description provided for @syncLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get syncLogin;
+
+  /// No description provided for @syncNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNeverSynced;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncPairDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a device'**
+  String get syncPairDevice;
+
+  /// No description provided for @syncPairDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the code another device scans to join'**
+  String get syncPairDeviceHint;
+
+  /// No description provided for @syncPairingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get syncPairingCode;
+
+  /// No description provided for @syncPairSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other device: install RustyBucket, open Settings → Sync → Join with a code, and scan this code or paste it.'**
+  String get syncPairSteps;
+
+  /// No description provided for @syncPairWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This code gives full access to your financial data. Only show it to your own devices.'**
+  String get syncPairWarning;
+
+  /// No description provided for @syncPasteCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the code shown on your other device'**
+  String get syncPasteCodeHint;
+
+  /// No description provided for @syncRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get syncRemove;
+
+  /// No description provided for @syncRemovedDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed devices'**
+  String get syncRemovedDevices;
+
+  /// No description provided for @syncRemoveDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from sync'**
+  String get syncRemoveDevice;
+
+  /// No description provided for @syncRemoveDeviceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t receive anything synced from now on. What it already has stays on it.\n\nFirst revoke its app password in Nextcloud → Settings → Security (\"RustyBucket ({name})\"), so it can\'t reach the server any more.'**
+  String syncRemoveDeviceConfirm(String name);
+
+  /// No description provided for @syncRemoveDeviceConfirmGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t receive anything synced from now on. What it already has stays on it.\n\nIt can still reach the encrypted files on Google Drive, but can\'t read anything written after the removal.'**
+  String syncRemoveDeviceConfirmGoogle(String name);
+
+  /// No description provided for @syncRemoveDeviceEraseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it\'s unlocked and online. Anything it hasn\'t synced yet is lost; what it synced stays in the group.\n\nDon\'t revoke its app password in Nextcloud until it shows as erased here: it must reach the server to learn about the erase.'**
+  String syncRemoveDeviceEraseConfirm(String name);
+
+  /// No description provided for @syncRemoveDeviceEraseConfirmGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it\'s unlocked and online. Anything it hasn\'t synced yet is lost; what it synced stays in the group.'**
+  String syncRemoveDeviceEraseConfirmGoogle(String name);
+
+  /// No description provided for @syncRemoveDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String syncRemoveDeviceTitle(String name);
+
+  /// No description provided for @syncRemoveEraseOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Also erase its RustyBucket data'**
+  String get syncRemoveEraseOption;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncRunning;
+
+  /// No description provided for @syncScanCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get syncScanCode;
+
+  /// No description provided for @syncServerUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get syncServerUrl;
+
+  /// No description provided for @syncServerUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. cloud.example.com'**
+  String get syncServerUrlHint;
+
+  /// No description provided for @syncSignInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the browser'**
+  String get syncSignInBrowser;
+
+  /// No description provided for @syncSignInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get syncSignInGoogle;
+
+  /// No description provided for @syncSignInToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {server} to join'**
+  String syncSignInToJoin(String server);
+
+  /// No description provided for @syncSignInToJoinGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Google as {email} to join'**
+  String syncSignInToJoinGoogle(String email);
+
+  /// No description provided for @syncStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is on. Pair your other devices with a code.'**
+  String get syncStarted;
+
+  /// No description provided for @syncStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sync with this device\'s data'**
+  String get syncStartNew;
+
+  /// No description provided for @syncStartNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other devices then join with a code'**
+  String get syncStartNewHint;
+
+  /// No description provided for @syncThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get syncThisDevice;
+
+  /// No description provided for @syncTileLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String syncTileLastSync(String time);
+
+  /// No description provided for @syncUseAppPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an app password instead'**
+  String get syncUseAppPassword;
+
+  /// No description provided for @syncWaitingForBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in in the browser, then come back here.'**
+  String get syncWaitingForBrowser;
+
+  /// No description provided for @syncTileNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your devices in step through Nextcloud or Google Drive'**
+  String get syncTileNotSetUp;
+
+  /// No description provided for @createBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create backup'**
+  String get createBackup;
+
+  /// No description provided for @createBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An encrypted file protected by its own password'**
+  String get createBackupHint;
+
+  /// No description provided for @restoreFromBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get restoreFromBackup;
+
+  /// No description provided for @restoreFromBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge with or replace the current data'**
+  String get restoreFromBackupHint;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settingsBackup;
+
+  /// No description provided for @erasedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data erased'**
+  String get erasedTitle;
+
+  /// No description provided for @erasedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was removed from sync by {name} and its RustyBucket data was erased.'**
+  String erasedBody(String name);
+
+  /// No description provided for @erasedBodyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was removed from sync by another device and its RustyBucket data was erased.'**
+  String get erasedBodyUnknown;
+
+  /// No description provided for @invalidNotABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a RustyBucket backup or is damaged'**
+  String get invalidNotABackup;
+
+  /// No description provided for @errSyncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection.'**
+  String get errSyncOffline;
+
+  /// No description provided for @errSyncUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Nextcloud rejected the login. Disconnect and sign in again.'**
+  String get errSyncUnauthorized;
+
+  /// No description provided for @errSyncServerFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sync storage is full.'**
+  String get errSyncServerFull;
+
+  /// No description provided for @errSyncServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server reported an error. Try again later.'**
+  String get errSyncServer;
+
+  /// No description provided for @errSyncProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered unexpectedly. Is this a Nextcloud server?'**
+  String get errSyncProtocol;
+
+  /// No description provided for @errSyncCertificateExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s certificate has expired. Renew it on the server; RustyBucket won\'t connect until then.'**
+  String get errSyncCertificateExpired;
+
+  /// No description provided for @errSyncCertificateUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s certificate isn\'t trusted. RustyBucket only connects to servers with a valid certificate.'**
+  String get errSyncCertificateUntrusted;
+
+  /// No description provided for @errSyncInsecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an https:// address.'**
+  String get errSyncInsecure;
+
+  /// No description provided for @errSyncWrongKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The code doesn\'t match the sync data on the server.'**
+  String get errSyncWrongKey;
+
+  /// No description provided for @errSyncGroupMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This sync wasn\'t found on the server. Was it deleted, or are you signed in to another account?'**
+  String get errSyncGroupMissing;
+
+  /// No description provided for @errSyncCorrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync data on the server is damaged.'**
+  String get errSyncCorrupt;
+
+  /// No description provided for @errSyncUpdateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device uses a newer RustyBucket. Update the app to keep syncing.'**
+  String get errSyncUpdateRequired;
+
+  /// No description provided for @errSyncMissingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sync data is missing on the server. Try again later.'**
+  String get errSyncMissingData;
+
+  /// No description provided for @errSyncInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s not a RustyBucket pairing code.'**
+  String get errSyncInvalidCode;
+
+  /// No description provided for @errSyncWrongServer.
+  ///
+  /// In en, this message translates to:
+  /// **'This code belongs to another Nextcloud server. Disconnect first.'**
+  String get errSyncWrongServer;
+
+  /// No description provided for @errSyncNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync isn\'t set up on this device.'**
+  String get errSyncNotConfigured;
+
+  /// No description provided for @errSyncNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found on the server. Check the address.'**
+  String get errSyncNotFound;
+
+  /// No description provided for @errSyncRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was removed from sync on another device. Disconnect; to sync again, join with a new code.'**
+  String get errSyncRemoved;
+
+  /// No description provided for @errSyncRotationUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'A key change on the server couldn\'t be verified, so sync stopped to protect your data.'**
+  String get errSyncRotationUntrusted;
+
+  /// No description provided for @errSyncGoogleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Google needs you to sign in again.'**
+  String get errSyncGoogleSignIn;
+
+  /// No description provided for @errSyncWrongAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This code belongs to another Google account. Disconnect first.'**
+  String get errSyncWrongAccount;
+
+  /// No description provided for @errSyncWrongStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is for another kind of storage (Nextcloud or Google Drive). Disconnect first.'**
+  String get errSyncWrongStorage;
+
+  /// No description provided for @errSyncCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled.'**
+  String get errSyncCancelled;
+
+  /// No description provided for @errSyncErased.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was removed from sync and its data erased.'**
+  String get errSyncErased;
+
+  /// No description provided for @syncJoinExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Join existing sync'**
+  String get syncJoinExisting;
 }
 
 class _AppLocalizationsDelegate

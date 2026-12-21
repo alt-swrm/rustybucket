@@ -28,6 +28,9 @@ pub enum CoreError {
     Storage(String),
     #[error("I/O error: {0}")]
     Io(String),
+    /// Sync failed; `code` is a stable error code (see `SyncError::code`).
+    #[error("sync error: {code}")]
+    Sync { code: String },
 }
 
 impl From<rusqlite::Error> for CoreError {
@@ -80,6 +83,8 @@ pub enum InvalidReason {
     InUse,
     /// A record refers to a maintenance type or tracked item of another vehicle.
     WrongVehicle,
+    /// Not a RustyBucket backup, or a damaged one.
+    NotABackup,
     /// A tracking record must name the item installed or removed.
     TrackedItemRequired,
 }

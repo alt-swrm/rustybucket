@@ -75,3 +75,30 @@
 - Mileage reminder: setting `mileage_reminder_days` (default 30, 0 = off); due when the latest record (or vehicle creation) is older. In-app banner on Records.
 - Notifications (Android only, device setting, default on): rescheduled whenever reminder data changes while unlocked; one for mileage (earliest due, at 10:00, at least tomorrow), one for maintenance (7 days before the earliest non-overdue due date). Generic text: nothing about the vehicle on the lock screen. Desktop: banners only.
 - Android compileSdk 37 (flutter_local_notifications 23), core library desugaring.
+
+## Phase 4 status (sync, backup) — done 2026-12-21
+- **Shared code:** RustyCoin and RustyBucket now share `rustykit` (github.com/alt-swrm/rustykit, checked out next to this repo; core/Cargo.toml uses `path = "../../rustykit"`). It holds crypto, the vault and key file, the HLC, and the sync building blocks: envelope, key rotation, pairing, the remote store trait, WebDAV and Google Drive.
+  - Each app passes a `Profile`. RustyBucket's is name "RustyBucket", label "rustybucket", magic "RB". These go into key derivation and file headers, so they must never change.
+  - The keyslot additional data stays "rustybucket/keyslot/v1/". A fixture test opens a vault created before the switch.
+- **Sync engine:** ported from RustyCoin into core/src/sync/, with the same protocol, folder layout and cycle.
+  - Synced tables, parents first: vehicle, maintenance_type, tracked_item, record.
+  - record_maintenance and tracking_event travel with their record, in a batch's `children`.
+  - Settings stay on each device (auto-lock, reminder interval).
+  - Merge rule: the newer `updated_at` wins. A live row that references a deleted vehicle, type or item brings it back.
+  - No same-name collision handling: names are only unique in the editors, so two devices that each add "Car" keep two vehicles.
+  - Tombstones are purged after 90 days. Without sync this happens at unlock; with sync, inside the sync cycle.
+- **Timestamps:** `clock::now_ms()` is now the HLC, seeded from the stored rows on open.
+- **Backup:** `.rbbak` files, magic "RBBAK", crypto label "rustybucket/backup/v1/", restore by replace or merge.
+- **UI:** copied from RustyCoin.
+  - Settings → Sync: Nextcloud via browser or app password, Google Drive, start, join, pair (QR code), remove a device with optional erase, disconnect.
+  - Settings → Backup.
+  - The first-vehicle screen offers "Join existing sync".
+  - The erased-device notice is shown on the lock screen.
+- **Android:** GoogleAuthChannel.kt (channel "rustybucket/google"), the device-name channel, the INTERNET permission and play-services-auth.
+- **Google Drive** needs RustyBucket's own OAuth clients:
+  - Desktop: build with `RB_GOOGLE_CLIENT_ID` / `RB_GOOGLE_CLIENT_SECRET`.
+  - Android: an OAuth client for dev.rustybucket.app with the release certificate's SHA-1 in Google Cloud.
+  - Until then, the Google Drive option is hidden on desktop and fails on Android.
+- **Tests:**
+  - Rust: 49, including the sync protocol suite.
+  - Integration: sync_test (two devices through a real Nextcloud; skipped without RC_NEXTCLOUD_URL) and backup_test.

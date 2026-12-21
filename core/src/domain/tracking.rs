@@ -263,7 +263,7 @@ pub fn totals(conn: &Connection, vehicle_id: &str, today: &str) -> CoreResult<Ve
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::collections::HashMap;
 
     use super::*;
@@ -272,7 +272,7 @@ mod tests {
     use crate::domain::testutil::db;
     use crate::domain::vehicle::tests::input as vehicle_input;
 
-    fn input(name: &str, slot: Option<&str>) -> TrackedItemInput {
+    pub fn input(name: &str, slot: Option<&str>) -> TrackedItemInput {
         TrackedItemInput { name: name.into(), slot: slot.map(str::to_string), initial_distance: 0 }
     }
 

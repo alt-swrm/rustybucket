@@ -6,7 +6,13 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 (cd "$root/core" && cargo test --quiet)
 cd "$root/app"
 flutter analyze
+# The sync test runs against a local Nextcloud when RC_NEXTCLOUD_URL is set
+# (RustyCoin's tool/nextcloud.sh start; eval "$(tool/nextcloud.sh env)").
+defines=()
+for v in RC_NEXTCLOUD_URL RC_NEXTCLOUD_USER RC_NEXTCLOUD_PASSWORD; do
+  if [[ -n "${!v:-}" ]]; then defines+=("--dart-define=$v=${!v}"); fi
+done
 for f in integration_test/*_test.dart; do
   echo "== $f"
-  flutter test "$f" -d linux
+  flutter test "$f" -d linux "${defines[@]}"
 done

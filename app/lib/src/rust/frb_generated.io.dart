@@ -3,13 +3,16 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/backup.dart';
 import 'api/maintenance.dart';
 import 'api/record.dart';
 import 'api/settings.dart';
+import 'api/sync.dart';
 import 'api/system.dart';
 import 'api/tracking.dart';
 import 'api/vault.dart';
 import 'api/vehicle.dart';
+import 'backup.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -43,7 +46,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  BackupInfo dco_decode_backup_info(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  ErasedNotice dco_decode_box_autoadd_erased_notice(dynamic raw);
 
   @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
@@ -64,6 +73,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RecordInput dco_decode_box_autoadd_record_input(dynamic raw);
+
+  @protected
+  SyncLoginFlow dco_decode_box_autoadd_sync_login_flow(dynamic raw);
 
   @protected
   TrackedItemInput dco_decode_box_autoadd_tracked_item_input(dynamic raw);
@@ -91,6 +103,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DueStatus dco_decode_due_status(dynamic raw);
+
+  @protected
+  ErasedNotice dco_decode_erased_notice(dynamic raw);
 
   @protected
   double dco_decode_f_64(dynamic raw);
@@ -147,6 +162,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Span> dco_decode_list_span(dynamic raw);
 
   @protected
+  List<SyncDevice> dco_decode_list_sync_device(dynamic raw);
+
+  @protected
+  List<SyncEraseRequest> dco_decode_list_sync_erase_request(dynamic raw);
+
+  @protected
   List<TrackedItem> dco_decode_list_tracked_item(dynamic raw);
 
   @protected
@@ -171,6 +192,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  ErasedNotice? dco_decode_opt_box_autoadd_erased_notice(dynamic raw);
+
+  @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
@@ -187,6 +211,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  PairingInfo dco_decode_pairing_info(dynamic raw);
 
   @protected
   Preset dco_decode_preset(dynamic raw);
@@ -207,10 +234,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Reminders dco_decode_reminders(dynamic raw);
 
   @protected
+  RestoreMode dco_decode_restore_mode(dynamic raw);
+
+  @protected
+  RestoreSummary dco_decode_restore_summary(dynamic raw);
+
+  @protected
   SecretKind dco_decode_secret_kind(dynamic raw);
 
   @protected
   Span dco_decode_span(dynamic raw);
+
+  @protected
+  SyncDevice dco_decode_sync_device(dynamic raw);
+
+  @protected
+  SyncEraseRequest dco_decode_sync_erase_request(dynamic raw);
+
+  @protected
+  SyncLoginFlow dco_decode_sync_login_flow(dynamic raw);
+
+  @protected
+  SyncResult dco_decode_sync_result(dynamic raw);
+
+  @protected
+  SyncStatus dco_decode_sync_status(dynamic raw);
 
   @protected
   TrackedItem dco_decode_tracked_item(dynamic raw);
@@ -254,7 +302,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  BackupInfo sse_decode_backup_info(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  ErasedNotice sse_decode_box_autoadd_erased_notice(
+    SseDeserializer deserializer,
+  );
 
   @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
@@ -277,6 +333,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RecordInput sse_decode_box_autoadd_record_input(SseDeserializer deserializer);
+
+  @protected
+  SyncLoginFlow sse_decode_box_autoadd_sync_login_flow(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TrackedItemInput sse_decode_box_autoadd_tracked_item_input(
@@ -310,6 +371,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DueStatus sse_decode_due_status(SseDeserializer deserializer);
+
+  @protected
+  ErasedNotice sse_decode_erased_notice(SseDeserializer deserializer);
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
@@ -374,6 +438,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Span> sse_decode_list_span(SseDeserializer deserializer);
 
   @protected
+  List<SyncDevice> sse_decode_list_sync_device(SseDeserializer deserializer);
+
+  @protected
+  List<SyncEraseRequest> sse_decode_list_sync_erase_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<TrackedItem> sse_decode_list_tracked_item(SseDeserializer deserializer);
 
   @protected
@@ -402,6 +474,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  ErasedNotice? sse_decode_opt_box_autoadd_erased_notice(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
@@ -424,6 +501,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  PairingInfo sse_decode_pairing_info(SseDeserializer deserializer);
+
+  @protected
   Preset sse_decode_preset(SseDeserializer deserializer);
 
   @protected
@@ -444,10 +524,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Reminders sse_decode_reminders(SseDeserializer deserializer);
 
   @protected
+  RestoreMode sse_decode_restore_mode(SseDeserializer deserializer);
+
+  @protected
+  RestoreSummary sse_decode_restore_summary(SseDeserializer deserializer);
+
+  @protected
   SecretKind sse_decode_secret_kind(SseDeserializer deserializer);
 
   @protected
   Span sse_decode_span(SseDeserializer deserializer);
+
+  @protected
+  SyncDevice sse_decode_sync_device(SseDeserializer deserializer);
+
+  @protected
+  SyncEraseRequest sse_decode_sync_erase_request(SseDeserializer deserializer);
+
+  @protected
+  SyncLoginFlow sse_decode_sync_login_flow(SseDeserializer deserializer);
+
+  @protected
+  SyncResult sse_decode_sync_result(SseDeserializer deserializer);
+
+  @protected
+  SyncStatus sse_decode_sync_status(SseDeserializer deserializer);
 
   @protected
   TrackedItem sse_decode_tracked_item(SseDeserializer deserializer);
@@ -492,7 +593,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_backup_info(BackupInfo self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_erased_notice(
+    ErasedNotice self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
@@ -521,6 +631,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_record_input(
     RecordInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_sync_login_flow(
+    SyncLoginFlow self,
     SseSerializer serializer,
   );
 
@@ -559,6 +675,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_due_status(DueStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_erased_notice(ErasedNotice self, SseSerializer serializer);
 
   @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
@@ -633,6 +752,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_span(List<Span> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_sync_device(
+    List<SyncDevice> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_erase_request(
+    List<SyncEraseRequest> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_tracked_item(
     List<TrackedItem> self,
     SseSerializer serializer,
@@ -675,6 +806,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_erased_notice(
+    ErasedNotice? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
@@ -702,6 +839,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_pairing_info(PairingInfo self, SseSerializer serializer);
+
+  @protected
   void sse_encode_preset(Preset self, SseSerializer serializer);
 
   @protected
@@ -723,10 +863,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_reminders(Reminders self, SseSerializer serializer);
 
   @protected
+  void sse_encode_restore_mode(RestoreMode self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_restore_summary(
+    RestoreSummary self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_secret_kind(SecretKind self, SseSerializer serializer);
 
   @protected
   void sse_encode_span(Span self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sync_device(SyncDevice self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sync_erase_request(
+    SyncEraseRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_login_flow(SyncLoginFlow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sync_status(SyncStatus self, SseSerializer serializer);
 
   @protected
   void sse_encode_tracked_item(TrackedItem self, SseSerializer serializer);

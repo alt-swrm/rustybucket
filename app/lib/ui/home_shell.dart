@@ -6,12 +6,14 @@ import '../platform/notifications.dart';
 import '../src/rust/domain/record.dart';
 import '../src/rust/domain/vehicle.dart';
 import '../state/data.dart';
+import '../state/sync_controller.dart';
 import '../state/vault_controller.dart';
 import 'errors.dart';
 import 'pages/settings_page.dart';
 import 'records/record_editor.dart';
 import 'records/records_page.dart';
 import 'reports/reports_page.dart';
+import 'sync/sync_screen.dart';
 import 'vehicles/vehicle_editor.dart';
 
 /// Top-level tabs: Records, Reports, Settings. Records and Reports show the
@@ -25,6 +27,20 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   int _tab = 0;
+  late final SyncController _sync = ref.read(syncProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    // Shown only while unlocked: sync now and periodically until locked.
+    _sync.onUnlocked();
+  }
+
+  @override
+  void dispose() {
+    _sync.stop();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +210,13 @@ class _FirstVehicle extends StatelessWidget {
               onPressed: () => openVehicleEditor(context),
               icon: const Icon(Icons.add),
               label: Text(l.addVehicle),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const Key('first_join_sync'),
+              onPressed: () => openSyncScreen(context, fromOnboarding: true),
+              icon: const Icon(Icons.cloud_download_outlined),
+              label: Text(l.syncJoinExisting),
             ),
           ],
         ),

@@ -9,6 +9,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/v001_initial.sql"),
     include_str!("migrations/v002_vehicles_records.sql"),
     include_str!("migrations/v003_tracking.sql"),
+    include_str!("migrations/v004_sync.sql"),
 ];
 
 pub const LATEST: u32 = MIGRATIONS.len() as u32;
@@ -51,9 +52,11 @@ mod tests {
     #[test]
     fn v003_keeps_records_and_their_types() {
         let mut c = open_in_memory(&SecretKey::generate()).unwrap();
-        // Back to v2 with one service record.
+        // Back to v2 with one service record (undoing v004, then v003).
         c.execute_batch(
-            "DROP TABLE tracking_event; DROP TABLE tracked_item;
+            "DROP TABLE sync_state; DROP TABLE sync_cursor; DROP TABLE sync_epoch; DROP TABLE sync_member;
+             DROP INDEX vehicle_updated; DROP INDEX maintenance_type_updated;
+             DROP TABLE tracking_event; DROP TABLE tracked_item;
              CREATE TABLE record_old AS SELECT * FROM record; DROP TABLE record;
              CREATE TABLE record (
                  id BLOB PRIMARY KEY, vehicle_id BLOB NOT NULL REFERENCES vehicle(id),

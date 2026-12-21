@@ -30,6 +30,9 @@ sealed class CoreError with _$CoreError implements FrbException {
   const factory CoreError.invalid(InvalidReason field0) = CoreError_Invalid;
   const factory CoreError.storage(String field0) = CoreError_Storage;
   const factory CoreError.io(String field0) = CoreError_Io;
+
+  /// Sync failed; `code` is a stable error code (see `SyncError::code`).
+  const factory CoreError.sync_({required String code}) = CoreError_Sync;
 }
 
 /// Why an input was rejected; the UI shows a localized message per variant.
@@ -58,6 +61,9 @@ enum InvalidReason {
 
   /// A record refers to a maintenance type or tracked item of another vehicle.
   wrongVehicle,
+
+  /// Not a RustyBucket backup, or a damaged one.
+  notABackup,
 
   /// A tracking record must name the item installed or removed.
   trackedItemRequired,

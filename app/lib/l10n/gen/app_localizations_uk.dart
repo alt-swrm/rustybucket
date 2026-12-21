@@ -711,4 +711,423 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsReminders => 'Нагадування';
+
+  @override
+  String get backupChecking => 'Перевірка резервної копії…';
+
+  @override
+  String get backupCreating => 'Створення резервної копії…';
+
+  @override
+  String get backupEnterPassword => 'Пароль резервної копії';
+
+  @override
+  String get backupPasswordHint =>
+      'Цей пароль захищає файл резервної копії. Він знадобиться для відновлення; відновити його неможливо.';
+
+  @override
+  String get backupPasswordTitle => 'Пароль резервної копії';
+
+  @override
+  String get backupRestoring => 'Відновлення…';
+
+  @override
+  String get backupSaved => 'Резервну копію збережено';
+
+  @override
+  String backupSummary(String date, int vehicles, int records) {
+    return 'Створено $date\nАвтомобілі: $vehicles · Записи: $records';
+  }
+
+  @override
+  String get backupWrongPassword => 'Неправильний пароль резервної копії';
+
+  @override
+  String get invalidEmptyPassword => 'Введіть пароль';
+
+  @override
+  String restoreDone(int count) {
+    return 'Відновлено. Записів: $count';
+  }
+
+  @override
+  String get restoreMerge => 'Обʼєднати';
+
+  @override
+  String get restoreMergeHint =>
+      'Додати відсутнє; якщо запис є в обох, залишити новіший';
+
+  @override
+  String get restoreReplace => 'Замінити';
+
+  @override
+  String get restoreReplaceConfirm =>
+      'Усі поточні дані в застосунку буде замінено даними з резервної копії. Цю дію не можна скасувати.';
+
+  @override
+  String get restoreReplaceConfirmTitle => 'Замінити всі дані?';
+
+  @override
+  String get restoreReplaceHint =>
+      'Видалити поточні дані й використати дані з копії';
+
+  @override
+  String get restoreTitle => 'Відновлення резервної копії';
+
+  @override
+  String get settingsSync => 'Синхронізація';
+
+  @override
+  String syncAccount(String login, String server) {
+    return '$login на $server';
+  }
+
+  @override
+  String syncAccountGoogle(String email) {
+    return 'Google Диск · $email';
+  }
+
+  @override
+  String get syncAppPassword => 'Пароль застосунку';
+
+  @override
+  String get syncAppPasswordHint =>
+      'Створіть його в Nextcloud → Налаштування → Безпека';
+
+  @override
+  String get syncCameraDenied =>
+      'Для сканування коду потрібен доступ до камери. Натомість можна вставити код.';
+
+  @override
+  String get syncClockWarning =>
+      'Годинник іншого пристрою поспішає більш ніж на добу. Перевірте дату й час на своїх пристроях.';
+
+  @override
+  String get syncCodeCopied => 'Код скопійовано';
+
+  @override
+  String get syncConnect => 'Під\'єднати Nextcloud';
+
+  @override
+  String get syncConnectAction => 'Під\'єднати';
+
+  @override
+  String get syncConnectGoogle => 'Під\'єднати Google Диск';
+
+  @override
+  String get syncConnectGoogleHint =>
+      'У прихованій папці застосунку, окремо від ваших файлів';
+
+  @override
+  String get syncConnectHint => 'Почати синхронізацію даних цього пристрою';
+
+  @override
+  String get syncCopyCode => 'Копіювати код';
+
+  @override
+  String get syncDeviceName => 'Назва цього пристрою';
+
+  @override
+  String syncDeviceRemoved(String name) {
+    return '$name вилучено із синхронізації';
+  }
+
+  @override
+  String get syncDevices => 'Пристрої';
+
+  @override
+  String get syncDisconnect => 'Від\'єднати';
+
+  @override
+  String get syncDisconnectConfirm =>
+      'Припинити синхронізацію на цьому пристрої та вийти? Дані залишаться на цьому та інших пристроях.';
+
+  @override
+  String syncErasedOn(String date) {
+    return 'Дані стерто $date';
+  }
+
+  @override
+  String get syncEraseWaiting =>
+      'Очікує стирання: відбудеться, щойно пристрій розблокують і він буде в мережі';
+
+  @override
+  String get syncEraseWaitingNextcloud =>
+      'Очікує стирання: відбудеться, щойно пристрій розблокують і він буде в мережі. Після цього відкличте його пароль застосунку.';
+
+  @override
+  String get syncGoogleBrowserDone =>
+      'Вхід виконано. Можете закрити цю вкладку й повернутися до RustyBucket.';
+
+  @override
+  String get syncGoogleIntro =>
+      'RustyBucket бачить лише власну приховану папку на вашому Google Диску, а не ваші файли. Те, що він там зберігає, зашифроване й займає місце у вашому сховищі Google.';
+
+  @override
+  String get syncGoogleSignInAgain => 'Увійти в Google знову';
+
+  @override
+  String get syncIntro =>
+      'Дані шифруються на цьому пристрої ще до відправлення. Nextcloud чи Google Диск зберігають лише файли, які не можуть прочитати.';
+
+  @override
+  String get syncJoinAction => 'Приєднатися';
+
+  @override
+  String get syncJoined => 'Готово. Тепер цей пристрій синхронізується.';
+
+  @override
+  String get syncJoinWithCode => 'Приєднатися за кодом';
+
+  @override
+  String get syncJoinWithCodeHint =>
+      'Інший пристрій уже синхронізується: відскануйте або вставте його код';
+
+  @override
+  String get syncLogin => 'Логін';
+
+  @override
+  String get syncNeverSynced => 'Ще не синхронізовано';
+
+  @override
+  String get syncNow => 'Синхронізувати зараз';
+
+  @override
+  String get syncPairDevice => 'Додати пристрій';
+
+  @override
+  String get syncPairDeviceHint =>
+      'Показати код, який інший пристрій сканує, щоб приєднатися';
+
+  @override
+  String get syncPairingCode => 'Код підключення';
+
+  @override
+  String get syncPairSteps =>
+      'На іншому пристрої: встановіть RustyBucket, відкрийте Налаштування → Синхронізація → Приєднатися за кодом і відскануйте цей код або вставте його.';
+
+  @override
+  String get syncPairWarning =>
+      'Цей код дає повний доступ до ваших фінансових даних. Показуйте його лише своїм пристроям.';
+
+  @override
+  String get syncPasteCodeHint => 'Вставте код з іншого пристрою';
+
+  @override
+  String get syncRemove => 'Вилучити';
+
+  @override
+  String get syncRemovedDevices => 'Вилучені пристрої';
+
+  @override
+  String get syncRemoveDevice => 'Вилучити із синхронізації';
+
+  @override
+  String syncRemoveDeviceConfirm(String name) {
+    return '$name більше не отримуватиме нових синхронізованих даних. Те, що вже є на ньому, залишиться.\n\nСпершу відкличте його пароль застосунку в Nextcloud → Налаштування → Безпека («RustyBucket ($name)»), щоб він більше не мав доступу до сервера.';
+  }
+
+  @override
+  String syncRemoveDeviceConfirmGoogle(String name) {
+    return '$name більше не отримуватиме нових синхронізованих даних. Те, що вже є на ньому, залишиться.\n\nВін і далі бачитиме зашифровані файли на Google Диску, але не зможе прочитати нічого, записаного після видалення.';
+  }
+
+  @override
+  String syncRemoveDeviceEraseConfirm(String name) {
+    return '$name більше не отримуватиме нових синхронізованих даних і стере все, що RustyBucket зберігає на ньому, щойно його розблокують і він буде в мережі. Те, що він ще не синхронізував, буде втрачено; синхронізоване залишиться в групі.\n\nНе відкликайте його пароль застосунку в Nextcloud, доки тут не з\'явиться, що дані стерто: щоб дізнатися про стирання, пристрій має дістатися до сервера.';
+  }
+
+  @override
+  String syncRemoveDeviceEraseConfirmGoogle(String name) {
+    return '$name більше не отримуватиме нових синхронізованих даних і стере все, що RustyBucket зберігає на ньому, щойно його розблокують і він буде в мережі. Те, що він ще не синхронізував, буде втрачено; синхронізоване залишиться в групі.';
+  }
+
+  @override
+  String syncRemoveDeviceTitle(String name) {
+    return 'Вилучити $name?';
+  }
+
+  @override
+  String get syncRemoveEraseOption => 'Також стерти його дані RustyBucket';
+
+  @override
+  String get syncRunning => 'Синхронізація…';
+
+  @override
+  String get syncScanCode => 'Сканувати QR-код';
+
+  @override
+  String get syncServerUrl => 'Адреса сервера';
+
+  @override
+  String get syncServerUrlHint => 'напр. cloud.example.com';
+
+  @override
+  String get syncSignInBrowser => 'Увійти через браузер';
+
+  @override
+  String get syncSignInGoogle => 'Увійти через Google';
+
+  @override
+  String syncSignInToJoin(String server) {
+    return 'Увійдіть на $server, щоб приєднатися';
+  }
+
+  @override
+  String syncSignInToJoinGoogle(String email) {
+    return 'Щоб приєднатися, увійдіть у Google як $email';
+  }
+
+  @override
+  String get syncStarted =>
+      'Синхронізацію ввімкнено. Додайте інші пристрої за кодом.';
+
+  @override
+  String get syncStartNew => 'Почати синхронізацію з даними цього пристрою';
+
+  @override
+  String get syncStartNewHint => 'Інші пристрої потім приєднаються за кодом';
+
+  @override
+  String get syncThisDevice => 'Цей пристрій';
+
+  @override
+  String syncTileLastSync(String time) {
+    return 'Остання синхронізація $time';
+  }
+
+  @override
+  String get syncUseAppPassword => 'Використати пароль застосунку';
+
+  @override
+  String get syncWaitingForBrowser =>
+      'Завершіть вхід у браузері й поверніться сюди.';
+
+  @override
+  String get syncTileNotSetUp =>
+      'Тримайте пристрої узгодженими через Nextcloud чи Google Диск';
+
+  @override
+  String get createBackup => 'Створити резервну копію';
+
+  @override
+  String get createBackupHint => 'Зашифрований файл, захищений окремим паролем';
+
+  @override
+  String get restoreFromBackup => 'Відновити з резервної копії';
+
+  @override
+  String get restoreFromBackupHint =>
+      'Обʼєднати з поточними даними або замінити їх';
+
+  @override
+  String get settingsBackup => 'Резервна копія';
+
+  @override
+  String get erasedTitle => 'Дані стерто';
+
+  @override
+  String erasedBody(String name) {
+    return 'Пристрій $name вилучив цей пристрій із синхронізації, і дані RustyBucket на ньому стерто.';
+  }
+
+  @override
+  String get erasedBodyUnknown =>
+      'Інший пристрій вилучив цей пристрій із синхронізації, і дані RustyBucket на ньому стерто.';
+
+  @override
+  String get invalidNotABackup =>
+      'Цей файл не є резервною копією RustyBucket або пошкоджений';
+
+  @override
+  String get errSyncOffline =>
+      'Не вдається з\'єднатися із сервером. Перевірте підключення.';
+
+  @override
+  String get errSyncUnauthorized =>
+      'Nextcloud відхилив вхід. Від\'єднайтеся й увійдіть знову.';
+
+  @override
+  String get errSyncServerFull => 'Сховище для синхронізації заповнене.';
+
+  @override
+  String get errSyncServer =>
+      'Сервер повідомив про помилку. Спробуйте пізніше.';
+
+  @override
+  String get errSyncProtocol =>
+      'Сервер відповів неочікувано. Це сервер Nextcloud?';
+
+  @override
+  String get errSyncCertificateExpired =>
+      'Сертифікат сервера прострочений. Оновіть його на сервері, до того RustyBucket не під\'єднається.';
+
+  @override
+  String get errSyncCertificateUntrusted =>
+      'Сертифікат сервера не довірений. RustyBucket під\'єднується лише до серверів із дійсним сертифікатом.';
+
+  @override
+  String get errSyncInsecure => 'Використовуйте адресу https://.';
+
+  @override
+  String get errSyncWrongKey =>
+      'Код не відповідає даним синхронізації на сервері.';
+
+  @override
+  String get errSyncGroupMissing =>
+      'Цю синхронізацію не знайдено на сервері. Її видалено чи ви увійшли в інший обліковий запис?';
+
+  @override
+  String get errSyncCorrupt => 'Дані синхронізації на сервері пошкоджені.';
+
+  @override
+  String get errSyncUpdateRequired =>
+      'Інший пристрій має новішу версію RustyBucket. Оновіть застосунок, щоб продовжити синхронізацію.';
+
+  @override
+  String get errSyncMissingData =>
+      'Частина даних синхронізації відсутня на сервері. Спробуйте пізніше.';
+
+  @override
+  String get errSyncInvalidCode => 'Це не код підключення RustyBucket.';
+
+  @override
+  String get errSyncWrongServer =>
+      'Цей код належить іншому серверу Nextcloud. Спочатку від\'єднайтеся.';
+
+  @override
+  String get errSyncNotConfigured =>
+      'Синхронізацію на цьому пристрої не налаштовано.';
+
+  @override
+  String get errSyncNotFound => 'Не знайдено на сервері. Перевірте адресу.';
+
+  @override
+  String get errSyncRemoved =>
+      'Цей пристрій вилучено із синхронізації на іншому пристрої. Від\'єднайтеся; щоб знову синхронізуватися, приєднайтеся за новим кодом.';
+
+  @override
+  String get errSyncRotationUntrusted =>
+      'Не вдалося перевірити зміну ключа на сервері, тож синхронізацію зупинено для захисту ваших даних.';
+
+  @override
+  String get errSyncGoogleSignIn => 'Google просить увійти знову.';
+
+  @override
+  String get errSyncWrongAccount =>
+      'Цей код належить іншому обліковому запису Google. Спочатку від\'єднайтеся.';
+
+  @override
+  String get errSyncWrongStorage =>
+      'Цей код для іншого сховища (Nextcloud чи Google Диск). Спочатку від\'єднайтеся.';
+
+  @override
+  String get errSyncCancelled => 'Вхід скасовано.';
+
+  @override
+  String get errSyncErased =>
+      'Цей пристрій вилучено із синхронізації, а його дані стерто.';
+
+  @override
+  String get syncJoinExisting => 'Приєднатися до синхронізації';
 }

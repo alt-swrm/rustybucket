@@ -1228,13 +1228,19 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 name = "rustybucket_core"
 version = "0.1.0"
 dependencies = [
+ "base64",
+ "ed25519-dalek",
  "flutter_rust_bridge",
  "log",
+ "miniz_oxide 0.9.1",
  "rusqlite",
  "rustykit",
+ "serde",
+ "serde_json",
  "tempfile",
  "thiserror",
  "uuid",
+ "x25519-dalek",
  "zeroize",
 ]
 

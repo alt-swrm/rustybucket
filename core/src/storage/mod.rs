@@ -2,7 +2,8 @@
 
 mod migrations;
 
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 use zeroize::Zeroizing;
@@ -52,6 +53,46 @@ fn pragma_literal(key: &SecretKey) -> Zeroizing<String> {
     }
     s.push('\'');
     s
+}
+
+/// A temporary encrypted database file (backup copy, restore copy, sync
+/// snapshot) with its own random key. Deleted on drop.
+pub(crate) struct ScratchDb {
+    pub path: PathBuf,
+    pub key: SecretKey,
+}
+
+impl ScratchDb {
+    pub fn new(dir: &Path, stem: &str) -> Self {
+        Self::with_key(dir, stem, SecretKey::generate())
+    }
+
+    pub fn with_key(dir: &Path, stem: &str, key: SecretKey) -> Self {
+        let tag: [u8; 8] = crate::crypto::random_bytes();
+        let name = format!("{stem}-{}.db", tag.iter().map(|b| format!("{b:02x}")).collect::<String>());
+        Self { path: dir.join(name), key }
+    }
+
+    /// Attaches the file to `conn` as `schema`. Not allowed inside a transaction.
+    pub fn attach(&self, conn: &Connection, schema: &str) -> CoreResult<()> {
+        conn.execute(
+            &format!("ATTACH DATABASE ?1 AS {schema} KEY ?2"),
+            (self.path.to_string_lossy(), &*pragma_literal(&self.key)),
+        )?;
+        Ok(())
+    }
+
+    pub fn open(&self) -> CoreResult<Connection> {
+        open(&self.path, &self.key)
+    }
+}
+
+impl Drop for ScratchDb {
+    fn drop(&mut self) {
+        for suffix in ["", "-wal", "-shm", "-journal"] {
+            let _ = fs::remove_file(format!("{}{suffix}", self.path.display()));
+        }
+    }
 }
 
 pub fn cipher_version(conn: &Connection) -> CoreResult<String> {

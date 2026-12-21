@@ -16,6 +16,15 @@ class NotCreated extends VaultPhase {
   const NotCreated();
 }
 
+/// Another device removed this one from sync and asked it to erase its
+/// data; the vault is gone. Shown once, then the app starts over.
+class Erased extends VaultPhase {
+  const Erased({required this.by});
+
+  /// The name of the device that asked (may be empty).
+  final String by;
+}
+
 class Locked extends VaultPhase {
   const Locked({required this.secretKind, required this.biometricEnabled});
   final SecretKind secretKind;
@@ -62,9 +71,15 @@ class VaultController extends AsyncNotifier<VaultPhase> {
   }
 
   Future<VaultPhase> _lockedPhase() async {
-    final status = await api.vaultStatus(dir: await _dir);
+    final dir = await _dir;
+    final status = await api.vaultStatus(dir: dir);
     return switch (status) {
-      VaultStatus_NotCreated() => const NotCreated(),
+      VaultStatus_NotCreated() => switch (await api.vaultErasedNotice(
+        dir: dir,
+      )) {
+        final notice? => await _erasedPhase(notice.by),
+        null => const NotCreated(),
+      },
       VaultStatus_Locked(:final secretKind, :final biometricEnabled) => Locked(
         secretKind: secretKind,
         biometricEnabled: biometricEnabled,
@@ -140,5 +155,25 @@ class VaultController extends AsyncNotifier<VaultPhase> {
   Future<void> lock() async {
     api.vaultLock();
     state = AsyncData(await _lockedPhase());
+  }
+
+  /// A sync found that this device was removed with a request to erase its
+  /// data; the core has erased the vault.
+  Future<void> erased() async => state = AsyncData(await _lockedPhase());
+
+  /// The platform's biometric key for the vault goes too. Repeated until the
+  /// notice is dismissed, in case the app stopped half-way.
+  Future<VaultPhase> _erasedPhase(String by) async {
+    try {
+      await ref.read(biometricServiceProvider).disable();
+    } catch (_) {
+      // Best effort: the vault itself is gone already.
+    }
+    return Erased(by: by);
+  }
+
+  Future<void> dismissErased() async {
+    await api.vaultDismissErasedNotice(dir: await _dir);
+    state = const AsyncData(NotCreated());
   }
 }

@@ -706,4 +706,419 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReminders => 'Reminders';
+
+  @override
+  String get backupChecking => 'Checking backup…';
+
+  @override
+  String get backupCreating => 'Creating backup…';
+
+  @override
+  String get backupEnterPassword => 'Backup password';
+
+  @override
+  String get backupPasswordHint =>
+      'This password protects the backup file. You\'ll need it to restore; it can\'t be recovered.';
+
+  @override
+  String get backupPasswordTitle => 'Backup password';
+
+  @override
+  String get backupRestoring => 'Restoring…';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String backupSummary(String date, int vehicles, int records) {
+    return 'Created $date\nVehicles: $vehicles · Records: $records';
+  }
+
+  @override
+  String get backupWrongPassword => 'Wrong backup password';
+
+  @override
+  String get invalidEmptyPassword => 'Enter the password';
+
+  @override
+  String restoreDone(int count) {
+    return 'Restored. Records: $count';
+  }
+
+  @override
+  String get restoreMerge => 'Merge';
+
+  @override
+  String get restoreMergeHint =>
+      'Add what\'s missing; where both have a record, keep the more recent one';
+
+  @override
+  String get restoreReplace => 'Replace';
+
+  @override
+  String get restoreReplaceConfirm =>
+      'Everything currently in the app will be replaced by the backup. This can\'t be undone.';
+
+  @override
+  String get restoreReplaceConfirmTitle => 'Replace all data?';
+
+  @override
+  String get restoreReplaceHint =>
+      'Delete the current data and use the backup\'s';
+
+  @override
+  String get restoreTitle => 'Restore backup';
+
+  @override
+  String get settingsSync => 'Sync';
+
+  @override
+  String syncAccount(String login, String server) {
+    return '$login on $server';
+  }
+
+  @override
+  String syncAccountGoogle(String email) {
+    return 'Google Drive · $email';
+  }
+
+  @override
+  String get syncAppPassword => 'App password';
+
+  @override
+  String get syncAppPasswordHint =>
+      'Create one in Nextcloud → Settings → Security';
+
+  @override
+  String get syncCameraDenied =>
+      'RustyBucket needs camera access to scan the code. You can paste the code instead.';
+
+  @override
+  String get syncClockWarning =>
+      'Another device\'s clock is more than a day ahead. Check the date and time on your devices.';
+
+  @override
+  String get syncCodeCopied => 'Code copied';
+
+  @override
+  String get syncConnect => 'Connect Nextcloud';
+
+  @override
+  String get syncConnectAction => 'Connect';
+
+  @override
+  String get syncConnectGoogle => 'Connect Google Drive';
+
+  @override
+  String get syncConnectGoogleHint =>
+      'In a hidden app folder, apart from your files';
+
+  @override
+  String get syncConnectHint => 'Start syncing this device\'s data';
+
+  @override
+  String get syncCopyCode => 'Copy code';
+
+  @override
+  String get syncDeviceName => 'Name of this device';
+
+  @override
+  String syncDeviceRemoved(String name) {
+    return '$name was removed from sync';
+  }
+
+  @override
+  String get syncDevices => 'Devices';
+
+  @override
+  String get syncDisconnect => 'Disconnect';
+
+  @override
+  String get syncDisconnectConfirm =>
+      'Stop syncing on this device and sign out? Your data stays on this device and on your other devices.';
+
+  @override
+  String syncErasedOn(String date) {
+    return 'Erased $date';
+  }
+
+  @override
+  String get syncEraseWaiting =>
+      'Waiting to erase: happens the next time it\'s unlocked and online';
+
+  @override
+  String get syncEraseWaitingNextcloud =>
+      'Waiting to erase: happens the next time it\'s unlocked and online. Revoke its app password after that.';
+
+  @override
+  String get syncGoogleBrowserDone =>
+      'Signed in. You can close this tab and go back to RustyBucket.';
+
+  @override
+  String get syncGoogleIntro =>
+      'RustyBucket can only see its own hidden folder in your Google Drive, not your files. What it stores there is encrypted and counts against your Google storage.';
+
+  @override
+  String get syncGoogleSignInAgain => 'Sign in to Google again';
+
+  @override
+  String get syncIntro =>
+      'Your data is encrypted on this device before it is uploaded. Nextcloud or Google Drive only store files they can\'t read.';
+
+  @override
+  String get syncJoinAction => 'Join';
+
+  @override
+  String get syncJoined => 'Joined. This device now syncs.';
+
+  @override
+  String get syncJoinWithCode => 'Join with a code';
+
+  @override
+  String get syncJoinWithCodeHint =>
+      'Another device already syncs: scan or paste its code';
+
+  @override
+  String get syncLogin => 'Login';
+
+  @override
+  String get syncNeverSynced => 'Not synced yet';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncPairDevice => 'Pair a device';
+
+  @override
+  String get syncPairDeviceHint => 'Show the code another device scans to join';
+
+  @override
+  String get syncPairingCode => 'Pairing code';
+
+  @override
+  String get syncPairSteps =>
+      'On the other device: install RustyBucket, open Settings → Sync → Join with a code, and scan this code or paste it.';
+
+  @override
+  String get syncPairWarning =>
+      'This code gives full access to your financial data. Only show it to your own devices.';
+
+  @override
+  String get syncPasteCodeHint => 'Paste the code shown on your other device';
+
+  @override
+  String get syncRemove => 'Remove';
+
+  @override
+  String get syncRemovedDevices => 'Removed devices';
+
+  @override
+  String get syncRemoveDevice => 'Remove from sync';
+
+  @override
+  String syncRemoveDeviceConfirm(String name) {
+    return '$name won\'t receive anything synced from now on. What it already has stays on it.\n\nFirst revoke its app password in Nextcloud → Settings → Security (\"RustyBucket ($name)\"), so it can\'t reach the server any more.';
+  }
+
+  @override
+  String syncRemoveDeviceConfirmGoogle(String name) {
+    return '$name won\'t receive anything synced from now on. What it already has stays on it.\n\nIt can still reach the encrypted files on Google Drive, but can\'t read anything written after the removal.';
+  }
+
+  @override
+  String syncRemoveDeviceEraseConfirm(String name) {
+    return '$name won\'t receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it\'s unlocked and online. Anything it hasn\'t synced yet is lost; what it synced stays in the group.\n\nDon\'t revoke its app password in Nextcloud until it shows as erased here: it must reach the server to learn about the erase.';
+  }
+
+  @override
+  String syncRemoveDeviceEraseConfirmGoogle(String name) {
+    return '$name won\'t receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it\'s unlocked and online. Anything it hasn\'t synced yet is lost; what it synced stays in the group.';
+  }
+
+  @override
+  String syncRemoveDeviceTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get syncRemoveEraseOption => 'Also erase its RustyBucket data';
+
+  @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String get syncScanCode => 'Scan QR code';
+
+  @override
+  String get syncServerUrl => 'Server address';
+
+  @override
+  String get syncServerUrlHint => 'e.g. cloud.example.com';
+
+  @override
+  String get syncSignInBrowser => 'Sign in with the browser';
+
+  @override
+  String get syncSignInGoogle => 'Sign in with Google';
+
+  @override
+  String syncSignInToJoin(String server) {
+    return 'Sign in to $server to join';
+  }
+
+  @override
+  String syncSignInToJoinGoogle(String email) {
+    return 'Sign in to Google as $email to join';
+  }
+
+  @override
+  String get syncStarted => 'Sync is on. Pair your other devices with a code.';
+
+  @override
+  String get syncStartNew => 'Start sync with this device\'s data';
+
+  @override
+  String get syncStartNewHint => 'Your other devices then join with a code';
+
+  @override
+  String get syncThisDevice => 'This device';
+
+  @override
+  String syncTileLastSync(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get syncUseAppPassword => 'Use an app password instead';
+
+  @override
+  String get syncWaitingForBrowser =>
+      'Finish signing in in the browser, then come back here.';
+
+  @override
+  String get syncTileNotSetUp =>
+      'Keep your devices in step through Nextcloud or Google Drive';
+
+  @override
+  String get createBackup => 'Create backup';
+
+  @override
+  String get createBackupHint =>
+      'An encrypted file protected by its own password';
+
+  @override
+  String get restoreFromBackup => 'Restore from backup';
+
+  @override
+  String get restoreFromBackupHint => 'Merge with or replace the current data';
+
+  @override
+  String get settingsBackup => 'Backup';
+
+  @override
+  String get erasedTitle => 'Data erased';
+
+  @override
+  String erasedBody(String name) {
+    return 'This device was removed from sync by $name and its RustyBucket data was erased.';
+  }
+
+  @override
+  String get erasedBodyUnknown =>
+      'This device was removed from sync by another device and its RustyBucket data was erased.';
+
+  @override
+  String get invalidNotABackup =>
+      'This file isn\'t a RustyBucket backup or is damaged';
+
+  @override
+  String get errSyncOffline =>
+      'Can\'t reach the server. Check your connection.';
+
+  @override
+  String get errSyncUnauthorized =>
+      'Nextcloud rejected the login. Disconnect and sign in again.';
+
+  @override
+  String get errSyncServerFull => 'Your sync storage is full.';
+
+  @override
+  String get errSyncServer => 'The server reported an error. Try again later.';
+
+  @override
+  String get errSyncProtocol =>
+      'The server answered unexpectedly. Is this a Nextcloud server?';
+
+  @override
+  String get errSyncCertificateExpired =>
+      'The server\'s certificate has expired. Renew it on the server; RustyBucket won\'t connect until then.';
+
+  @override
+  String get errSyncCertificateUntrusted =>
+      'The server\'s certificate isn\'t trusted. RustyBucket only connects to servers with a valid certificate.';
+
+  @override
+  String get errSyncInsecure => 'Use an https:// address.';
+
+  @override
+  String get errSyncWrongKey =>
+      'The code doesn\'t match the sync data on the server.';
+
+  @override
+  String get errSyncGroupMissing =>
+      'This sync wasn\'t found on the server. Was it deleted, or are you signed in to another account?';
+
+  @override
+  String get errSyncCorrupt => 'Sync data on the server is damaged.';
+
+  @override
+  String get errSyncUpdateRequired =>
+      'Another device uses a newer RustyBucket. Update the app to keep syncing.';
+
+  @override
+  String get errSyncMissingData =>
+      'Some sync data is missing on the server. Try again later.';
+
+  @override
+  String get errSyncInvalidCode => 'That\'s not a RustyBucket pairing code.';
+
+  @override
+  String get errSyncWrongServer =>
+      'This code belongs to another Nextcloud server. Disconnect first.';
+
+  @override
+  String get errSyncNotConfigured => 'Sync isn\'t set up on this device.';
+
+  @override
+  String get errSyncNotFound => 'Not found on the server. Check the address.';
+
+  @override
+  String get errSyncRemoved =>
+      'This device was removed from sync on another device. Disconnect; to sync again, join with a new code.';
+
+  @override
+  String get errSyncRotationUntrusted =>
+      'A key change on the server couldn\'t be verified, so sync stopped to protect your data.';
+
+  @override
+  String get errSyncGoogleSignIn => 'Google needs you to sign in again.';
+
+  @override
+  String get errSyncWrongAccount =>
+      'This code belongs to another Google account. Disconnect first.';
+
+  @override
+  String get errSyncWrongStorage =>
+      'This code is for another kind of storage (Nextcloud or Google Drive). Disconnect first.';
+
+  @override
+  String get errSyncCancelled => 'Sign-in cancelled.';
+
+  @override
+  String get errSyncErased =>
+      'This device was removed from sync and its data erased.';
+
+  @override
+  String get syncJoinExisting => 'Join existing sync';
 }

@@ -1,8 +1,9 @@
 import '../l10n/gen/app_localizations.dart';
 import '../src/rust/error.dart';
 
-/// Localized message for any error thrown by the Rust core.
-String describeError(AppLocalizations l, Object error) {
+/// Localized message for any error thrown by the Rust core. [google]: the
+/// error came from Google Drive sync (some codes read differently there).
+String describeError(AppLocalizations l, Object error, {bool google = false}) {
   if (error is! CoreError) return l.errUnexpected(error.toString());
   return switch (error) {
     CoreError_WrongCredentials() => l.errWrongCredentials,
@@ -15,6 +16,7 @@ String describeError(AppLocalizations l, Object error) {
     CoreError_SchemaTooNew() => l.errSchemaTooNew,
     CoreError_NotFound() => l.errNotFound,
     CoreError_Invalid(:final field0) => describeInvalid(l, field0),
+    CoreError_Sync(:final code) => describeSyncError(l, code, google: google),
     CoreError_VaultNotFound() ||
     CoreError_VaultAlreadyExists() ||
     CoreError_Storage() ||
@@ -34,4 +36,42 @@ String describeInvalid(AppLocalizations l, InvalidReason r) => switch (r) {
   InvalidReason.wrongVehicle => l.invalidWrongVehicle,
   InvalidReason.inUse => l.invalidInUse,
   InvalidReason.trackedItemRequired => l.invalidTrackedItemRequired,
+  InvalidReason.notABackup => l.invalidNotABackup,
+};
+
+/// Message for a sync error code (`SyncError::code` in the core).
+String describeSyncError(
+  AppLocalizations l,
+  String code, {
+  bool google = false,
+}) => switch (code) {
+  'offline' => l.errSyncOffline,
+  'unauthorized' ||
+  'token_expired' ||
+  'google_sign_in' when google => l.errSyncGoogleSignIn,
+  'protocol' when google => l.errSyncServer,
+  'unauthorized' => l.errSyncUnauthorized,
+  'not_found' => l.errSyncNotFound,
+  'server_full' => l.errSyncServerFull,
+  'server' => l.errSyncServer,
+  'protocol' => l.errSyncProtocol,
+  'certificate_expired' => l.errSyncCertificateExpired,
+  'certificate_untrusted' => l.errSyncCertificateUntrusted,
+  'insecure' => l.errSyncInsecure,
+  'not_configured' => l.errSyncNotConfigured,
+  'wrong_key' => l.errSyncWrongKey,
+  'group_missing' => l.errSyncGroupMissing,
+  'corrupt' => l.errSyncCorrupt,
+  'update_required' => l.errSyncUpdateRequired,
+  'missing_data' => l.errSyncMissingData,
+  'invalid_code' => l.errSyncInvalidCode,
+  'wrong_server' => l.errSyncWrongServer,
+  'removed' => l.errSyncRemoved,
+  'erased' => l.errSyncErased,
+  'rotation_untrusted' => l.errSyncRotationUntrusted,
+  'wrong_account' => l.errSyncWrongAccount,
+  'wrong_storage' => l.errSyncWrongStorage,
+  'token_expired' || 'google_sign_in' => l.errSyncGoogleSignIn,
+  'cancelled' => l.errSyncCancelled,
+  _ => l.errUnexpected(code),
 };

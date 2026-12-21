@@ -7,6 +7,7 @@ import '../src/rust/api/vault.dart' as vault_api;
 import '../state/vault_controller.dart';
 import 'errors.dart';
 import 'home_shell.dart';
+import 'lock/erased_screen.dart';
 import 'lock/recovery_code_screen.dart';
 import 'lock/setup_screen.dart';
 import 'lock/unlock_screen.dart';
@@ -63,7 +64,8 @@ class _VaultGateState extends ConsumerState<VaultGate> {
   @override
   Widget build(BuildContext context) {
     ref.listen(vaultProvider, (prev, next) {
-      if (next.value is Locked && prev?.value is! Locked) {
+      final gone = next.value is Locked || next.value is Erased;
+      if (gone && prev?.value is! Locked && prev?.value is! Erased) {
         rootNavigatorKey.currentState?.popUntil((r) => r.isFirst);
       }
     });
@@ -71,6 +73,10 @@ class _VaultGateState extends ConsumerState<VaultGate> {
     return switch (phase) {
       AsyncData(:final value) => switch (value) {
         NotCreated() => const SetupScreen(),
+        Erased(:final by) => ErasedScreen(
+          by: by,
+          onDone: ref.read(vaultProvider.notifier).dismissErased,
+        ),
         Locked(:final secretKind, :final biometricEnabled) => UnlockScreen(
           secretKind: secretKind,
           biometricEnabled: biometricEnabled,

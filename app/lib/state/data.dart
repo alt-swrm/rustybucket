@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
 import '../src/rust/api/maintenance.dart' as maintenance_api;
 import '../src/rust/api/record.dart' as record_api;
@@ -10,6 +11,7 @@ import '../src/rust/domain/record.dart';
 import '../src/rust/domain/reminders.dart';
 import '../src/rust/domain/tracking.dart';
 import '../src/rust/domain/vehicle.dart';
+import 'sync_controller.dart';
 
 /// All vehicles, archived last.
 final vehiclesProvider = FutureProvider<List<Vehicle>>(
@@ -78,13 +80,29 @@ String isoDate(DateTime d) =>
 
 DateTime parseIsoDate(String s) => DateTime.parse(s);
 
-/// After any change: everything derived from vehicles, records, types or items.
+/// Everything derived from vehicles, records, types or items.
+final List<ProviderOrFamily> _dataProviders = [
+  vehiclesProvider,
+  recordsProvider,
+  maintenanceTypesProvider,
+  forecastProvider,
+  trackedItemsProvider,
+  trackingTotalsProvider,
+  remindersProvider,
+];
+
+/// After any local change: reload what's derived from the data, and schedule
+/// a sync so other devices get the change.
 void invalidateData(WidgetRef ref) {
-  ref.invalidate(vehiclesProvider);
-  ref.invalidate(recordsProvider);
-  ref.invalidate(maintenanceTypesProvider);
-  ref.invalidate(forecastProvider);
-  ref.invalidate(trackedItemsProvider);
-  ref.invalidate(trackingTotalsProvider);
-  ref.invalidate(remindersProvider);
+  for (final p in _dataProviders) {
+    ref.invalidate(p);
+  }
+  ref.read(syncProvider.notifier).localChange();
+}
+
+/// Reloads after changes that arrived from other devices.
+void reloadData(Ref ref) {
+  for (final p in _dataProviders) {
+    ref.invalidate(p);
+  }
 }

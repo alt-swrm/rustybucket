@@ -443,5 +443,235 @@
   "notifMaintenanceTitle": "Maintenance due soon",
   "notifMaintenanceBody": "Open RustyBucket to see what's due.",
   "notifChannel": "Reminders",
-  "settingsReminders": "Reminders"
+  "settingsReminders": "Reminders",
+  "backupChecking": "Checking backup…",
+  "backupCreating": "Creating backup…",
+  "backupEnterPassword": "Backup password",
+  "backupPasswordHint": "This password protects the backup file. You'll need it to restore; it can't be recovered.",
+  "backupPasswordTitle": "Backup password",
+  "backupRestoring": "Restoring…",
+  "backupSaved": "Backup saved",
+  "backupSummary": "Created {date}\nVehicles: {vehicles} · Records: {records}",
+  "@backupSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "vehicles": {
+        "type": "int"
+      },
+      "records": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWrongPassword": "Wrong backup password",
+  "invalidEmptyPassword": "Enter the password",
+  "restoreDone": "Restored. Records: {count}",
+  "@restoreDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreMerge": "Merge",
+  "restoreMergeHint": "Add what's missing; where both have a record, keep the more recent one",
+  "restoreReplace": "Replace",
+  "restoreReplaceConfirm": "Everything currently in the app will be replaced by the backup. This can't be undone.",
+  "restoreReplaceConfirmTitle": "Replace all data?",
+  "restoreReplaceHint": "Delete the current data and use the backup's",
+  "restoreTitle": "Restore backup",
+  "settingsSync": "Sync",
+  "syncAccount": "{login} on {server}",
+  "@syncAccount": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      },
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAccountGoogle": "Google Drive · {email}",
+  "@syncAccountGoogle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAppPassword": "App password",
+  "syncAppPasswordHint": "Create one in Nextcloud → Settings → Security",
+  "syncCameraDenied": "RustyBucket needs camera access to scan the code. You can paste the code instead.",
+  "syncClockWarning": "Another device's clock is more than a day ahead. Check the date and time on your devices.",
+  "syncCodeCopied": "Code copied",
+  "syncConnect": "Connect Nextcloud",
+  "syncConnectAction": "Connect",
+  "syncConnectGoogle": "Connect Google Drive",
+  "syncConnectGoogleHint": "In a hidden app folder, apart from your files",
+  "syncConnectHint": "Start syncing this device's data",
+  "syncCopyCode": "Copy code",
+  "syncDeviceName": "Name of this device",
+  "syncDeviceRemoved": "{name} was removed from sync",
+  "@syncDeviceRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDevices": "Devices",
+  "syncDisconnect": "Disconnect",
+  "syncDisconnectConfirm": "Stop syncing on this device and sign out? Your data stays on this device and on your other devices.",
+  "syncErasedOn": "Erased {date}",
+  "@syncErasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "syncEraseWaiting": "Waiting to erase: happens the next time it's unlocked and online",
+  "syncEraseWaitingNextcloud": "Waiting to erase: happens the next time it's unlocked and online. Revoke its app password after that.",
+  "syncGoogleBrowserDone": "Signed in. You can close this tab and go back to RustyBucket.",
+  "syncGoogleIntro": "RustyBucket can only see its own hidden folder in your Google Drive, not your files. What it stores there is encrypted and counts against your Google storage.",
+  "syncGoogleSignInAgain": "Sign in to Google again",
+  "syncIntro": "Your data is encrypted on this device before it is uploaded. Nextcloud or Google Drive only store files they can't read.",
+  "syncJoinAction": "Join",
+  "syncJoined": "Joined. This device now syncs.",
+  "syncJoinWithCode": "Join with a code",
+  "syncJoinWithCodeHint": "Another device already syncs: scan or paste its code",
+  "syncLogin": "Login",
+  "syncNeverSynced": "Not synced yet",
+  "syncNow": "Sync now",
+  "syncPairDevice": "Pair a device",
+  "syncPairDeviceHint": "Show the code another device scans to join",
+  "syncPairingCode": "Pairing code",
+  "syncPairSteps": "On the other device: install RustyBucket, open Settings → Sync → Join with a code, and scan this code or paste it.",
+  "syncPairWarning": "This code gives full access to your financial data. Only show it to your own devices.",
+  "syncPasteCodeHint": "Paste the code shown on your other device",
+  "syncRemove": "Remove",
+  "syncRemovedDevices": "Removed devices",
+  "syncRemoveDevice": "Remove from sync",
+  "syncRemoveDeviceConfirm": "{name} won't receive anything synced from now on. What it already has stays on it.\n\nFirst revoke its app password in Nextcloud → Settings → Security (\"RustyBucket ({name})\"), so it can't reach the server any more.",
+  "@syncRemoveDeviceConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRemoveDeviceConfirmGoogle": "{name} won't receive anything synced from now on. What it already has stays on it.\n\nIt can still reach the encrypted files on Google Drive, but can't read anything written after the removal.",
+  "@syncRemoveDeviceConfirmGoogle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRemoveDeviceEraseConfirm": "{name} won't receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it's unlocked and online. Anything it hasn't synced yet is lost; what it synced stays in the group.\n\nDon't revoke its app password in Nextcloud until it shows as erased here: it must reach the server to learn about the erase.",
+  "@syncRemoveDeviceEraseConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRemoveDeviceEraseConfirmGoogle": "{name} won't receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it's unlocked and online. Anything it hasn't synced yet is lost; what it synced stays in the group.",
+  "@syncRemoveDeviceEraseConfirmGoogle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRemoveDeviceTitle": "Remove {name}?",
+  "@syncRemoveDeviceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRemoveEraseOption": "Also erase its RustyBucket data",
+  "syncRunning": "Syncing…",
+  "syncScanCode": "Scan QR code",
+  "syncServerUrl": "Server address",
+  "syncServerUrlHint": "e.g. cloud.example.com",
+  "syncSignInBrowser": "Sign in with the browser",
+  "syncSignInGoogle": "Sign in with Google",
+  "syncSignInToJoin": "Sign in to {server} to join",
+  "@syncSignInToJoin": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "syncSignInToJoinGoogle": "Sign in to Google as {email} to join",
+  "@syncSignInToJoinGoogle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStarted": "Sync is on. Pair your other devices with a code.",
+  "syncStartNew": "Start sync with this device's data",
+  "syncStartNewHint": "Your other devices then join with a code",
+  "syncThisDevice": "This device",
+  "syncTileLastSync": "Last synced {time}",
+  "@syncTileLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncUseAppPassword": "Use an app password instead",
+  "syncWaitingForBrowser": "Finish signing in in the browser, then come back here.",
+  "syncTileNotSetUp": "Keep your devices in step through Nextcloud or Google Drive",
+  "createBackup": "Create backup",
+  "createBackupHint": "An encrypted file protected by its own password",
+  "restoreFromBackup": "Restore from backup",
+  "restoreFromBackupHint": "Merge with or replace the current data",
+  "settingsBackup": "Backup",
+  "erasedTitle": "Data erased",
+  "erasedBody": "This device was removed from sync by {name} and its RustyBucket data was erased.",
+  "@erasedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "erasedBodyUnknown": "This device was removed from sync by another device and its RustyBucket data was erased.",
+  "invalidNotABackup": "This file isn't a RustyBucket backup or is damaged",
+  "errSyncOffline": "Can't reach the server. Check your connection.",
+  "errSyncUnauthorized": "Nextcloud rejected the login. Disconnect and sign in again.",
+  "errSyncServerFull": "Your sync storage is full.",
+  "errSyncServer": "The server reported an error. Try again later.",
+  "errSyncProtocol": "The server answered unexpectedly. Is this a Nextcloud server?",
+  "errSyncCertificateExpired": "The server's certificate has expired. Renew it on the server; RustyBucket won't connect until then.",
+  "errSyncCertificateUntrusted": "The server's certificate isn't trusted. RustyBucket only connects to servers with a valid certificate.",
+  "errSyncInsecure": "Use an https:// address.",
+  "errSyncWrongKey": "The code doesn't match the sync data on the server.",
+  "errSyncGroupMissing": "This sync wasn't found on the server. Was it deleted, or are you signed in to another account?",
+  "errSyncCorrupt": "Sync data on the server is damaged.",
+  "errSyncUpdateRequired": "Another device uses a newer RustyBucket. Update the app to keep syncing.",
+  "errSyncMissingData": "Some sync data is missing on the server. Try again later.",
+  "errSyncInvalidCode": "That's not a RustyBucket pairing code.",
+  "errSyncWrongServer": "This code belongs to another Nextcloud server. Disconnect first.",
+  "errSyncNotConfigured": "Sync isn't set up on this device.",
+  "errSyncNotFound": "Not found on the server. Check the address.",
+  "errSyncRemoved": "This device was removed from sync on another device. Disconnect; to sync again, join with a new code.",
+  "errSyncRotationUntrusted": "A key change on the server couldn't be verified, so sync stopped to protect your data.",
+  "errSyncGoogleSignIn": "Google needs you to sign in again.",
+  "errSyncWrongAccount": "This code belongs to another Google account. Disconnect first.",
+  "errSyncWrongStorage": "This code is for another kind of storage (Nextcloud or Google Drive). Disconnect first.",
+  "errSyncCancelled": "Sign-in cancelled.",
+  "errSyncErased": "This device was removed from sync and its data erased.",
+  "syncJoinExisting": "Join existing sync"
 }

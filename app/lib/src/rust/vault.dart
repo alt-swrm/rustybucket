@@ -9,6 +9,29 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'vault.freezed.dart';
 
+/// Why the vault is gone: another device removed this one from sync and asked
+/// it to erase its data.
+class ErasedNotice {
+  /// The name of the device that asked.
+  final String by;
+
+  /// Unix ms.
+  final PlatformInt64 at;
+
+  const ErasedNotice({required this.by, required this.at});
+
+  @override
+  int get hashCode => by.hashCode ^ at.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ErasedNotice &&
+          runtimeType == other.runtimeType &&
+          by == other.by &&
+          at == other.at;
+}
+
 /// Whether the user unlocks with a numeric PIN or a free-form password.
 enum SecretKind { pin, password }
 

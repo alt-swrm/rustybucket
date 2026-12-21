@@ -9,10 +9,18 @@ import '../vault.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `session`, `with_db`, `with_tx`, `with_vault`
+// These functions are ignored because they are not marked as `pub`: `erase_open_vault`, `opened`, `session`, `with_db`, `with_tx`, `with_vault_as`, `with_vault`
 
 Future<VaultStatus> vaultStatus({required String dir}) =>
     RustLib.instance.api.crateApiVaultVaultStatus(dir: dir);
+
+/// Set when the vault was erased because another device removed this one
+/// from sync; shown once, then [`vault_dismiss_erased_notice`].
+Future<ErasedNotice?> vaultErasedNotice({required String dir}) =>
+    RustLib.instance.api.crateApiVaultVaultErasedNotice(dir: dir);
+
+Future<void> vaultDismissErasedNotice({required String dir}) =>
+    RustLib.instance.api.crateApiVaultVaultDismissErasedNotice(dir: dir);
 
 /// Creates the vault, leaves it unlocked and returns the recovery code (show once).
 Future<String> vaultCreate({

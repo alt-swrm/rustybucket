@@ -53,5 +53,7 @@ flutter {
 dependencies {
     // BiometricPrompt with CryptoObject (Keystore-bound biometric unlock).
     implementation("androidx.biometric:biometric:1.1.0")
+    // Google Drive sync: account picker and access tokens.
+    implementation("com.google.android.gms:play-services-auth:21.6.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

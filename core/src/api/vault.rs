@@ -6,10 +6,18 @@ use std::sync::{Mutex, MutexGuard};
 
 use crate::crypto::SecretKey;
 use crate::error::{CoreError, CoreResult};
-pub use crate::vault::{SecretKind, VaultStatus};
+pub use crate::vault::{ErasedNotice, SecretKind, VaultStatus};
 use crate::vault::{Credential, Vault};
 
 static SESSION: Mutex<Option<Vault>> = Mutex::new(None);
+
+/// Housekeeping after an unlock: on a device that doesn't sync, rows deleted
+/// more than 90 days ago go for good. Best effort: it must never keep the
+/// user out.
+fn opened(mut vault: Vault) -> Vault {
+    let _ = crate::sync::retention::purge_unsynced(vault.conn_mut(), crate::clock::now_ms());
+    vault
+}
 
 fn session() -> MutexGuard<'static, Option<Vault>> {
     // A panic while holding the lock leaves no partial state worth refusing over.
@@ -19,6 +27,14 @@ fn session() -> MutexGuard<'static, Option<Vault>> {
 /// Runs `f` against the unlocked vault, or fails with [`CoreError::VaultLocked`].
 pub(crate) fn with_vault<T>(f: impl FnOnce(&mut Vault) -> CoreResult<T>) -> CoreResult<T> {
     session().as_mut().map_or(Err(CoreError::VaultLocked), f)
+}
+
+/// Like [`with_vault`], for callers with their own error type (the sync engine).
+pub(crate) fn with_vault_as<T, E: From<CoreError>>(f: impl FnOnce(&mut Vault) -> Result<T, E>) -> Result<T, E> {
+    match session().as_mut() {
+        Some(v) => f(v),
+        None => Err(CoreError::VaultLocked.into()),
+    }
 }
 
 /// Read-only access to the open database.
@@ -40,6 +56,23 @@ pub fn vault_status(dir: String) -> CoreResult<VaultStatus> {
     Vault::status(Path::new(&dir)).map(Into::into)
 }
 
+/// Erases the open vault: another device removed this one from sync and asked
+/// it to erase its data. `by` names that device.
+pub(crate) fn erase_open_vault(by: &str) -> CoreResult<()> {
+    let vault = session().take().ok_or(CoreError::VaultLocked)?;
+    vault.erase(&ErasedNotice { by: by.into(), at: crate::clock::wall_ms() }.into())
+}
+
+/// Set when the vault was erased because another device removed this one
+/// from sync; shown once, then [`vault_dismiss_erased_notice`].
+pub fn vault_erased_notice(dir: String) -> Option<ErasedNotice> {
+    Vault::erased_notice(Path::new(&dir)).map(Into::into)
+}
+
+pub fn vault_dismiss_erased_notice(dir: String) -> CoreResult<()> {
+    Vault::dismiss_erased_notice(Path::new(&dir))
+}
+
 /// Creates the vault, leaves it unlocked and returns the recovery code (show once).
 pub fn vault_create(dir: String, secret: String, kind: SecretKind) -> CoreResult<String> {
     let (vault, code) = Vault::create(Path::new(&dir), &secret, kind.into())?;
@@ -49,14 +82,14 @@ pub fn vault_create(dir: String, secret: String, kind: SecretKind) -> CoreResult
 
 pub fn vault_unlock_with_secret(dir: String, secret: String) -> CoreResult<()> {
     let vault = Vault::unlock(Path::new(&dir), Credential::Secret(&secret))?;
-    *session() = Some(vault);
+    *session() = Some(opened(vault));
     Ok(())
 }
 
 /// After a recovery unlock the UI should make the user set a new PIN/password.
 pub fn vault_unlock_with_recovery_code(dir: String, code: String) -> CoreResult<()> {
     let vault = Vault::unlock(Path::new(&dir), Credential::RecoveryCode(&code))?;
-    *session() = Some(vault);
+    *session() = Some(opened(vault));
     Ok(())
 }
 
@@ -98,6 +131,6 @@ pub fn vault_biometric_enabled() -> bool {
 pub fn vault_unlock_with_biometric_key(dir: String, key: Vec<u8>) -> CoreResult<()> {
     let key = SecretKey::from_slice(&key).map_err(|_| CoreError::WrongCredentials)?;
     let vault = Vault::unlock(Path::new(&dir), Credential::BiometricKey(&key))?;
-    *session() = Some(vault);
+    *session() = Some(opened(vault));
     Ok(())
 }

@@ -8,10 +8,13 @@ import '../../src/rust/api/settings.dart' as settings_api;
 import '../../src/rust/api/system.dart';
 import '../../src/rust/api/vault.dart' as vault_api;
 import '../../state/data.dart';
+import '../../state/sync_controller.dart';
 import '../../state/vault_controller.dart';
+import '../backup/backup_flows.dart';
 import '../errors.dart';
 import '../lock/recovery_code_screen.dart';
 import '../lock/secret_form.dart';
+import '../sync/sync_screen.dart';
 import '../vehicles/vehicles_screen.dart';
 
 final coreInfoProvider = FutureProvider<CoreInfo>((ref) => coreInfo());
@@ -92,6 +95,23 @@ class SettingsPage extends ConsumerWidget {
               ref.invalidate(remindersProvider);
             },
           ),
+        _SectionHeader(l.settingsSync),
+        _SyncTile(),
+        _SectionHeader(l.settingsBackup),
+        ListTile(
+          key: const Key('create_backup'),
+          leading: const Icon(Icons.save_alt),
+          title: Text(l.createBackup),
+          subtitle: Text(l.createBackupHint),
+          onTap: () => createBackup(context, ref),
+        ),
+        ListTile(
+          key: const Key('restore_backup'),
+          leading: const Icon(Icons.settings_backup_restore),
+          title: Text(l.restoreFromBackup),
+          subtitle: Text(l.restoreFromBackupHint),
+          onTap: () => restoreBackup(context, ref),
+        ),
         _SectionHeader(l.settingsSecurity),
         ...switch (ref.watch(_biometricProvider).value) {
           (available: true, :final enabled) => [
@@ -330,6 +350,38 @@ class _SectionHeader extends StatelessWidget {
           color: theme.colorScheme.primary,
         ),
       ),
+    );
+  }
+}
+
+class _SyncTile extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final sync = ref.watch(syncProvider);
+    final status = sync.status;
+    final error = status?.lastError;
+    final last = status?.lastSyncAt;
+    return ListTile(
+      key: const Key('open_sync'),
+      leading: Icon(
+        error != null && sync.inGroup ? Icons.sync_problem : Icons.sync,
+      ),
+      title: Text(l.settingsSync),
+      subtitle: Text(switch (status) {
+        _ when !sync.inGroup => l.syncTileNotSetUp,
+        _ when sync.running => l.syncRunning,
+        _ when error != null => describeSyncError(
+          l,
+          error,
+          google: sync.onGoogleDrive,
+        ),
+        _ when last != null => l.syncTileLastSync(
+          formatSyncTime(context, last.toInt()),
+        ),
+        _ => l.syncNeverSynced,
+      }),
+      onTap: () => openSyncScreen(context),
     );
   }
 }

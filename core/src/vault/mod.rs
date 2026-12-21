@@ -29,6 +29,28 @@ pub enum VaultStatus {
     Locked { secret_kind: SecretKind, biometric_enabled: bool },
 }
 
+/// Why the vault is gone: another device removed this one from sync and asked
+/// it to erase its data.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ErasedNotice {
+    /// The name of the device that asked.
+    pub by: String,
+    /// Unix ms.
+    pub at: i64,
+}
+
+impl From<kit::ErasedNotice> for ErasedNotice {
+    fn from(n: kit::ErasedNotice) -> Self {
+        ErasedNotice { by: n.by, at: n.at }
+    }
+}
+
+impl From<ErasedNotice> for kit::ErasedNotice {
+    fn from(n: ErasedNotice) -> Self {
+        kit::ErasedNotice { by: n.by, at: n.at }
+    }
+}
+
 impl From<SecretKind> for kit::SecretKind {
     fn from(k: SecretKind) -> Self {
         match k {
