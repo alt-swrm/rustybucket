@@ -1,5 +1,5 @@
 //! Records: dated odometer readings, some of them maintenance visits,
-//! tracking events, fill-ups or expenses. Every record with an odometer
+//! tracking events, fill-ups, one-off repairs or expenses. Every record with an odometer
 //! reading feeds mileage progress (see `forecast`); only expenses may go
 //! without one.
 
@@ -26,6 +26,8 @@ pub enum RecordKind {
     Fuel,
     /// Any other cost: insurance, tax, parking…
     Expense,
+    /// One-off work: a repair, or equipment fitted that needn't be tracked.
+    Repair,
 }
 
 impl RecordKind {
@@ -36,6 +38,7 @@ impl RecordKind {
             Self::Tracking => "tracking",
             Self::Fuel => "fuel",
             Self::Expense => "expense",
+            Self::Repair => "repair",
         }
     }
 
@@ -45,6 +48,7 @@ impl RecordKind {
             "tracking" => Self::Tracking,
             "fuel" => Self::Fuel,
             "expense" => Self::Expense,
+            "repair" => Self::Repair,
             _ => Self::Mileage,
         }
     }
@@ -105,6 +109,36 @@ impl ExpenseCategory {
     }
 }
 
+/// What kind of one-off work.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RepairWork {
+    /// Something broken fixed.
+    Repair,
+    /// Equipment added (a dashcam, a tow bar).
+    Upgrade,
+}
+
+impl RepairWork {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Repair => "repair",
+            Self::Upgrade => "upgrade",
+        }
+    }
+
+    pub(crate) fn parse(s: &str) -> Self {
+        if s == "upgrade" { Self::Upgrade } else { Self::Repair }
+    }
+}
+
+/// What a repair record says was done.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RepairDetails {
+    /// "Replaced alternator", "Fitted dashcam".
+    pub title: String,
+    pub work: RepairWork,
+}
+
 /// A fill-up or charge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FuelFill {
@@ -144,6 +178,8 @@ pub struct Record {
     pub fuel: Option<FuelFill>,
     /// Set on expense records.
     pub expense_category: Option<ExpenseCategory>,
+    /// Set on repair records.
+    pub repair: Option<RepairDetails>,
 }
 
 #[derive(Debug, Clone)]
@@ -162,6 +198,8 @@ pub struct RecordInput {
     pub fuel: Option<FuelFill>,
     /// Required for expense records (which also need a cost), refused on others.
     pub expense_category: Option<ExpenseCategory>,
+    /// Required for repair records (with a title), refused on others.
+    pub repair: Option<RepairDetails>,
 }
 
 /// A reading that doesn't fit between its neighbours: the closest earlier
@@ -190,6 +228,7 @@ impl Record {
             tracking: self.tracking.clone(),
             fuel: self.fuel,
             expense_category: self.expense_category,
+            repair: self.repair.clone(),
         }
     }
 }
@@ -209,6 +248,7 @@ fn from_row(r: &Row) -> rusqlite::Result<Record> {
         tracking: None,
         fuel: None,
         expense_category: None,
+        repair: None,
     })
 }
 
@@ -245,6 +285,15 @@ fn load_details(conn: &Connection, rec: &mut Record) -> CoreResult<()> {
                 })
                 .optional()?
                 .map(|c| ExpenseCategory::parse(&c));
+            Ok(())
+        }
+        RecordKind::Repair => {
+            let id = parse_id(&rec.id)?;
+            rec.repair = conn
+                .query_row("SELECT title, work FROM record_repair WHERE record_id = ?1", [id], |r| {
+                    Ok(RepairDetails { title: r.get(0)?, work: RepairWork::parse(&r.get::<_, String>(1)?) })
+                })
+                .optional()?;
             Ok(())
         }
         RecordKind::Mileage => Ok(()),
@@ -296,6 +345,7 @@ struct Clean {
     tracking: Option<(Uuid, TrackingAction)>,
     fuel: Option<FuelFill>,
     expense: Option<ExpenseCategory>,
+    repair: Option<RepairDetails>,
 }
 
 fn clean(conn: &Connection, input: &RecordInput) -> CoreResult<Clean> {
@@ -315,14 +365,24 @@ fn clean(conn: &Connection, input: &RecordInput) -> CoreResult<Clean> {
         || input.kind != RecordKind::Tracking && input.tracking.is_some()
         || input.kind != RecordKind::Fuel && input.fuel.is_some()
         || input.kind != RecordKind::Expense && input.expense_category.is_some()
+        || input.kind != RecordKind::Repair && input.repair.is_some()
         || input.kind == RecordKind::Mileage && input.cost.is_some()
     {
         return Err(InvalidReason::OutOfRange.into());
     }
     let mut fuel = None;
     let mut expense = None;
+    let mut repair = None;
     match input.kind {
         RecordKind::Mileage => {}
+        RecordKind::Repair => {
+            let r = input.repair.as_ref().ok_or(InvalidReason::RepairTitleRequired)?;
+            let title = r.title.trim();
+            if title.is_empty() {
+                return Err(InvalidReason::RepairTitleRequired.into());
+            }
+            repair = Some(RepairDetails { title: title.to_string(), work: r.work });
+        }
         RecordKind::Fuel => {
             let f = input.fuel.ok_or(InvalidReason::FuelQuantityRequired)?;
             if f.quantity_milli <= 0 {
@@ -373,10 +433,11 @@ fn clean(conn: &Connection, input: &RecordInput) -> CoreResult<Clean> {
             }
         }
     }
-    Ok(Clean { vehicle, date, notes: input.notes.trim().to_string(), cost: input.cost, types, tracking, fuel, expense })
+    Ok(Clean { vehicle, date, notes: input.notes.trim().to_string(), cost: input.cost, types, tracking, fuel, expense, repair })
 }
 
-/// Replaces the record's maintenance types, tracking event, fill-up and expense category.
+/// Replaces the record's maintenance types, tracking event, fill-up, expense
+/// category and repair details.
 fn write_details(conn: &Connection, id: Uuid, c: &Clean) -> CoreResult<()> {
     conn.execute("DELETE FROM record_maintenance WHERE record_id = ?1", [id])?;
     for t in &c.types {
@@ -399,6 +460,13 @@ fn write_details(conn: &Connection, id: Uuid, c: &Clean) -> CoreResult<()> {
     conn.execute("DELETE FROM record_expense WHERE record_id = ?1", [id])?;
     if let Some(e) = c.expense {
         conn.execute("INSERT INTO record_expense(record_id, category) VALUES (?1, ?2)", params![id, e.as_str()])?;
+    }
+    conn.execute("DELETE FROM record_repair WHERE record_id = ?1", [id])?;
+    if let Some(r) = &c.repair {
+        conn.execute(
+            "INSERT INTO record_repair(record_id, title, work) VALUES (?1, ?2, ?3)",
+            params![id, r.title, r.work.as_str()],
+        )?;
     }
     Ok(())
 }
@@ -527,6 +595,7 @@ pub(crate) mod tests {
             tracking: None,
             fuel: None,
             expense_category: None,
+            repair: None,
         }
     }
 
@@ -640,6 +709,38 @@ pub(crate) mod tests {
             .unwrap();
         vi.fuel_unit = veh::FuelUnit::Litre;
         assert!(matches!(veh::update(&c, &v.id, &vi), Err(CoreError::Invalid(InvalidReason::FuelUnitInUse))));
+    }
+
+    #[test]
+    fn repairs() {
+        let c = db();
+        let v = veh::create(&c, &vehicle_input("A"), &names()).unwrap();
+        let input = |title: &str, work| RecordInput {
+            kind: RecordKind::Repair,
+            cost: Some(250_00),
+            repair: Some(RepairDetails { title: title.into(), work }),
+            ..mileage(&v.id, "2026-02-01", 10_000)
+        };
+        let r = create(&c, &input("  Fitted dashcam ", RepairWork::Upgrade)).unwrap();
+        assert_eq!(r.repair, Some(RepairDetails { title: "Fitted dashcam".into(), work: RepairWork::Upgrade }));
+        let u = update(&c, &r.id, &input("Replaced alternator", RepairWork::Repair)).unwrap();
+        assert_eq!(u.repair.unwrap().work, RepairWork::Repair);
+        // Turned into a plain reading, the details go.
+        update(&c, &r.id, &mileage(&v.id, "2026-02-01", 10_000)).unwrap();
+        let rows: i64 = c.query_row("SELECT count(*) FROM record_repair", [], |r| r.get(0)).unwrap();
+        assert_eq!(rows, 0);
+
+        let err = |i: RecordInput| match create(&c, &i).unwrap_err() {
+            CoreError::Invalid(r) => r,
+            e => panic!("{e:?}"),
+        };
+        assert_eq!(err(input(" ", RepairWork::Repair)), InvalidReason::RepairTitleRequired);
+        assert_eq!(err(RecordInput { repair: None, ..input("x", RepairWork::Repair) }), InvalidReason::RepairTitleRequired);
+        assert_eq!(err(RecordInput { odometer: None, ..input("x", RepairWork::Repair) }), InvalidReason::OdometerRequired);
+        assert_eq!(
+            err(RecordInput { kind: RecordKind::Expense, ..input("x", RepairWork::Repair) }),
+            InvalidReason::OutOfRange
+        );
     }
 
     #[test]

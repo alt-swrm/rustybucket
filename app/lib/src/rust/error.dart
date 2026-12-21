@@ -79,4 +79,7 @@ enum InvalidReason {
 
   /// The vehicle has fill-ups in its current fuel unit.
   fuelUnitInUse,
+
+  /// A repair record needs a title (what was done).
+  repairTitleRequired,
 }

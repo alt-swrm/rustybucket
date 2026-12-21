@@ -122,6 +122,14 @@
   - Rust: 59 (fuel spans, cost totals, CSV formatting, validation, and fuel and expense rows through sync merge).
   - Integration: fuel_costs_test (UI entry, Reports, export). All the other integration tests pass, including sync against a real Nextcloud.
 
+## Repairs and upgrades — added 2026-12-21
+- New record kind `repair` for one-off work that isn't periodic maintenance and isn't tracked: a fix (replaced alternator) or added equipment (dashcam, tow bar).
+- Schema v006: `record` is rebuilt so its kind check allows `repair`. The `record_repair` child table holds `title` (required) and `work` (repair | upgrade); it travels, backs up and is purged with its record.
+- A repair needs an odometer reading; the cost is optional.
+- Reports → Costs shows Repairs and Upgrades as separate lines.
+- CSV export: `category` holds the kind of work for repairs, and a new `title` column comes before `notes` (17 columns).
+- Devices with schema v005 get "update required" from v006 peers.
+
 ## Builds (GitHub Actions)
 - `.github/workflows/build.yml` runs only when started by hand (Actions tab, or `gh workflow run build.yml -R alt-swrm/rustybucket`). It checks out rustykit next to the repository.
   - Linux: built on Ubuntu 22.04, so it runs on glibc 2.35 and newer. Produces a .tar.gz and an AppImage (tool/package_linux.sh).

@@ -362,5 +362,15 @@
   "exportKinds": "Записи",
   "exportHint": "Один рядок на запис, усі види в одному файлі. Суми у валюті авто, відстані в його одиницях.",
   "exportSave": "Експортувати",
-  "exportDone": "{count, plural, =0{Експортовано, записів не знайдено} one{Експортовано {count} запис} few{Експортовано {count} записи} many{Експортовано {count} записів} other{Експортовано {count} запису}}"
+  "exportDone": "{count, plural, =0{Експортовано, записів не знайдено} one{Експортовано {count} запис} few{Експортовано {count} записи} many{Експортовано {count} записів} other{Експортовано {count} запису}}",
+  "recordKindRepair": "Ремонт",
+  "addRepair": "Ремонт або доробка",
+  "repairTitle": "Що зроблено",
+  "repairTitleHintRepair": "напр. Замінено генератор",
+  "repairTitleHintUpgrade": "напр. Встановлено відеореєстратор",
+  "invalidRepairTitleRequired": "Вкажіть, що зроблено",
+  "repairWorkRepair": "Ремонт",
+  "repairWorkUpgrade": "Доробка",
+  "costsRepairs": "Ремонти",
+  "costsUpgrades": "Доробки"
 }

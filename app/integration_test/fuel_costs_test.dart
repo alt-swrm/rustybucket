@@ -37,8 +37,8 @@ class CapturedFiles implements BackupFiles {
   Future<String> workDir() async => dir.path;
 }
 
-/// Two full fill-ups and an insurance payment → consumption and costs on
-/// Reports → CSV export.
+/// Two full fill-ups, an insurance payment and a fitted dashcam →
+/// consumption and costs on Reports → CSV export.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async => RustLib.init());
@@ -92,7 +92,10 @@ void main() {
     Future<void> fillUp(String odometer, String litres, String cost) async {
       await tap(find.byKey(const Key('add_record')));
       await tap(find.byKey(const Key('add_fuel')));
-      await tester.enterText(find.byKey(const Key('record_odometer')), odometer);
+      await tester.enterText(
+        find.byKey(const Key('record_odometer')),
+        odometer,
+      );
       await tester.enterText(find.byKey(const Key('record_quantity')), litres);
       await tester.enterText(find.byKey(const Key('record_cost')), cost);
       await settle();
@@ -125,7 +128,22 @@ void main() {
     await tap(find.byKey(const Key('record_save')));
     expect(find.text('Insurance'), findsOneWidget);
 
-    // Reports: 35.5 l over 500 km; costs 2200 + 1952.50 + 400.
+    // A fitted dashcam: one-off work, needs a title.
+    await tap(find.byKey(const Key('add_record')));
+    await tap(find.byKey(const Key('add_repair')));
+    await tester.enterText(find.byKey(const Key('record_odometer')), '10500');
+    await tap(find.text('Upgrade'));
+    await tester.enterText(find.byKey(const Key('record_cost')), '250');
+    await tap(find.byKey(const Key('record_save')));
+    expect(find.text('Say what was done'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('record_title')),
+      'Fitted dashcam',
+    );
+    await tap(find.byKey(const Key('record_save')));
+    expect(find.text('Fitted dashcam'), findsOneWidget);
+
+    // Reports: 35.5 l over 500 km; costs 2200 + 1952.50 + 400 + 250.
     await tap(find.text('Reports'));
     final average = find.byKey(const Key('fuel_average'));
     await tester.scrollUntilVisible(average, 200);
@@ -137,11 +155,13 @@ void main() {
     expect(find.textContaining('75.5 l in 2 fill-ups'), findsOneWidget);
     final year = find.byKey(Key('costs_${DateTime.now().year}'));
     await tester.scrollUntilVisible(year, 200);
-    expect(find.text('EUR 4,552.50'), findsWidgets);
-    expect(find.textContaining('EUR 910.50 per 100 km'), findsOneWidget);
+    expect(find.text('EUR 4,802.50'), findsWidgets);
+    expect(find.textContaining('EUR 960.50 per 100 km'), findsOneWidget);
     await tap(year);
     await tester.scrollUntilVisible(find.text('Insurance'), 200);
     expect(find.text('EUR 400.00'), findsOneWidget);
+    expect(find.text('Upgrades'), findsOneWidget);
+    expect(find.text('EUR 250.00'), findsOneWidget);
 
     // Export only fuel records.
     await tap(find.text('Settings'));
@@ -155,17 +175,27 @@ void main() {
       ),
     );
     await tap(export);
-    for (final k in ['mileage', 'maintenance', 'tracking', 'expense']) {
+    for (final k in [
+      'mileage',
+      'maintenance',
+      'tracking',
+      'expense',
+      'repair',
+    ]) {
       await tap(find.byKey(Key('export_kind_$k')));
     }
     await tap(find.byKey(const Key('export_save')));
     expect(find.text('Exported 2 records'), findsOneWidget);
     expect(files.name, endsWith('.csv'));
-    final lines = String.fromCharCodes(
-      files.bytes!,
-    ).split('\r\n').where((l) => l.isNotEmpty).toList();
+    final lines = String.fromCharCodes(files.bytes!)
+        .split('\r\n')
+        .where((l) => l.isNotEmpty)
+        .toList();
     expect(lines, hasLength(3));
-    expect(lines[1], contains(',fuel,10000,km,2200.00,EUR,,,,40,l,yes,no,,'));
-    expect(lines[2], contains(',fuel,10500,km,1952.50,EUR,,,,35.5,l,yes,no,,'));
+    expect(lines[1], endsWith(',fuel,10000,km,2200.00,EUR,,,,40,l,yes,no,,,'));
+    expect(
+      lines[2],
+      endsWith(',fuel,10500,km,1952.50,EUR,,,,35.5,l,yes,no,,,'),
+    );
   });
 }

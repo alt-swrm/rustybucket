@@ -853,5 +853,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "recordKindRepair": "Repair",
+  "addRepair": "Repair or upgrade",
+  "repairTitle": "What was done",
+  "repairTitleHintRepair": "e.g. Replaced alternator",
+  "repairTitleHintUpgrade": "e.g. Fitted dashcam",
+  "invalidRepairTitleRequired": "Say what was done",
+  "repairWorkRepair": "Repair",
+  "repairWorkUpgrade": "Upgrade",
+  "costsRepairs": "Repairs",
+  "costsUpgrades": "Upgrades"
 }

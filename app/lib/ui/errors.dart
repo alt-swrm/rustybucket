@@ -41,6 +41,7 @@ String describeInvalid(AppLocalizations l, InvalidReason r) => switch (r) {
   InvalidReason.costRequired => l.invalidCostRequired,
   InvalidReason.fuelQuantityRequired => l.invalidFuelQuantityRequired,
   InvalidReason.fuelUnitInUse => l.invalidFuelUnitInUse,
+  InvalidReason.repairTitleRequired => l.invalidRepairTitleRequired,
 };
 
 /// Message for a sync error code (`SyncError::code` in the core).

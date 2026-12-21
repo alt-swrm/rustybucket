@@ -2585,12 +2585,16 @@ impl SseDecode for crate::domain::costs::CostBreakdown {
         let mut var_maintenance = <i64>::sse_decode(deserializer);
         let mut var_fuel = <i64>::sse_decode(deserializer);
         let mut var_tracking = <i64>::sse_decode(deserializer);
+        let mut var_repairs = <i64>::sse_decode(deserializer);
+        let mut var_upgrades = <i64>::sse_decode(deserializer);
         let mut var_expenses = <Vec<crate::domain::costs::CategoryCost>>::sse_decode(deserializer);
         let mut var_total = <i64>::sse_decode(deserializer);
         return crate::domain::costs::CostBreakdown {
             maintenance: var_maintenance,
             fuel: var_fuel,
             tracking: var_tracking,
+            repairs: var_repairs,
+            upgrades: var_upgrades,
             expenses: var_expenses,
             total: var_total,
         };
@@ -2876,6 +2880,7 @@ impl SseDecode for crate::error::InvalidReason {
             13 => crate::error::InvalidReason::CostRequired,
             14 => crate::error::InvalidReason::FuelQuantityRequired,
             15 => crate::error::InvalidReason::FuelUnitInUse,
+            16 => crate::error::InvalidReason::RepairTitleRequired,
             _ => unreachable!("Invalid variant for InvalidReason: {}", inner),
         };
     }
@@ -3333,6 +3338,19 @@ impl SseDecode for Option<crate::domain::record::OdometerConflict> {
     }
 }
 
+impl SseDecode for Option<crate::domain::record::RepairDetails> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::domain::record::RepairDetails>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::domain::record::TrackingEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3401,6 +3419,8 @@ impl SseDecode for crate::domain::record::Record {
         let mut var_fuel = <Option<crate::domain::record::FuelFill>>::sse_decode(deserializer);
         let mut var_expenseCategory =
             <Option<crate::domain::record::ExpenseCategory>>::sse_decode(deserializer);
+        let mut var_repair =
+            <Option<crate::domain::record::RepairDetails>>::sse_decode(deserializer);
         return crate::domain::record::Record {
             id: var_id,
             vehicle_id: var_vehicleId,
@@ -3413,6 +3433,7 @@ impl SseDecode for crate::domain::record::Record {
             tracking: var_tracking,
             fuel: var_fuel,
             expense_category: var_expenseCategory,
+            repair: var_repair,
         };
     }
 }
@@ -3432,6 +3453,8 @@ impl SseDecode for crate::domain::record::RecordInput {
         let mut var_fuel = <Option<crate::domain::record::FuelFill>>::sse_decode(deserializer);
         let mut var_expenseCategory =
             <Option<crate::domain::record::ExpenseCategory>>::sse_decode(deserializer);
+        let mut var_repair =
+            <Option<crate::domain::record::RepairDetails>>::sse_decode(deserializer);
         return crate::domain::record::RecordInput {
             vehicle_id: var_vehicleId,
             kind: var_kind,
@@ -3443,6 +3466,7 @@ impl SseDecode for crate::domain::record::RecordInput {
             tracking: var_tracking,
             fuel: var_fuel,
             expense_category: var_expenseCategory,
+            repair: var_repair,
         };
     }
 }
@@ -3457,6 +3481,7 @@ impl SseDecode for crate::domain::record::RecordKind {
             2 => crate::domain::record::RecordKind::Tracking,
             3 => crate::domain::record::RecordKind::Fuel,
             4 => crate::domain::record::RecordKind::Expense,
+            5 => crate::domain::record::RecordKind::Repair,
             _ => unreachable!("Invalid variant for RecordKind: {}", inner),
         };
     }
@@ -3481,6 +3506,30 @@ impl SseDecode for crate::domain::reminders::Reminders {
         return crate::domain::reminders::Reminders {
             mileage: var_mileage,
             maintenance: var_maintenance,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::record::RepairDetails {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_work = <crate::domain::record::RepairWork>::sse_decode(deserializer);
+        return crate::domain::record::RepairDetails {
+            title: var_title,
+            work: var_work,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::record::RepairWork {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::domain::record::RepairWork::Repair,
+            1 => crate::domain::record::RepairWork::Upgrade,
+            _ => unreachable!("Invalid variant for RepairWork: {}", inner),
         };
     }
 }
@@ -4110,6 +4159,8 @@ impl flutter_rust_bridge::IntoDart for crate::domain::costs::CostBreakdown {
             self.maintenance.into_into_dart().into_dart(),
             self.fuel.into_into_dart().into_dart(),
             self.tracking.into_into_dart().into_dart(),
+            self.repairs.into_into_dart().into_dart(),
+            self.upgrades.into_into_dart().into_dart(),
             self.expenses.into_into_dart().into_dart(),
             self.total.into_into_dart().into_dart(),
         ]
@@ -4472,6 +4523,7 @@ impl flutter_rust_bridge::IntoDart for crate::error::InvalidReason {
             Self::CostRequired => 13.into_dart(),
             Self::FuelQuantityRequired => 14.into_dart(),
             Self::FuelUnitInUse => 15.into_dart(),
+            Self::RepairTitleRequired => 16.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4687,6 +4739,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::Record {
             self.tracking.into_into_dart().into_dart(),
             self.fuel.into_into_dart().into_dart(),
             self.expense_category.into_into_dart().into_dart(),
+            self.repair.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4713,6 +4766,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::RecordInput {
             self.tracking.into_into_dart().into_dart(),
             self.fuel.into_into_dart().into_dart(),
             self.expense_category.into_into_dart().into_dart(),
+            self.repair.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4737,6 +4791,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::RecordKind {
             Self::Tracking => 2.into_dart(),
             Self::Fuel => 3.into_dart(),
             Self::Expense => 4.into_dart(),
+            Self::Repair => 5.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4770,6 +4825,48 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::reminders::Reminders>
     for crate::domain::reminders::Reminders
 {
     fn into_into_dart(self) -> crate::domain::reminders::Reminders {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::record::RepairDetails {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.title.into_into_dart().into_dart(),
+            self.work.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::record::RepairDetails
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::record::RepairDetails>
+    for crate::domain::record::RepairDetails
+{
+    fn into_into_dart(self) -> crate::domain::record::RepairDetails {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::record::RepairWork {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Repair => 0.into_dart(),
+            Self::Upgrade => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::record::RepairWork
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::record::RepairWork>
+    for crate::domain::record::RepairWork
+{
+    fn into_into_dart(self) -> crate::domain::record::RepairWork {
         self
     }
 }
@@ -5246,6 +5343,8 @@ impl SseEncode for crate::domain::costs::CostBreakdown {
         <i64>::sse_encode(self.maintenance, serializer);
         <i64>::sse_encode(self.fuel, serializer);
         <i64>::sse_encode(self.tracking, serializer);
+        <i64>::sse_encode(self.repairs, serializer);
+        <i64>::sse_encode(self.upgrades, serializer);
         <Vec<crate::domain::costs::CategoryCost>>::sse_encode(self.expenses, serializer);
         <i64>::sse_encode(self.total, serializer);
     }
@@ -5476,6 +5575,7 @@ impl SseEncode for crate::error::InvalidReason {
                 crate::error::InvalidReason::CostRequired => 13,
                 crate::error::InvalidReason::FuelQuantityRequired => 14,
                 crate::error::InvalidReason::FuelUnitInUse => 15,
+                crate::error::InvalidReason::RepairTitleRequired => 16,
                 _ => {
                     unimplemented!("");
                 }
@@ -5824,6 +5924,16 @@ impl SseEncode for Option<crate::domain::record::OdometerConflict> {
     }
 }
 
+impl SseEncode for Option<crate::domain::record::RepairDetails> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::record::RepairDetails>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::domain::record::TrackingEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5879,6 +5989,7 @@ impl SseEncode for crate::domain::record::Record {
             self.expense_category,
             serializer,
         );
+        <Option<crate::domain::record::RepairDetails>>::sse_encode(self.repair, serializer);
     }
 }
 
@@ -5898,6 +6009,7 @@ impl SseEncode for crate::domain::record::RecordInput {
             self.expense_category,
             serializer,
         );
+        <Option<crate::domain::record::RepairDetails>>::sse_encode(self.repair, serializer);
     }
 }
 
@@ -5911,6 +6023,7 @@ impl SseEncode for crate::domain::record::RecordKind {
                 crate::domain::record::RecordKind::Tracking => 2,
                 crate::domain::record::RecordKind::Fuel => 3,
                 crate::domain::record::RecordKind::Expense => 4,
+                crate::domain::record::RecordKind::Repair => 5,
                 _ => {
                     unimplemented!("");
                 }
@@ -5934,6 +6047,30 @@ impl SseEncode for crate::domain::reminders::Reminders {
         <Vec<crate::domain::reminders::MileageReminder>>::sse_encode(self.mileage, serializer);
         <Vec<crate::domain::reminders::MaintenanceReminder>>::sse_encode(
             self.maintenance,
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::domain::record::RepairDetails {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.title, serializer);
+        <crate::domain::record::RepairWork>::sse_encode(self.work, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::record::RepairWork {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::domain::record::RepairWork::Repair => 0,
+                crate::domain::record::RepairWork::Upgrade => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
             serializer,
         );
     }

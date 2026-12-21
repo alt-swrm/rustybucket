@@ -139,6 +139,7 @@ class _RecordTile extends StatelessWidget {
             '${fuelUnitLabel(l, vehicle.fuelUnit)}',
         if (!fuel.full) l.fuelPartial,
       ].join(' · '),
+      RecordKind.repair when r.repair != null => r.repair!.title,
       RecordKind.expense when r.expenseCategory != null =>
         expenseCategoryLabel(l, r.expenseCategory!),
       _ => recordKindLabel(l, r.kind),

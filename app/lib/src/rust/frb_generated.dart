@@ -2625,6 +2625,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RepairDetails dco_decode_box_autoadd_repair_details(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_repair_details(raw);
+  }
+
+  @protected
   SyncLoginFlow dco_decode_box_autoadd_sync_login_flow(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_sync_login_flow(raw);
@@ -2726,14 +2732,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CostBreakdown dco_decode_cost_breakdown(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return CostBreakdown(
       maintenance: dco_decode_i_64(arr[0]),
       fuel: dco_decode_i_64(arr[1]),
       tracking: dco_decode_i_64(arr[2]),
-      expenses: dco_decode_list_category_cost(arr[3]),
-      total: dco_decode_i_64(arr[4]),
+      repairs: dco_decode_i_64(arr[3]),
+      upgrades: dco_decode_i_64(arr[4]),
+      expenses: dco_decode_list_category_cost(arr[5]),
+      total: dco_decode_i_64(arr[6]),
     );
   }
 
@@ -3197,6 +3205,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RepairDetails? dco_decode_opt_box_autoadd_repair_details(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_repair_details(raw);
+  }
+
+  @protected
   TrackingEvent? dco_decode_opt_box_autoadd_tracking_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_tracking_event(raw);
@@ -3238,8 +3252,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Record dco_decode_record(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 12)
+      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
     return Record(
       id: dco_decode_String(arr[0]),
       vehicleId: dco_decode_String(arr[1]),
@@ -3252,6 +3266,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       tracking: dco_decode_opt_box_autoadd_tracking_event(arr[8]),
       fuel: dco_decode_opt_box_autoadd_fuel_fill(arr[9]),
       expenseCategory: dco_decode_opt_box_autoadd_expense_category(arr[10]),
+      repair: dco_decode_opt_box_autoadd_repair_details(arr[11]),
     );
   }
 
@@ -3259,8 +3274,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RecordInput dco_decode_record_input(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return RecordInput(
       vehicleId: dco_decode_String(arr[0]),
       kind: dco_decode_record_kind(arr[1]),
@@ -3272,6 +3287,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       tracking: dco_decode_opt_box_autoadd_tracking_event(arr[7]),
       fuel: dco_decode_opt_box_autoadd_fuel_fill(arr[8]),
       expenseCategory: dco_decode_opt_box_autoadd_expense_category(arr[9]),
+      repair: dco_decode_opt_box_autoadd_repair_details(arr[10]),
     );
   }
 
@@ -3301,6 +3317,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       mileage: dco_decode_list_mileage_reminder(arr[0]),
       maintenance: dco_decode_list_maintenance_reminder(arr[1]),
     );
+  }
+
+  @protected
+  RepairDetails dco_decode_repair_details(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return RepairDetails(
+      title: dco_decode_String(arr[0]),
+      work: dco_decode_repair_work(arr[1]),
+    );
+  }
+
+  @protected
+  RepairWork dco_decode_repair_work(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RepairWork.values[raw as int];
   }
 
   @protected
@@ -3657,6 +3691,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RepairDetails sse_decode_box_autoadd_repair_details(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_repair_details(deserializer));
+  }
+
+  @protected
   SyncLoginFlow sse_decode_box_autoadd_sync_login_flow(
     SseDeserializer deserializer,
   ) {
@@ -3772,12 +3814,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_maintenance = sse_decode_i_64(deserializer);
     var var_fuel = sse_decode_i_64(deserializer);
     var var_tracking = sse_decode_i_64(deserializer);
+    var var_repairs = sse_decode_i_64(deserializer);
+    var var_upgrades = sse_decode_i_64(deserializer);
     var var_expenses = sse_decode_list_category_cost(deserializer);
     var var_total = sse_decode_i_64(deserializer);
     return CostBreakdown(
       maintenance: var_maintenance,
       fuel: var_fuel,
       tracking: var_tracking,
+      repairs: var_repairs,
+      upgrades: var_upgrades,
       expenses: var_expenses,
       total: var_total,
     );
@@ -4446,6 +4492,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RepairDetails? sse_decode_opt_box_autoadd_repair_details(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_repair_details(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   TrackingEvent? sse_decode_opt_box_autoadd_tracking_event(
     SseDeserializer deserializer,
   ) {
@@ -4511,6 +4570,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_expenseCategory = sse_decode_opt_box_autoadd_expense_category(
       deserializer,
     );
+    var var_repair = sse_decode_opt_box_autoadd_repair_details(deserializer);
     return Record(
       id: var_id,
       vehicleId: var_vehicleId,
@@ -4523,6 +4583,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       tracking: var_tracking,
       fuel: var_fuel,
       expenseCategory: var_expenseCategory,
+      repair: var_repair,
     );
   }
 
@@ -4541,6 +4602,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_expenseCategory = sse_decode_opt_box_autoadd_expense_category(
       deserializer,
     );
+    var var_repair = sse_decode_opt_box_autoadd_repair_details(deserializer);
     return RecordInput(
       vehicleId: var_vehicleId,
       kind: var_kind,
@@ -4552,6 +4614,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       tracking: var_tracking,
       fuel: var_fuel,
       expenseCategory: var_expenseCategory,
+      repair: var_repair,
     );
   }
 
@@ -4578,6 +4641,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_mileage = sse_decode_list_mileage_reminder(deserializer);
     var var_maintenance = sse_decode_list_maintenance_reminder(deserializer);
     return Reminders(mileage: var_mileage, maintenance: var_maintenance);
+  }
+
+  @protected
+  RepairDetails sse_decode_repair_details(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_title = sse_decode_String(deserializer);
+    var var_work = sse_decode_repair_work(deserializer);
+    return RepairDetails(title: var_title, work: var_work);
+  }
+
+  @protected
+  RepairWork sse_decode_repair_work(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return RepairWork.values[inner];
   }
 
   @protected
@@ -4968,6 +5046,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_repair_details(
+    RepairDetails self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_repair_details(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_sync_login_flow(
     SyncLoginFlow self,
     SseSerializer serializer,
@@ -5076,6 +5163,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.maintenance, serializer);
     sse_encode_i_64(self.fuel, serializer);
     sse_encode_i_64(self.tracking, serializer);
+    sse_encode_i_64(self.repairs, serializer);
+    sse_encode_i_64(self.upgrades, serializer);
     sse_encode_list_category_cost(self.expenses, serializer);
     sse_encode_i_64(self.total, serializer);
   }
@@ -5625,6 +5714,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_repair_details(
+    RepairDetails? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_repair_details(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_tracking_event(
     TrackingEvent? self,
     SseSerializer serializer,
@@ -5680,6 +5782,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.expenseCategory,
       serializer,
     );
+    sse_encode_opt_box_autoadd_repair_details(self.repair, serializer);
   }
 
   @protected
@@ -5698,6 +5801,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.expenseCategory,
       serializer,
     );
+    sse_encode_opt_box_autoadd_repair_details(self.repair, serializer);
   }
 
   @protected
@@ -5721,6 +5825,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_mileage_reminder(self.mileage, serializer);
     sse_encode_list_maintenance_reminder(self.maintenance, serializer);
+  }
+
+  @protected
+  void sse_encode_repair_details(RepairDetails self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.title, serializer);
+    sse_encode_repair_work(self.work, serializer);
+  }
+
+  @protected
+  void sse_encode_repair_work(RepairWork self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected

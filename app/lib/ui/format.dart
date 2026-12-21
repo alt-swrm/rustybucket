@@ -115,6 +115,7 @@ String recordKindLabel(AppLocalizations l, RecordKind k) => switch (k) {
   RecordKind.tracking => l.recordKindTracking,
   RecordKind.fuel => l.recordKindFuel,
   RecordKind.expense => l.recordKindExpense,
+  RecordKind.repair => l.recordKindRepair,
 };
 
 IconData recordKindIcon(RecordKind k) => switch (k) {
@@ -123,6 +124,7 @@ IconData recordKindIcon(RecordKind k) => switch (k) {
   RecordKind.tracking => Icons.swap_horiz,
   RecordKind.fuel => Icons.local_gas_station_outlined,
   RecordKind.expense => Icons.receipt_long_outlined,
+  RecordKind.repair => Icons.handyman_outlined,
 };
 
 String expenseCategoryLabel(AppLocalizations l, ExpenseCategory c) =>

@@ -55,6 +55,8 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
   );
   late bool _full = _r?.fuel?.full ?? true;
   late bool _missed = _r?.fuel?.missed ?? false;
+  late final _title = TextEditingController(text: _r?.repair?.title);
+  late RepairWork _work = _r?.repair?.work ?? RepairWork.repair;
   late ExpenseCategory _category =
       _r?.expenseCategory ?? ExpenseCategory.insurance;
   late final _cost = TextEditingController(
@@ -71,6 +73,7 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
   void dispose() {
     _odometer.dispose();
     _quantity.dispose();
+    _title.dispose();
     _cost.dispose();
     _notes.dispose();
     super.dispose();
@@ -152,6 +155,9 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
             )
           : null,
       expenseCategory: _kind == RecordKind.expense ? _category : null,
+      repair: _kind == RecordKind.repair
+          ? RepairDetails(title: _title.text, work: _work)
+          : null,
     );
     setState(() {
       _busy = true;
@@ -256,6 +262,7 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
                   RecordKind.tracking => l.addTracking,
                   RecordKind.fuel => l.addFuel,
                   RecordKind.expense => l.addExpense,
+                  RecordKind.repair => l.addRepair,
                 },
         ),
         actions: [
@@ -445,6 +452,44 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
                 subtitle: Text(l.fuelMissedHint),
                 value: _missed,
                 onChanged: (on) => setState(() => _missed = on),
+              ),
+            ],
+            if (_kind == RecordKind.repair) ...[
+              const SizedBox(height: 8),
+              TextFormField(
+                key: const Key('record_title'),
+                controller: _title,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: l.repairTitle,
+                  hintText: _work == RepairWork.upgrade
+                      ? l.repairTitleHintUpgrade
+                      : l.repairTitleHintRepair,
+                ),
+                validator: (t) => (t ?? '').trim().isEmpty
+                    ? l.invalidRepairTitleRequired
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: SegmentedButton<RepairWork>(
+                  key: const Key('record_work'),
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: RepairWork.repair,
+                      icon: const Icon(Icons.build_circle_outlined),
+                      label: Text(l.repairWorkRepair),
+                    ),
+                    ButtonSegment(
+                      value: RepairWork.upgrade,
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: Text(l.repairWorkUpgrade),
+                    ),
+                  ],
+                  selected: {_work},
+                  onSelectionChanged: (s) => setState(() => _work = s.single),
+                ),
               ),
             ],
             if (_kind == RecordKind.expense) ...[

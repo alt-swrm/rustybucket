@@ -29,9 +29,11 @@ pub struct CsvExport {
     pub rows: u32,
 }
 
-const HEADER: [&str; 16] = [
+/// `category`: an expense's category, or a repair's kind of work (repair,
+/// upgrade). `title`: what a repair was.
+const HEADER: [&str; 17] = [
     "vehicle", "date", "type", "odometer", "distance_unit", "cost", "currency", "maintenance", "item",
-    "action", "quantity", "fuel_unit", "full_tank", "missed_fills", "category", "notes",
+    "action", "quantity", "fuel_unit", "full_tank", "missed_fills", "category", "title", "notes",
 ];
 
 /// Quotes when needed. Text starting with `=`, `+`, `-` or `@` gets a
@@ -84,6 +86,7 @@ fn kind_str(k: RecordKind) -> &'static str {
         RecordKind::Tracking => "tracking",
         RecordKind::Fuel => "fuel",
         RecordKind::Expense => "expense",
+        RecordKind::Repair => "repair",
     }
 }
 
@@ -152,7 +155,15 @@ pub fn records_csv(conn: &Connection, filter: &ExportFilter) -> CoreResult<CsvEx
                 (fuel.map(|_| fuel_unit_str(v.fuel_unit).to_string()).unwrap_or_default(), false),
                 (fuel.map(|f| yes_no(f.full)).unwrap_or_default(), false),
                 (fuel.map(|f| yes_no(f.missed)).unwrap_or_default(), false),
-                (r.expense_category.map(|c| c.as_str().to_string()).unwrap_or_default(), false),
+                (
+                    r.expense_category
+                        .map(|c| c.as_str())
+                        .or(r.repair.as_ref().map(|w| w.work.as_str()))
+                        .unwrap_or_default()
+                        .to_string(),
+                    false,
+                ),
+                (r.repair.as_ref().map(|w| w.title.clone()).unwrap_or_default(), true),
                 (r.notes.clone(), true),
             ]);
             rows += 1;
@@ -206,20 +217,31 @@ mod tests {
         .unwrap();
         create(&c, &fuel(&v, "2026-03-01", 11_000, 40, 2_200_00)).unwrap();
         create(&c, &expense(&v, "2026-04-01", ExpenseCategory::Tax, 300_00)).unwrap();
+        create(&c, &RecordInput {
+            kind: RecordKind::Repair,
+            cost: Some(250_00),
+            repair: Some(crate::domain::record::RepairDetails {
+                title: "Fitted dashcam".into(),
+                work: crate::domain::record::RepairWork::Upgrade,
+            }),
+            ..mileage(&v, "2026-04-05", 11_200)
+        })
+        .unwrap();
         create(&c, &mileage(&other, "2026-02-01", 5)).unwrap();
 
         let all = records_csv(&c, &ExportFilter::default()).unwrap();
-        assert_eq!(all.rows, 5);
+        assert_eq!(all.rows, 6);
         let lines: Vec<&str> = all.csv.split("\r\n").collect();
         assert!(lines[0].starts_with("\u{feff}vehicle,date,type,odometer"));
-        assert_eq!(lines[1], "Octavia,2026-01-05,mileage,10000,km,,,,,,,,,,,");
+        assert_eq!(lines[1], "Octavia,2026-01-05,mileage,10000,km,,,,,,,,,,,,");
         assert_eq!(
             lines[2],
-            format!("Octavia,2026-02-01,maintenance,10500,km,1500.50,UAH,{},,,,,,,,\"dealer, Kyiv\"", oil.name)
+            format!("Octavia,2026-02-01,maintenance,10500,km,1500.50,UAH,{},,,,,,,,,\"dealer, Kyiv\"", oil.name)
         );
-        assert_eq!(lines[3], "Octavia,2026-03-01,fuel,11000,km,2200.00,UAH,,,,40,l,yes,no,,");
-        assert_eq!(lines[4], "Octavia,2026-04-01,expense,,,300.00,UAH,,,,,,,,tax,");
-        assert_eq!(lines[5], "Other,2026-02-01,mileage,5,km,,,,,,,,,,,");
+        assert_eq!(lines[3], "Octavia,2026-03-01,fuel,11000,km,2200.00,UAH,,,,40,l,yes,no,,,");
+        assert_eq!(lines[4], "Octavia,2026-04-01,expense,,,300.00,UAH,,,,,,,,tax,,");
+        assert_eq!(lines[5], "Octavia,2026-04-05,repair,11200,km,250.00,UAH,,,,,,,,upgrade,Fitted dashcam,");
+        assert_eq!(lines[6], "Other,2026-02-01,mileage,5,km,,,,,,,,,,,,");
 
         let some = records_csv(&c, &ExportFilter {
             vehicle_id: Some(v.clone()),

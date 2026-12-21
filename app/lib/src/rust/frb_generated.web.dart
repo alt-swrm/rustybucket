@@ -90,6 +90,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordInput dco_decode_box_autoadd_record_input(dynamic raw);
 
   @protected
+  RepairDetails dco_decode_box_autoadd_repair_details(dynamic raw);
+
+  @protected
   SyncLoginFlow dco_decode_box_autoadd_sync_login_flow(dynamic raw);
 
   @protected
@@ -273,6 +276,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OdometerConflict? dco_decode_opt_box_autoadd_odometer_conflict(dynamic raw);
 
   @protected
+  RepairDetails? dco_decode_opt_box_autoadd_repair_details(dynamic raw);
+
+  @protected
   TrackingEvent? dco_decode_opt_box_autoadd_tracking_event(dynamic raw);
 
   @protected
@@ -298,6 +304,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Reminders dco_decode_reminders(dynamic raw);
+
+  @protected
+  RepairDetails dco_decode_repair_details(dynamic raw);
+
+  @protected
+  RepairWork dco_decode_repair_work(dynamic raw);
 
   @protected
   RestoreMode dco_decode_restore_mode(dynamic raw);
@@ -412,6 +424,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RecordInput sse_decode_box_autoadd_record_input(SseDeserializer deserializer);
+
+  @protected
+  RepairDetails sse_decode_box_autoadd_repair_details(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SyncLoginFlow sse_decode_box_autoadd_sync_login_flow(
@@ -627,6 +644,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RepairDetails? sse_decode_opt_box_autoadd_repair_details(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TrackingEvent? sse_decode_opt_box_autoadd_tracking_event(
     SseDeserializer deserializer,
   );
@@ -656,6 +678,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Reminders sse_decode_reminders(SseDeserializer deserializer);
+
+  @protected
+  RepairDetails sse_decode_repair_details(SseDeserializer deserializer);
+
+  @protected
+  RepairWork sse_decode_repair_work(SseDeserializer deserializer);
 
   @protected
   RestoreMode sse_decode_restore_mode(SseDeserializer deserializer);
@@ -783,6 +811,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_record_input(
     RecordInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_repair_details(
+    RepairDetails self,
     SseSerializer serializer,
   );
 
@@ -1048,6 +1082,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_repair_details(
+    RepairDetails? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_tracking_event(
     TrackingEvent? self,
     SseSerializer serializer,
@@ -1079,6 +1119,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_reminders(Reminders self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_repair_details(RepairDetails self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_repair_work(RepairWork self, SseSerializer serializer);
 
   @protected
   void sse_encode_restore_mode(RestoreMode self, SseSerializer serializer);

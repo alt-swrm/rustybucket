@@ -9,7 +9,7 @@ use rusqlite::Connection;
 use crate::error::CoreResult;
 
 use super::date::Date;
-use super::record::{self, ExpenseCategory, RecordKind};
+use super::record::{self, ExpenseCategory, RecordKind, RepairWork};
 use super::{parse_id, vehicle};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +24,9 @@ pub struct CostBreakdown {
     pub fuel: i64,
     /// Costs entered on install/remove records (fitting, storage).
     pub tracking: i64,
+    /// One-off work: fixes, and equipment fitted.
+    pub repairs: i64,
+    pub upgrades: i64,
     /// Non-zero categories, in [`ExpenseCategory::ALL`] order.
     pub expenses: Vec<CategoryCost>,
     pub total: i64,
@@ -54,12 +57,16 @@ struct Acc {
     maintenance: i64,
     fuel: i64,
     tracking: i64,
+    repairs: i64,
+    upgrades: i64,
     expenses: BTreeMap<ExpenseCategory, i64>,
 }
 
 impl Acc {
-    fn add(&mut self, kind: RecordKind, category: Option<ExpenseCategory>, cost: i64) {
+    fn add(&mut self, kind: RecordKind, category: Option<ExpenseCategory>, work: Option<RepairWork>, cost: i64) {
         match kind {
+            RecordKind::Repair if work == Some(RepairWork::Upgrade) => self.upgrades += cost,
+            RecordKind::Repair => self.repairs += cost,
             RecordKind::Maintenance => self.maintenance += cost,
             RecordKind::Fuel => self.fuel += cost,
             RecordKind::Tracking => self.tracking += cost,
@@ -75,8 +82,17 @@ impl Acc {
             .into_iter()
             .filter_map(|c| self.expenses.get(&c).filter(|a| **a != 0).map(|a| CategoryCost { category: c, amount: *a }))
             .collect();
-        let total = self.maintenance + self.fuel + self.tracking + expenses.iter().map(|e| e.amount).sum::<i64>();
-        CostBreakdown { maintenance: self.maintenance, fuel: self.fuel, tracking: self.tracking, expenses, total }
+        let total = self.maintenance + self.fuel + self.tracking + self.repairs + self.upgrades
+            + expenses.iter().map(|e| e.amount).sum::<i64>();
+        CostBreakdown {
+            maintenance: self.maintenance,
+            fuel: self.fuel,
+            tracking: self.tracking,
+            repairs: self.repairs,
+            upgrades: self.upgrades,
+            expenses,
+            total,
+        }
     }
 }
 
@@ -90,25 +106,33 @@ pub fn summary(conn: &Connection, vehicle_id: &str, today: &str) -> CoreResult<C
     vehicle::require(conn, vehicle)?;
     let since = Date::parse(today)?.add_days(-365);
     let mut st = conn.prepare(
-        "SELECT r.date, r.kind, r.cost, e.category FROM record r
+        "SELECT r.date, r.kind, r.cost, e.category, w.work FROM record r
          LEFT JOIN record_expense e ON e.record_id = r.id
+         LEFT JOIN record_repair w ON w.record_id = r.id
          WHERE r.vehicle_id = ?1 AND r.deleted = 0 AND r.cost IS NOT NULL",
     )?;
     let rows = st.query_map([vehicle], |r| {
-        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?, r.get::<_, Option<String>>(3)?))
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, i64>(2)?,
+            r.get::<_, Option<String>>(3)?,
+            r.get::<_, Option<String>>(4)?,
+        ))
     })?;
     let mut years: BTreeMap<i32, Acc> = BTreeMap::new();
     let mut all = Acc::default();
     let mut recent = Acc::default();
     for row in rows {
-        let (date, kind, cost, category) = row?;
+        let (date, kind, cost, category, work) = row?;
+        let work = work.map(|w| RepairWork::parse(&w));
         let date = Date::parse(&date)?;
         let kind = RecordKind::parse(&kind);
         let category = category.map(|c| ExpenseCategory::parse(&c));
-        years.entry(date.year).or_default().add(kind, category, cost);
-        all.add(kind, category, cost);
+        years.entry(date.year).or_default().add(kind, category, work, cost);
+        all.add(kind, category, work, cost);
         if date > since {
-            recent.add(kind, category, cost);
+            recent.add(kind, category, work, cost);
         }
     }
     let readings = record::readings(conn, vehicle)?;
@@ -131,7 +155,7 @@ pub fn summary(conn: &Connection, vehicle_id: &str, today: &str) -> CoreResult<C
 pub(crate) mod tests {
     use super::*;
     use crate::domain::record::tests::mileage;
-    use crate::domain::record::{FuelFill, RecordInput, create};
+    use crate::domain::record::{FuelFill, RecordInput, RepairDetails, create};
     use crate::domain::testutil::db;
     use crate::domain::vehicle::tests::{input, names};
     use crate::domain::{maintenance, vehicle as veh};
@@ -172,6 +196,15 @@ pub(crate) mod tests {
         create(&c, &expense(&v, "2026-03-01", ExpenseCategory::Insurance, 420_00)).unwrap();
         create(&c, &expense(&v, "2026-04-01", ExpenseCategory::Wash, 10_00)).unwrap();
         create(&c, &fuel(&v, "2026-04-02", 20_000, 40, 80_00)).unwrap();
+        for (work, amount) in [(RepairWork::Repair, 300_00), (RepairWork::Upgrade, 120_00)] {
+            create(&c, &RecordInput {
+                kind: RecordKind::Repair,
+                cost: Some(amount),
+                repair: Some(RepairDetails { title: "x".into(), work }),
+                ..mileage(&v, "2025-08-01", 16_000)
+            })
+            .unwrap();
+        }
         let deleted = create(&c, &expense(&v, "2026-04-03", ExpenseCategory::Fines, 99_00)).unwrap();
         crate::domain::record::delete(&c, &deleted.id).unwrap();
 
@@ -184,14 +217,15 @@ pub(crate) mod tests {
             CategoryCost { category: ExpenseCategory::Wash, amount: 10_00 },
         ]);
         assert_eq!(y26.total, 510_00);
-        assert_eq!(s.years[1].costs.total, 550_00);
+        assert_eq!(s.years[1].costs.total, 970_00);
         assert_eq!(s.years[1].costs.maintenance, 150_00);
-        assert_eq!(s.all_time.total, 1_060_00);
+        assert_eq!((s.years[1].costs.repairs, s.years[1].costs.upgrades), (300_00, 120_00));
+        assert_eq!(s.all_time.total, 1_480_00);
         // 2025-06-01 is exactly 365 days back: outside the window.
-        assert_eq!(s.last_12_months.total, 510_00);
+        assert_eq!(s.last_12_months.total, 930_00);
         // Expenses without a reading don't stretch the distance.
         assert_eq!(s.distance, 10_000);
-        assert_eq!(s.cost_per_100, Some(10_60));
+        assert_eq!(s.cost_per_100, Some(14_80));
         assert_eq!(s.fuel_cost_per_100, Some(80));
     }
 

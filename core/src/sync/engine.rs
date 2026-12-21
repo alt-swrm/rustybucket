@@ -1472,6 +1472,7 @@ mod tests {
                     tracking: None,
                     fuel: None,
                     expense_category: None,
+                    repair: None,
                 };
                 record::create(c, &input).unwrap().id
             })

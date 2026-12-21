@@ -34,6 +34,10 @@ class CostBreakdown {
   /// Costs entered on install/remove records (fitting, storage).
   final PlatformInt64 tracking;
 
+  /// One-off work: fixes, and equipment fitted.
+  final PlatformInt64 repairs;
+  final PlatformInt64 upgrades;
+
   /// Non-zero categories, in [`ExpenseCategory::ALL`] order.
   final List<CategoryCost> expenses;
   final PlatformInt64 total;
@@ -42,6 +46,8 @@ class CostBreakdown {
     required this.maintenance,
     required this.fuel,
     required this.tracking,
+    required this.repairs,
+    required this.upgrades,
     required this.expenses,
     required this.total,
   });
@@ -51,6 +57,8 @@ class CostBreakdown {
       maintenance.hashCode ^
       fuel.hashCode ^
       tracking.hashCode ^
+      repairs.hashCode ^
+      upgrades.hashCode ^
       expenses.hashCode ^
       total.hashCode;
 
@@ -62,6 +70,8 @@ class CostBreakdown {
           maintenance == other.maintenance &&
           fuel == other.fuel &&
           tracking == other.tracking &&
+          repairs == other.repairs &&
+          upgrades == other.upgrades &&
           expenses == other.expenses &&
           total == other.total;
 }

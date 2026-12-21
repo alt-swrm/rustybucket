@@ -95,6 +95,8 @@ pub enum InvalidReason {
     FuelQuantityRequired,
     /// The vehicle has fill-ups in its current fuel unit.
     FuelUnitInUse,
+    /// A repair record needs a title (what was done).
+    RepairTitleRequired,
 }
 
 impl From<InvalidReason> for CoreError {

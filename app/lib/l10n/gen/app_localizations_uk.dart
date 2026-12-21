@@ -1336,4 +1336,34 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recordKindRepair => 'Ремонт';
+
+  @override
+  String get addRepair => 'Ремонт або доробка';
+
+  @override
+  String get repairTitle => 'Що зроблено';
+
+  @override
+  String get repairTitleHintRepair => 'напр. Замінено генератор';
+
+  @override
+  String get repairTitleHintUpgrade => 'напр. Встановлено відеореєстратор';
+
+  @override
+  String get invalidRepairTitleRequired => 'Вкажіть, що зроблено';
+
+  @override
+  String get repairWorkRepair => 'Ремонт';
+
+  @override
+  String get repairWorkUpgrade => 'Доробка';
+
+  @override
+  String get costsRepairs => 'Ремонти';
+
+  @override
+  String get costsUpgrades => 'Доробки';
 }

@@ -216,7 +216,7 @@ pub fn restore(conn: &mut Connection, path: &Path, password: &str, work_dir: &Pa
     let result = (|| -> CoreResult<()> {
         let tx = conn.transaction()?;
         if mode == RestoreMode::Replace {
-            for t in ["record_maintenance", "tracking_event", "record_fuel", "record_expense", "record", "tracked_item", "maintenance_type", "vehicle", "setting"] {
+            for t in ["record_maintenance", "tracking_event", "record_fuel", "record_expense", "record_repair", "record", "tracked_item", "maintenance_type", "vehicle", "setting"] {
                 tx.execute(&format!("DELETE FROM main.{t}"), [])?;
             }
         }

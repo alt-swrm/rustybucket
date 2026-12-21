@@ -180,6 +180,13 @@ class _AddRecordButton extends StatelessWidget {
           child: Text(l.addFuel),
         ),
         MenuItemButton(
+          key: const Key('add_repair'),
+          leadingIcon: const Icon(Icons.handyman_outlined),
+          onPressed: () =>
+              openRecordEditor(context, vehicle, kind: RecordKind.repair),
+          child: Text(l.addRepair),
+        ),
+        MenuItemButton(
           key: const Key('add_expense'),
           leadingIcon: const Icon(Icons.receipt_long_outlined),
           onPressed: () =>

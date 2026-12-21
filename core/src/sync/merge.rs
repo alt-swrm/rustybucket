@@ -31,6 +31,7 @@ pub(crate) const CHILDREN: &[(&str, &str)] = &[
     ("tracking_event", "record_id"),
     ("record_fuel", "record_id"),
     ("record_expense", "record_id"),
+    ("record_repair", "record_id"),
 ];
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -300,7 +301,7 @@ mod tests {
     }
 
     #[test]
-    fn fill_ups_and_expenses_travel_with_their_record() {
+    fn fill_ups_expenses_and_repairs_travel_with_their_record() {
         use crate::domain::costs::tests::{expense, fuel};
         use crate::domain::record::{ExpenseCategory, FuelFill};
         let dir = tempfile::tempdir().unwrap();
@@ -309,7 +310,16 @@ mod tests {
         let mut b = clone(&a, dir.path(), "b.db");
         let fill = record::create(&a.c, &fuel(&v, "2026-01-01", 1_000, 40, 80_00)).unwrap().id;
         let tax = record::create(&b.c, &expense(&v, "2026-01-02", ExpenseCategory::Tax, 300_00)).unwrap().id;
+        let work = record::RepairDetails { title: "Fitted tow bar".into(), work: record::RepairWork::Upgrade };
+        let fix = record::create(&a.c, &record::RecordInput {
+            kind: record::RecordKind::Repair,
+            repair: Some(work.clone()),
+            ..crate::domain::record::tests::mileage(&v, "2026-01-03", 1_100)
+        })
+        .unwrap()
+        .id;
         sync_both(&mut a, &mut b);
+        assert_eq!(record::get(&b.c, crate::domain::parse_id(&fix).unwrap()).unwrap().repair, Some(work));
         let got = record::get(&b.c, crate::domain::parse_id(&fill).unwrap()).unwrap();
         assert_eq!(got.fuel, Some(FuelFill { quantity_milli: 40_000, full: true, missed: false }));
         let got = record::get(&a.c, crate::domain::parse_id(&tax).unwrap()).unwrap();

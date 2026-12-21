@@ -1322,4 +1322,34 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get recordKindRepair => 'Repair';
+
+  @override
+  String get addRepair => 'Repair or upgrade';
+
+  @override
+  String get repairTitle => 'What was done';
+
+  @override
+  String get repairTitleHintRepair => 'e.g. Replaced alternator';
+
+  @override
+  String get repairTitleHintUpgrade => 'e.g. Fitted dashcam';
+
+  @override
+  String get invalidRepairTitleRequired => 'Say what was done';
+
+  @override
+  String get repairWorkRepair => 'Repair';
+
+  @override
+  String get repairWorkUpgrade => 'Upgrade';
+
+  @override
+  String get costsRepairs => 'Repairs';
+
+  @override
+  String get costsUpgrades => 'Upgrades';
 }

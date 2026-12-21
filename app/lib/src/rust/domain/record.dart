@@ -106,6 +106,9 @@ class Record {
   /// Set on expense records.
   final ExpenseCategory? expenseCategory;
 
+  /// Set on repair records.
+  final RepairDetails? repair;
+
   const Record({
     required this.id,
     required this.vehicleId,
@@ -118,6 +121,7 @@ class Record {
     this.tracking,
     this.fuel,
     this.expenseCategory,
+    this.repair,
   });
 
   @override
@@ -132,7 +136,8 @@ class Record {
       typeIds.hashCode ^
       tracking.hashCode ^
       fuel.hashCode ^
-      expenseCategory.hashCode;
+      expenseCategory.hashCode ^
+      repair.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -149,7 +154,8 @@ class Record {
           typeIds == other.typeIds &&
           tracking == other.tracking &&
           fuel == other.fuel &&
-          expenseCategory == other.expenseCategory;
+          expenseCategory == other.expenseCategory &&
+          repair == other.repair;
 }
 
 class RecordInput {
@@ -172,6 +178,9 @@ class RecordInput {
   /// Required for expense records (which also need a cost), refused on others.
   final ExpenseCategory? expenseCategory;
 
+  /// Required for repair records (with a title), refused on others.
+  final RepairDetails? repair;
+
   const RecordInput({
     required this.vehicleId,
     required this.kind,
@@ -183,6 +192,7 @@ class RecordInput {
     this.tracking,
     this.fuel,
     this.expenseCategory,
+    this.repair,
   });
 
   @override
@@ -196,7 +206,8 @@ class RecordInput {
       typeIds.hashCode ^
       tracking.hashCode ^
       fuel.hashCode ^
-      expenseCategory.hashCode;
+      expenseCategory.hashCode ^
+      repair.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -212,7 +223,8 @@ class RecordInput {
           typeIds == other.typeIds &&
           tracking == other.tracking &&
           fuel == other.fuel &&
-          expenseCategory == other.expenseCategory;
+          expenseCategory == other.expenseCategory &&
+          repair == other.repair;
 }
 
 enum RecordKind {
@@ -230,6 +242,38 @@ enum RecordKind {
 
   /// Any other cost: insurance, tax, parking…
   expense,
+
+  /// One-off work: a repair, or equipment fitted that needn't be tracked.
+  repair,
+}
+
+/// What a repair record says was done.
+class RepairDetails {
+  /// "Replaced alternator", "Fitted dashcam".
+  final String title;
+  final RepairWork work;
+
+  const RepairDetails({required this.title, required this.work});
+
+  @override
+  int get hashCode => title.hashCode ^ work.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RepairDetails &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          work == other.work;
+}
+
+/// What kind of one-off work.
+enum RepairWork {
+  /// Something broken fixed.
+  repair,
+
+  /// Equipment added (a dashcam, a tow bar).
+  upgrade,
 }
 
 enum TrackingAction { install, remove }

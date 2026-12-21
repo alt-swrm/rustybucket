@@ -410,6 +410,8 @@ class _CostTiles extends StatelessWidget {
     if (c.maintenance != 0) (l.recordKindMaintenance, c.maintenance),
     if (c.fuel != 0) (l.recordKindFuel, c.fuel),
     if (c.tracking != 0) (l.recordKindTracking, c.tracking),
+    if (c.repairs != 0) (l.costsRepairs, c.repairs),
+    if (c.upgrades != 0) (l.costsUpgrades, c.upgrades),
     for (final e in c.expenses) (expenseCategoryLabel(l, e.category), e.amount),
   ];
 }

@@ -2275,6 +2275,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Exported, no records matched} =1{Exported 1 record} other{Exported {count} records}}'**
   String exportDone(int count);
+
+  /// No description provided for @recordKindRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get recordKindRepair;
+
+  /// No description provided for @addRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair or upgrade'**
+  String get addRepair;
+
+  /// No description provided for @repairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done'**
+  String get repairTitle;
+
+  /// No description provided for @repairTitleHintRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Replaced alternator'**
+  String get repairTitleHintRepair;
+
+  /// No description provided for @repairTitleHintUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Fitted dashcam'**
+  String get repairTitleHintUpgrade;
+
+  /// No description provided for @invalidRepairTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what was done'**
+  String get invalidRepairTitleRequired;
+
+  /// No description provided for @repairWorkRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get repairWorkRepair;
+
+  /// No description provided for @repairWorkUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get repairWorkUpgrade;
+
+  /// No description provided for @costsRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get costsRepairs;
+
+  /// No description provided for @costsUpgrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrades'**
+  String get costsUpgrades;
 }
 
 class _AppLocalizationsDelegate
