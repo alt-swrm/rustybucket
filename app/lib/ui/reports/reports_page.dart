@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../src/rust/domain/costs.dart';
 import '../../src/rust/domain/forecast.dart';
+import '../../src/rust/domain/fuel.dart';
 import '../../src/rust/domain/tracking.dart';
 import '../../src/rust/domain/vehicle.dart';
 import '../../state/data.dart';
@@ -10,7 +12,8 @@ import '../errors.dart';
 import '../format.dart';
 import '../vehicles/maintenance_types_screen.dart';
 
-/// Next maintenance for the selected vehicle, most urgent first.
+/// Next maintenance for the selected vehicle, most urgent first; then
+/// tracked items, fuel and costs.
 class ReportsPage extends ConsumerWidget {
   const ReportsPage({super.key, required this.vehicle});
 
@@ -24,6 +27,8 @@ class ReportsPage extends ConsumerWidget {
     final active = tracking
         .where((t) => !t.item.archived || t.spans.isNotEmpty)
         .toList();
+    final fuel = ref.watch(fuelStatsProvider(vehicle.id)).value;
+    final costs = ref.watch(costSummaryProvider(vehicle.id)).value;
     return switch (ref.watch(forecastProvider(vehicle.id))) {
       AsyncData(:final value) => ListView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -40,6 +45,14 @@ class ReportsPage extends ConsumerWidget {
           if (active.isNotEmpty) ...[
             _Header(l.sectionTracking),
             for (final t in active) _TrackingTile(vehicle: vehicle, totals: t),
+          ],
+          if (fuel != null && fuel.fillCount > 0) ...[
+            _Header(l.sectionFuel),
+            _FuelTiles(vehicle: vehicle, stats: fuel),
+          ],
+          if (costs != null && costs.allTime.total > 0) ...[
+            _Header(l.sectionCosts),
+            _CostTiles(vehicle: vehicle, summary: costs),
           ],
         ],
       ),
@@ -255,4 +268,148 @@ class _TrackingTile extends StatelessWidget {
       ],
     );
   }
+}
+
+class _FuelTiles extends StatelessWidget {
+  const _FuelTiles({required this.vehicle, required this.stats});
+
+  final Vehicle vehicle;
+  final FuelStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = stats;
+    final v = vehicle;
+    final fuelUnit = fuelUnitLabel(l, v.fuelUnit);
+    final last = s.spans.lastOrNull;
+    return Column(
+      children: [
+        ListTile(
+          key: const Key('fuel_average'),
+          leading: const Icon(Icons.local_gas_station_outlined),
+          title: Text(
+            s.measuredDistance > 0
+                ? formatConsumption(
+                    context,
+                    l,
+                    v,
+                    s.measuredQuantityMilli,
+                    s.measuredDistance,
+                  )
+                : '—',
+          ),
+          subtitle: Text(
+            s.measuredDistance > 0
+                ? l.fuelAverageOver(
+                    formatInt(context, s.measuredDistance),
+                    unitLabel(l, v.distanceUnit),
+                  )
+                : l.fuelNeedsTwoFull,
+          ),
+        ),
+        if (last != null)
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: Text(
+              formatConsumption(
+                context,
+                l,
+                v,
+                last.quantityMilli,
+                last.distance,
+              ),
+            ),
+            subtitle: Text(
+              l.fuelLastSpan(
+                formatDate(context, last.fromDate),
+                formatDate(context, last.toDate),
+              ),
+            ),
+          ),
+        ListTile(
+          leading: const Icon(Icons.payments_outlined),
+          title: Text(
+            l.fuelBought(
+              formatQuantity(context, s.totalQuantityMilli),
+              fuelUnit,
+              s.fillCount,
+            ),
+          ),
+          subtitle: s.averagePrice == null
+              ? null
+              : Text(
+                  [
+                    formatMoney(context, s.totalCost, v.currencyCode),
+                    l.pricePerUnitAverage(
+                      formatMoney(context, s.averagePrice!, v.currencyCode),
+                      fuelUnit,
+                    ),
+                  ].join(' · '),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CostTiles extends StatelessWidget {
+  const _CostTiles({required this.vehicle, required this.summary});
+
+  final Vehicle vehicle;
+  final CostSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = summary;
+    String money(int minor) => formatMoney(context, minor, vehicle.currencyCode);
+    final unit = unitLabel(l, vehicle.distanceUnit);
+    return Column(
+      children: [
+        ListTile(
+          key: const Key('costs_12_months'),
+          leading: const Icon(Icons.calendar_month_outlined),
+          title: Text(l.costsLast12Months),
+          trailing: Text(money(s.last12Months.total)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.functions),
+          title: Text(l.costsAllTime),
+          subtitle: s.costPer100 == null
+              ? null
+              : Text(
+                  [
+                    l.costPer100(money(s.costPer100!), unit),
+                    if (s.allTime.fuel > 0)
+                      l.fuelCostPer100(money(s.fuelCostPer100!), unit),
+                  ].join('\n'),
+                ),
+          trailing: Text(money(s.allTime.total)),
+        ),
+        for (final y in s.years)
+          ExpansionTile(
+            key: Key('costs_${y.year}'),
+            leading: const Icon(Icons.event_note_outlined),
+            title: Text('${y.year}'),
+            trailing: Text(money(y.costs.total)),
+            children: [
+              for (final (label, amount) in _lines(l, y.costs))
+                ListTile(
+                  dense: true,
+                  title: Text(label),
+                  trailing: Text(money(amount)),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  static List<(String, int)> _lines(AppLocalizations l, CostBreakdown c) => [
+    if (c.maintenance != 0) (l.recordKindMaintenance, c.maintenance),
+    if (c.fuel != 0) (l.recordKindFuel, c.fuel),
+    if (c.tracking != 0) (l.recordKindTracking, c.tracking),
+    for (final e in c.expenses) (expenseCategoryLabel(l, e.category), e.amount),
+  ];
 }

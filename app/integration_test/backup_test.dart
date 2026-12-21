@@ -41,6 +41,7 @@ class TestBackupFiles implements BackupFiles {
 VehicleInput vehicle(String name) => VehicleInput(
   name: name,
   distanceUnit: DistanceUnit.km,
+  fuelUnit: FuelUnit.litre,
   currencyCode: 'EUR',
 );
 

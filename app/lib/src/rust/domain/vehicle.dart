@@ -9,6 +9,15 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 enum DistanceUnit { km, mi }
 
+/// What fill-ups are measured in.
+enum FuelUnit {
+  litre,
+
+  /// US gallon.
+  gallon,
+  kwh,
+}
+
 class Vehicle {
   final String id;
   final String name;
@@ -18,6 +27,7 @@ class Vehicle {
   final String? plate;
   final String? vin;
   final DistanceUnit distanceUnit;
+  final FuelUnit fuelUnit;
 
   /// ISO 4217 code that record costs are in.
   final String currencyCode;
@@ -32,6 +42,7 @@ class Vehicle {
     this.plate,
     this.vin,
     required this.distanceUnit,
+    required this.fuelUnit,
     required this.currencyCode,
     required this.archived,
   });
@@ -46,6 +57,7 @@ class Vehicle {
       plate.hashCode ^
       vin.hashCode ^
       distanceUnit.hashCode ^
+      fuelUnit.hashCode ^
       currencyCode.hashCode ^
       archived.hashCode;
 
@@ -62,6 +74,7 @@ class Vehicle {
           plate == other.plate &&
           vin == other.vin &&
           distanceUnit == other.distanceUnit &&
+          fuelUnit == other.fuelUnit &&
           currencyCode == other.currencyCode &&
           archived == other.archived;
 }
@@ -74,6 +87,9 @@ class VehicleInput {
   final String? plate;
   final String? vin;
   final DistanceUnit distanceUnit;
+
+  /// Fixed once the vehicle has fuel records.
+  final FuelUnit fuelUnit;
   final String currencyCode;
 
   const VehicleInput({
@@ -84,6 +100,7 @@ class VehicleInput {
     this.plate,
     this.vin,
     required this.distanceUnit,
+    required this.fuelUnit,
     required this.currencyCode,
   });
 
@@ -96,6 +113,7 @@ class VehicleInput {
       plate.hashCode ^
       vin.hashCode ^
       distanceUnit.hashCode ^
+      fuelUnit.hashCode ^
       currencyCode.hashCode;
 
   @override
@@ -110,5 +128,6 @@ class VehicleInput {
           plate == other.plate &&
           vin == other.vin &&
           distanceUnit == other.distanceUnit &&
+          fuelUnit == other.fuelUnit &&
           currencyCode == other.currencyCode;
 }

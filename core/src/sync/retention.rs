@@ -11,7 +11,9 @@ use crate::error::CoreResult;
 pub(crate) fn hard_delete(conn: &Connection, cond: &dyn Fn(&str, &str) -> String) -> CoreResult<usize> {
     let records = cond("record", "id");
     conn.execute(&format!("DELETE FROM record_maintenance WHERE record_id IN (SELECT id FROM record WHERE {records})"), [])?;
-    conn.execute(&format!("DELETE FROM tracking_event WHERE record_id IN (SELECT id FROM record WHERE {records})"), [])?;
+    for child in ["tracking_event", "record_fuel", "record_expense"] {
+        conn.execute(&format!("DELETE FROM {child} WHERE record_id IN (SELECT id FROM record WHERE {records})"), [])?;
+    }
     let mut n = conn.execute(&format!("DELETE FROM record WHERE {records}"), [])?;
     n += conn.execute(
         &format!(

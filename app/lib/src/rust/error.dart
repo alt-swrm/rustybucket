@@ -67,4 +67,16 @@ enum InvalidReason {
 
   /// A tracking record must name the item installed or removed.
   trackedItemRequired,
+
+  /// Every record but an expense needs an odometer reading.
+  odometerRequired,
+
+  /// Expenses need an amount.
+  costRequired,
+
+  /// A fuel record needs a quantity above zero.
+  fuelQuantityRequired,
+
+  /// The vehicle has fill-ups in its current fuel unit.
+  fuelUnitInUse,
 }

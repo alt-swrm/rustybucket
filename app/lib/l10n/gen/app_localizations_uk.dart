@@ -1130,4 +1130,210 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get syncJoinExisting => 'Приєднатися до синхронізації';
+
+  @override
+  String get fuelUnit => 'Одиниця пального';
+
+  @override
+  String get unitLitre => 'л';
+
+  @override
+  String get unitGallon => 'гал';
+
+  @override
+  String get unitKwh => 'кВт·год';
+
+  @override
+  String consumptionPer100(String value, String fuel, String distance) {
+    return '$value $fuel/100 $distance';
+  }
+
+  @override
+  String consumptionMpg(String value) {
+    return '$value миль/гал';
+  }
+
+  @override
+  String consumptionPerUnit(String value, String distance, String fuel) {
+    return '$value $distance/$fuel';
+  }
+
+  @override
+  String get recordKindFuel => 'Пальне';
+
+  @override
+  String get recordKindExpense => 'Витрата';
+
+  @override
+  String get categoryInsurance => 'Страховка';
+
+  @override
+  String get categoryTax => 'Податок';
+
+  @override
+  String get categoryParking => 'Паркування';
+
+  @override
+  String get categoryWash => 'Мийка';
+
+  @override
+  String get categoryParts => 'Запчастини';
+
+  @override
+  String get categoryTolls => 'Платні дороги';
+
+  @override
+  String get categoryFines => 'Штрафи';
+
+  @override
+  String get categoryOther => 'Інше';
+
+  @override
+  String get addFuel => 'Заправка';
+
+  @override
+  String get addExpense => 'Витрата';
+
+  @override
+  String odometerOptional(String unit) {
+    return 'Пробіг ($unit, необов’язково)';
+  }
+
+  @override
+  String fuelQuantity(String unit) {
+    return 'Кількість ($unit)';
+  }
+
+  @override
+  String get invalidFuelQuantityRequired => 'Вкажіть, скільки заправлено';
+
+  @override
+  String get fuelFull => 'Повний бак';
+
+  @override
+  String get fuelFullHint =>
+      'Заправлено доверху: витрата рахується між повними баками';
+
+  @override
+  String get fuelMissed => 'Пропущено попередні заправки';
+
+  @override
+  String get fuelMissedHint => 'Деякі заправки перед цією не внесено';
+
+  @override
+  String get expenseCategory => 'Категорія';
+
+  @override
+  String get invalidCostRequired => 'Вкажіть суму';
+
+  @override
+  String pricePerUnit(String price, String unit) {
+    return '$price за $unit';
+  }
+
+  @override
+  String get invalidFuelUnitInUse =>
+      'Одиницю пального не можна змінити, коли вже є заправки';
+
+  @override
+  String get fuelPartial => 'неповна';
+
+  @override
+  String get sectionFuel => 'Пальне';
+
+  @override
+  String get sectionCosts => 'Витрати';
+
+  @override
+  String fuelAverageOver(String distance, String unit) {
+    return 'Середня на $distance $unit';
+  }
+
+  @override
+  String get fuelNeedsTwoFull =>
+      'Для витрати потрібні дві заправки до повного баку';
+
+  @override
+  String fuelLastSpan(String from, String to) {
+    return 'Остання: $from – $to';
+  }
+
+  @override
+  String fuelBought(String quantity, String unit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count заправки',
+      many: '$count заправок',
+      few: '$count заправки',
+      one: '$count заправку',
+    );
+    return '$quantity $unit за $_temp0';
+  }
+
+  @override
+  String pricePerUnitAverage(String price, String unit) {
+    return 'у середньому $price за $unit';
+  }
+
+  @override
+  String get costsLast12Months => 'Останні 12 місяців';
+
+  @override
+  String get costsAllTime => 'За весь час';
+
+  @override
+  String costPer100(String amount, String unit) {
+    return '$amount на 100 $unit';
+  }
+
+  @override
+  String fuelCostPer100(String amount, String unit) {
+    return 'Пальне: $amount на 100 $unit';
+  }
+
+  @override
+  String get exportCsv => 'Експорт у CSV';
+
+  @override
+  String get exportCsvHint => 'Записи у файл для таблиць';
+
+  @override
+  String get vehicle => 'Авто';
+
+  @override
+  String get allVehicles => 'Усі авто';
+
+  @override
+  String get exportFrom => 'Від';
+
+  @override
+  String get exportTo => 'До';
+
+  @override
+  String get exportAnyDate => 'Будь-коли';
+
+  @override
+  String get exportKinds => 'Записи';
+
+  @override
+  String get exportHint =>
+      'Один рядок на запис, усі види в одному файлі. Суми у валюті авто, відстані в його одиницях.';
+
+  @override
+  String get exportSave => 'Експортувати';
+
+  @override
+  String exportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Експортовано $count запису',
+      many: 'Експортовано $count записів',
+      few: 'Експортовано $count записи',
+      one: 'Експортовано $count запис',
+      zero: 'Експортовано, записів не знайдено',
+    );
+    return '$_temp0';
+  }
 }

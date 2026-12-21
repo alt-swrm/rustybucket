@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../src/rust/api/maintenance.dart' as maintenance_api;
 import '../src/rust/api/record.dart' as record_api;
+import '../src/rust/api/report.dart' as report_api;
 import '../src/rust/api/tracking.dart' as tracking_api;
 import '../src/rust/api/vehicle.dart' as vehicle_api;
+import '../src/rust/domain/costs.dart';
 import '../src/rust/domain/forecast.dart';
+import '../src/rust/domain/fuel.dart';
 import '../src/rust/domain/maintenance.dart';
 import '../src/rust/domain/record.dart';
 import '../src/rust/domain/reminders.dart';
@@ -68,6 +71,17 @@ final trackingTotalsProvider = FutureProvider.family<List<ItemTotals>, String>(
   ),
 );
 
+final fuelStatsProvider = FutureProvider.family<FuelStats, String>(
+  (ref, vehicleId) => report_api.fuelStats(vehicleId: vehicleId),
+);
+
+final costSummaryProvider = FutureProvider.family<CostSummary, String>(
+  (ref, vehicleId) => report_api.costSummary(
+    vehicleId: vehicleId,
+    today: isoDate(DateTime.now()),
+  ),
+);
+
 /// Mileage and maintenance reminders across active vehicles.
 final remindersProvider = FutureProvider<Reminders>(
   (ref) => tracking_api.getReminders(today: isoDate(DateTime.now())),
@@ -88,6 +102,8 @@ final List<ProviderOrFamily> _dataProviders = [
   forecastProvider,
   trackedItemsProvider,
   trackingTotalsProvider,
+  fuelStatsProvider,
+  costSummaryProvider,
   remindersProvider,
 ];
 

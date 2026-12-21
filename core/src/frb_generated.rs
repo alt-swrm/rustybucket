@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 675719750;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 60226026;
 
 // Section: executor
 
@@ -230,6 +230,40 @@ fn wire__crate__api__system__core_info_impl(
             move |context| {
                 transform_result_sse::<_, crate::error::CoreError>((move || {
                     let output_ok = crate::api::system::core_info()?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__report__cost_summary_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "cost_summary",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_vehicle_id = <String>::sse_decode(&mut deserializer);
+            let api_today = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::report::cost_summary(api_vehicle_id, api_today)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -505,6 +539,72 @@ fn wire__crate__api__vehicle__delete_vehicle_impl(
             move |context| {
                 transform_result_sse::<_, crate::error::CoreError>((move || {
                     let output_ok = crate::api::vehicle::delete_vehicle(api_id)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__report__export_csv_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "export_csv",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_filter = <crate::domain::export::ExportFilter>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::report::export_csv(api_filter)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__report__fuel_stats_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "fuel_stats",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_vehicle_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok = crate::api::report::fuel_stats(api_vehicle_id)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2385,6 +2485,18 @@ impl SseDecode for bool {
     }
 }
 
+impl SseDecode for crate::domain::costs::CategoryCost {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_category = <crate::domain::record::ExpenseCategory>::sse_decode(deserializer);
+        let mut var_amount = <i64>::sse_decode(deserializer);
+        return crate::domain::costs::CategoryCost {
+            category: var_category,
+            amount: var_amount,
+        };
+    }
+}
+
 impl SseDecode for crate::error::CoreError {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2467,6 +2579,68 @@ impl SseDecode for crate::api::system::CoreInfo {
     }
 }
 
+impl SseDecode for crate::domain::costs::CostBreakdown {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_maintenance = <i64>::sse_decode(deserializer);
+        let mut var_fuel = <i64>::sse_decode(deserializer);
+        let mut var_tracking = <i64>::sse_decode(deserializer);
+        let mut var_expenses = <Vec<crate::domain::costs::CategoryCost>>::sse_decode(deserializer);
+        let mut var_total = <i64>::sse_decode(deserializer);
+        return crate::domain::costs::CostBreakdown {
+            maintenance: var_maintenance,
+            fuel: var_fuel,
+            tracking: var_tracking,
+            expenses: var_expenses,
+            total: var_total,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::costs::CostSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_years = <Vec<crate::domain::costs::CostYear>>::sse_decode(deserializer);
+        let mut var_allTime = <crate::domain::costs::CostBreakdown>::sse_decode(deserializer);
+        let mut var_last12Months = <crate::domain::costs::CostBreakdown>::sse_decode(deserializer);
+        let mut var_distance = <i64>::sse_decode(deserializer);
+        let mut var_costPer100 = <Option<i64>>::sse_decode(deserializer);
+        let mut var_fuelCostPer100 = <Option<i64>>::sse_decode(deserializer);
+        return crate::domain::costs::CostSummary {
+            years: var_years,
+            all_time: var_allTime,
+            last_12_months: var_last12Months,
+            distance: var_distance,
+            cost_per_100: var_costPer100,
+            fuel_cost_per_100: var_fuelCostPer100,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::costs::CostYear {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_year = <i32>::sse_decode(deserializer);
+        let mut var_costs = <crate::domain::costs::CostBreakdown>::sse_decode(deserializer);
+        return crate::domain::costs::CostYear {
+            year: var_year,
+            costs: var_costs,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::export::CsvExport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_csv = <String>::sse_decode(deserializer);
+        let mut var_rows = <u32>::sse_decode(deserializer);
+        return crate::domain::export::CsvExport {
+            csv: var_csv,
+            rows: var_rows,
+        };
+    }
+}
+
 impl SseDecode for crate::domain::vehicle::DistanceUnit {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2541,6 +2715,40 @@ impl SseDecode for crate::vault::ErasedNotice {
     }
 }
 
+impl SseDecode for crate::domain::record::ExpenseCategory {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::domain::record::ExpenseCategory::Insurance,
+            1 => crate::domain::record::ExpenseCategory::Tax,
+            2 => crate::domain::record::ExpenseCategory::Parking,
+            3 => crate::domain::record::ExpenseCategory::Wash,
+            4 => crate::domain::record::ExpenseCategory::Parts,
+            5 => crate::domain::record::ExpenseCategory::Tolls,
+            6 => crate::domain::record::ExpenseCategory::Fines,
+            7 => crate::domain::record::ExpenseCategory::Other,
+            _ => unreachable!("Invalid variant for ExpenseCategory: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::export::ExportFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_vehicleId = <Option<String>>::sse_decode(deserializer);
+        let mut var_from = <Option<String>>::sse_decode(deserializer);
+        let mut var_to = <Option<String>>::sse_decode(deserializer);
+        let mut var_kinds = <Vec<crate::domain::record::RecordKind>>::sse_decode(deserializer);
+        return crate::domain::export::ExportFilter {
+            vehicle_id: var_vehicleId,
+            from: var_from,
+            to: var_to,
+            kinds: var_kinds,
+        };
+    }
+}
+
 impl SseDecode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2564,6 +2772,71 @@ impl SseDecode for crate::domain::forecast::Forecast {
             estimated_odometer: var_estimatedOdometer,
             daily_rate: var_dailyRate,
             items: var_items,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::record::FuelFill {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_quantityMilli = <i64>::sse_decode(deserializer);
+        let mut var_full = <bool>::sse_decode(deserializer);
+        let mut var_missed = <bool>::sse_decode(deserializer);
+        return crate::domain::record::FuelFill {
+            quantity_milli: var_quantityMilli,
+            full: var_full,
+            missed: var_missed,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::fuel::FuelSpan {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_fromDate = <String>::sse_decode(deserializer);
+        let mut var_toDate = <String>::sse_decode(deserializer);
+        let mut var_distance = <i64>::sse_decode(deserializer);
+        let mut var_quantityMilli = <i64>::sse_decode(deserializer);
+        return crate::domain::fuel::FuelSpan {
+            from_date: var_fromDate,
+            to_date: var_toDate,
+            distance: var_distance,
+            quantity_milli: var_quantityMilli,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::fuel::FuelStats {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_fillCount = <u32>::sse_decode(deserializer);
+        let mut var_totalQuantityMilli = <i64>::sse_decode(deserializer);
+        let mut var_totalCost = <i64>::sse_decode(deserializer);
+        let mut var_averagePrice = <Option<i64>>::sse_decode(deserializer);
+        let mut var_spans = <Vec<crate::domain::fuel::FuelSpan>>::sse_decode(deserializer);
+        let mut var_measuredDistance = <i64>::sse_decode(deserializer);
+        let mut var_measuredQuantityMilli = <i64>::sse_decode(deserializer);
+        return crate::domain::fuel::FuelStats {
+            fill_count: var_fillCount,
+            total_quantity_milli: var_totalQuantityMilli,
+            total_cost: var_totalCost,
+            average_price: var_averagePrice,
+            spans: var_spans,
+            measured_distance: var_measuredDistance,
+            measured_quantity_milli: var_measuredQuantityMilli,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::vehicle::FuelUnit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::domain::vehicle::FuelUnit::Litre,
+            1 => crate::domain::vehicle::FuelUnit::Gallon,
+            2 => crate::domain::vehicle::FuelUnit::Kwh,
+            _ => unreachable!("Invalid variant for FuelUnit: {}", inner),
         };
     }
 }
@@ -2599,6 +2872,10 @@ impl SseDecode for crate::error::InvalidReason {
             9 => crate::error::InvalidReason::WrongVehicle,
             10 => crate::error::InvalidReason::NotABackup,
             11 => crate::error::InvalidReason::TrackedItemRequired,
+            12 => crate::error::InvalidReason::OdometerRequired,
+            13 => crate::error::InvalidReason::CostRequired,
+            14 => crate::error::InvalidReason::FuelQuantityRequired,
+            15 => crate::error::InvalidReason::FuelUnitInUse,
             _ => unreachable!("Invalid variant for InvalidReason: {}", inner),
         };
     }
@@ -2634,6 +2911,32 @@ impl SseDecode for Vec<String> {
     }
 }
 
+impl SseDecode for Vec<crate::domain::costs::CategoryCost> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::costs::CategoryCost>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::costs::CostYear> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::costs::CostYear>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::domain::forecast::DueItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2641,6 +2944,18 @@ impl SseDecode for Vec<crate::domain::forecast::DueItem> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::domain::forecast::DueItem>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::fuel::FuelSpan> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::fuel::FuelSpan>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -2735,6 +3050,20 @@ impl SseDecode for Vec<crate::domain::record::Record> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::domain::record::Record>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::record::RecordKind> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::record::RecordKind>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -2934,11 +3263,35 @@ impl SseDecode for Option<crate::vault::ErasedNotice> {
     }
 }
 
+impl SseDecode for Option<crate::domain::record::ExpenseCategory> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::domain::record::ExpenseCategory>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<f64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<f64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::domain::record::FuelFill> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::domain::record::FuelFill>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -3039,12 +3392,15 @@ impl SseDecode for crate::domain::record::Record {
         let mut var_vehicleId = <String>::sse_decode(deserializer);
         let mut var_kind = <crate::domain::record::RecordKind>::sse_decode(deserializer);
         let mut var_date = <String>::sse_decode(deserializer);
-        let mut var_odometer = <i64>::sse_decode(deserializer);
+        let mut var_odometer = <Option<i64>>::sse_decode(deserializer);
         let mut var_cost = <Option<i64>>::sse_decode(deserializer);
         let mut var_notes = <String>::sse_decode(deserializer);
         let mut var_typeIds = <Vec<String>>::sse_decode(deserializer);
         let mut var_tracking =
             <Option<crate::domain::record::TrackingEvent>>::sse_decode(deserializer);
+        let mut var_fuel = <Option<crate::domain::record::FuelFill>>::sse_decode(deserializer);
+        let mut var_expenseCategory =
+            <Option<crate::domain::record::ExpenseCategory>>::sse_decode(deserializer);
         return crate::domain::record::Record {
             id: var_id,
             vehicle_id: var_vehicleId,
@@ -3055,6 +3411,8 @@ impl SseDecode for crate::domain::record::Record {
             notes: var_notes,
             type_ids: var_typeIds,
             tracking: var_tracking,
+            fuel: var_fuel,
+            expense_category: var_expenseCategory,
         };
     }
 }
@@ -3065,12 +3423,15 @@ impl SseDecode for crate::domain::record::RecordInput {
         let mut var_vehicleId = <String>::sse_decode(deserializer);
         let mut var_kind = <crate::domain::record::RecordKind>::sse_decode(deserializer);
         let mut var_date = <String>::sse_decode(deserializer);
-        let mut var_odometer = <i64>::sse_decode(deserializer);
+        let mut var_odometer = <Option<i64>>::sse_decode(deserializer);
         let mut var_cost = <Option<i64>>::sse_decode(deserializer);
         let mut var_notes = <String>::sse_decode(deserializer);
         let mut var_typeIds = <Vec<String>>::sse_decode(deserializer);
         let mut var_tracking =
             <Option<crate::domain::record::TrackingEvent>>::sse_decode(deserializer);
+        let mut var_fuel = <Option<crate::domain::record::FuelFill>>::sse_decode(deserializer);
+        let mut var_expenseCategory =
+            <Option<crate::domain::record::ExpenseCategory>>::sse_decode(deserializer);
         return crate::domain::record::RecordInput {
             vehicle_id: var_vehicleId,
             kind: var_kind,
@@ -3080,6 +3441,8 @@ impl SseDecode for crate::domain::record::RecordInput {
             notes: var_notes,
             type_ids: var_typeIds,
             tracking: var_tracking,
+            fuel: var_fuel,
+            expense_category: var_expenseCategory,
         };
     }
 }
@@ -3092,6 +3455,8 @@ impl SseDecode for crate::domain::record::RecordKind {
             0 => crate::domain::record::RecordKind::Mileage,
             1 => crate::domain::record::RecordKind::Maintenance,
             2 => crate::domain::record::RecordKind::Tracking,
+            3 => crate::domain::record::RecordKind::Fuel,
+            4 => crate::domain::record::RecordKind::Expense,
             _ => unreachable!("Invalid variant for RecordKind: {}", inner),
         };
     }
@@ -3384,6 +3749,7 @@ impl SseDecode for crate::domain::vehicle::Vehicle {
         let mut var_plate = <Option<String>>::sse_decode(deserializer);
         let mut var_vin = <Option<String>>::sse_decode(deserializer);
         let mut var_distanceUnit = <crate::domain::vehicle::DistanceUnit>::sse_decode(deserializer);
+        let mut var_fuelUnit = <crate::domain::vehicle::FuelUnit>::sse_decode(deserializer);
         let mut var_currencyCode = <String>::sse_decode(deserializer);
         let mut var_archived = <bool>::sse_decode(deserializer);
         return crate::domain::vehicle::Vehicle {
@@ -3395,6 +3761,7 @@ impl SseDecode for crate::domain::vehicle::Vehicle {
             plate: var_plate,
             vin: var_vin,
             distance_unit: var_distanceUnit,
+            fuel_unit: var_fuelUnit,
             currency_code: var_currencyCode,
             archived: var_archived,
         };
@@ -3411,6 +3778,7 @@ impl SseDecode for crate::domain::vehicle::VehicleInput {
         let mut var_plate = <Option<String>>::sse_decode(deserializer);
         let mut var_vin = <Option<String>>::sse_decode(deserializer);
         let mut var_distanceUnit = <crate::domain::vehicle::DistanceUnit>::sse_decode(deserializer);
+        let mut var_fuelUnit = <crate::domain::vehicle::FuelUnit>::sse_decode(deserializer);
         let mut var_currencyCode = <String>::sse_decode(deserializer);
         return crate::domain::vehicle::VehicleInput {
             name: var_name,
@@ -3420,6 +3788,7 @@ impl SseDecode for crate::domain::vehicle::VehicleInput {
             plate: var_plate,
             vin: var_vin,
             distance_unit: var_distanceUnit,
+            fuel_unit: var_fuelUnit,
             currency_code: var_currencyCode,
         };
     }
@@ -3439,160 +3808,163 @@ fn pde_ffi_dispatcher_primary_impl(
         3 => wire__crate__api__backup__backup_restore_impl(port, ptr, rust_vec_len, data_len),
         4 => wire__crate__api__record__check_odometer_impl(port, ptr, rust_vec_len, data_len),
         5 => wire__crate__api__system__core_info_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__maintenance__create_maintenance_type_impl(
+        6 => wire__crate__api__report__cost_summary_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__maintenance__create_maintenance_type_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__record__create_record_impl(port, ptr, rust_vec_len, data_len),
-        8 => {
+        8 => wire__crate__api__record__create_record_impl(port, ptr, rust_vec_len, data_len),
+        9 => {
             wire__crate__api__tracking__create_tracked_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        9 => wire__crate__api__vehicle__create_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__maintenance__delete_maintenance_type_impl(
+        10 => wire__crate__api__vehicle__create_vehicle_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__maintenance__delete_maintenance_type_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__record__delete_record_impl(port, ptr, rust_vec_len, data_len),
-        12 => {
+        12 => wire__crate__api__record__delete_record_impl(port, ptr, rust_vec_len, data_len),
+        13 => {
             wire__crate__api__tracking__delete_tracked_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        13 => wire__crate__api__vehicle__delete_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        14 => {
+        14 => wire__crate__api__vehicle__delete_vehicle_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__report__export_csv_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__report__fuel_stats_impl(port, ptr, rust_vec_len, data_len),
+        17 => {
             wire__crate__api__settings__get_auto_lock_secs_impl(port, ptr, rust_vec_len, data_len)
         }
-        15 => wire__crate__api__settings__get_mileage_reminder_days_impl(
+        18 => wire__crate__api__settings__get_mileage_reminder_days_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__tracking__get_reminders_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__system__init_app_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__maintenance__list_maintenance_types_impl(
+        19 => wire__crate__api__tracking__get_reminders_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__system__init_app_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__maintenance__list_maintenance_types_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__record__list_records_impl(port, ptr, rust_vec_len, data_len),
-        20 => {
+        22 => wire__crate__api__record__list_records_impl(port, ptr, rust_vec_len, data_len),
+        23 => {
             wire__crate__api__tracking__list_tracked_items_impl(port, ptr, rust_vec_len, data_len)
         }
-        21 => wire__crate__api__vehicle__list_vehicles_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__maintenance__maintenance_forecast_impl(
+        24 => wire__crate__api__vehicle__list_vehicles_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__maintenance__maintenance_forecast_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => {
+        27 => {
             wire__crate__api__settings__set_auto_lock_secs_impl(port, ptr, rust_vec_len, data_len)
         }
-        25 => wire__crate__api__maintenance__set_maintenance_type_archived_impl(
+        28 => wire__crate__api__maintenance__set_maintenance_type_archived_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__settings__set_mileage_reminder_days_impl(
+        29 => wire__crate__api__settings__set_mileage_reminder_days_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__tracking__set_tracked_item_archived_impl(
+        30 => wire__crate__api__tracking__set_tracked_item_archived_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => {
+        31 => {
             wire__crate__api__vehicle__set_vehicle_archived_impl(port, ptr, rust_vec_len, data_len)
         }
-        29 => wire__crate__api__sync__sync_connect_manual_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__sync__sync_create_group_impl(port, ptr, rust_vec_len, data_len),
-        31 => {
+        32 => wire__crate__api__sync__sync_connect_manual_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__sync__sync_create_group_impl(port, ptr, rust_vec_len, data_len),
+        34 => {
             wire__crate__api__sync__sync_debug_delete_remote_impl(port, ptr, rust_vec_len, data_len)
         }
-        32 => wire__crate__api__sync__sync_devices_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__sync__sync_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__sync__sync_erase_requests_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__sync__sync_google_connect_refresh_token_impl(
+        35 => wire__crate__api__sync__sync_devices_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__sync__sync_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__sync__sync_erase_requests_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__sync__sync_google_connect_refresh_token_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__sync__sync_google_connect_token_impl(
+        39 => wire__crate__api__sync__sync_google_connect_token_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => {
+        42 => {
             wire__crate__api__sync__sync_google_login_finish_impl(port, ptr, rust_vec_len, data_len)
         }
-        40 => {
+        43 => {
             wire__crate__api__sync__sync_google_login_start_impl(port, ptr, rust_vec_len, data_len)
         }
-        41 => wire__crate__api__sync__sync_join_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__sync__sync_login_poll_impl(port, ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__sync__sync_login_start_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__sync__sync_now_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__sync__sync_pairing_code_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__sync__sync_remove_device_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__sync__sync_status_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__tracking__tracking_totals_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__maintenance__update_maintenance_type_impl(
+        44 => wire__crate__api__sync__sync_join_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__sync__sync_login_poll_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__sync__sync_login_start_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__sync__sync_now_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__sync__sync_pairing_code_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__sync__sync_remove_device_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__sync__sync_status_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__tracking__tracking_totals_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__maintenance__update_maintenance_type_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__record__update_record_impl(port, ptr, rust_vec_len, data_len),
-        53 => {
+        55 => wire__crate__api__record__update_record_impl(port, ptr, rust_vec_len, data_len),
+        56 => {
             wire__crate__api__tracking__update_tracked_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        54 => wire__crate__api__vehicle__update_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__vault__vault_change_secret_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
-        58 => {
+        57 => wire__crate__api__vehicle__update_vehicle_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__vault__vault_change_secret_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
+        61 => {
             wire__crate__api__vault__vault_disable_biometric_impl(port, ptr, rust_vec_len, data_len)
         }
-        59 => wire__crate__api__vault__vault_dismiss_erased_notice_impl(
+        62 => wire__crate__api__vault__vault_dismiss_erased_notice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => {
+        63 => {
             wire__crate__api__vault__vault_enable_biometric_impl(port, ptr, rust_vec_len, data_len)
         }
-        61 => wire__crate__api__vault__vault_erased_notice_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__vault__vault_regenerate_recovery_code_impl(
+        64 => wire__crate__api__vault__vault_erased_notice_impl(port, ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__vault__vault_regenerate_recovery_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__vault__vault_unlock_with_biometric_key_impl(
+        68 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__vault__vault_unlock_with_biometric_key_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__vault__vault_unlock_with_recovery_code_impl(
+        70 => wire__crate__api__vault__vault_unlock_with_recovery_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__vault__vault_unlock_with_secret_impl(
+        71 => wire__crate__api__vault__vault_unlock_with_secret_impl(
             port,
             ptr,
             rust_vec_len,
@@ -3610,16 +3982,16 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        23 => wire__crate__api__vehicle__maintenance_presets_impl(ptr, rust_vec_len, data_len),
-        37 => {
+        26 => wire__crate__api__vehicle__maintenance_presets_impl(ptr, rust_vec_len, data_len),
+        40 => {
             wire__crate__api__sync__sync_google_desktop_available_impl(ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__sync__sync_google_login_cancel_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__sync__sync_pairing_info_impl(ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__sync__sync_set_google_token_impl(ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__vault__vault_biometric_enabled_impl(ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__vault__vault_is_unlocked_impl(ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__vault__vault_lock_impl(ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__sync__sync_google_login_cancel_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__sync__sync_pairing_info_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__sync__sync_set_google_token_impl(ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__vault__vault_biometric_enabled_impl(ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__vault__vault_is_unlocked_impl(ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__vault__vault_lock_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3642,6 +4014,27 @@ impl flutter_rust_bridge::IntoDart for crate::backup::BackupInfo {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::backup::BackupInfo {}
 impl flutter_rust_bridge::IntoIntoDart<crate::backup::BackupInfo> for crate::backup::BackupInfo {
     fn into_into_dart(self) -> crate::backup::BackupInfo {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::costs::CategoryCost {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.category.into_into_dart().into_dart(),
+            self.amount.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::costs::CategoryCost
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::costs::CategoryCost>
+    for crate::domain::costs::CategoryCost
+{
+    fn into_into_dart(self) -> crate::domain::costs::CategoryCost {
         self
     }
 }
@@ -3707,6 +4100,97 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::system::CoreInfo>
     for crate::api::system::CoreInfo
 {
     fn into_into_dart(self) -> crate::api::system::CoreInfo {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::costs::CostBreakdown {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.maintenance.into_into_dart().into_dart(),
+            self.fuel.into_into_dart().into_dart(),
+            self.tracking.into_into_dart().into_dart(),
+            self.expenses.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::costs::CostBreakdown
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::costs::CostBreakdown>
+    for crate::domain::costs::CostBreakdown
+{
+    fn into_into_dart(self) -> crate::domain::costs::CostBreakdown {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::costs::CostSummary {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.years.into_into_dart().into_dart(),
+            self.all_time.into_into_dart().into_dart(),
+            self.last_12_months.into_into_dart().into_dart(),
+            self.distance.into_into_dart().into_dart(),
+            self.cost_per_100.into_into_dart().into_dart(),
+            self.fuel_cost_per_100.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::costs::CostSummary
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::costs::CostSummary>
+    for crate::domain::costs::CostSummary
+{
+    fn into_into_dart(self) -> crate::domain::costs::CostSummary {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::costs::CostYear {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.year.into_into_dart().into_dart(),
+            self.costs.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::costs::CostYear
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::costs::CostYear>
+    for crate::domain::costs::CostYear
+{
+    fn into_into_dart(self) -> crate::domain::costs::CostYear {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::export::CsvExport {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.csv.into_into_dart().into_dart(),
+            self.rows.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::export::CsvExport
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::export::CsvExport>
+    for crate::domain::export::CsvExport
+{
+    fn into_into_dart(self) -> crate::domain::export::CsvExport {
         self
     }
 }
@@ -3804,6 +4288,56 @@ impl flutter_rust_bridge::IntoIntoDart<crate::vault::ErasedNotice> for crate::va
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::record::ExpenseCategory {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Insurance => 0.into_dart(),
+            Self::Tax => 1.into_dart(),
+            Self::Parking => 2.into_dart(),
+            Self::Wash => 3.into_dart(),
+            Self::Parts => 4.into_dart(),
+            Self::Tolls => 5.into_dart(),
+            Self::Fines => 6.into_dart(),
+            Self::Other => 7.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::record::ExpenseCategory
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::record::ExpenseCategory>
+    for crate::domain::record::ExpenseCategory
+{
+    fn into_into_dart(self) -> crate::domain::record::ExpenseCategory {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::export::ExportFilter {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.vehicle_id.into_into_dart().into_dart(),
+            self.from.into_into_dart().into_dart(),
+            self.to.into_into_dart().into_dart(),
+            self.kinds.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::export::ExportFilter
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::export::ExportFilter>
+    for crate::domain::export::ExportFilter
+{
+    fn into_into_dart(self) -> crate::domain::export::ExportFilter {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::domain::forecast::Forecast {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -3829,6 +4363,96 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::forecast::Forecast>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::record::FuelFill {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.quantity_milli.into_into_dart().into_dart(),
+            self.full.into_into_dart().into_dart(),
+            self.missed.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::record::FuelFill
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::record::FuelFill>
+    for crate::domain::record::FuelFill
+{
+    fn into_into_dart(self) -> crate::domain::record::FuelFill {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::fuel::FuelSpan {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.from_date.into_into_dart().into_dart(),
+            self.to_date.into_into_dart().into_dart(),
+            self.distance.into_into_dart().into_dart(),
+            self.quantity_milli.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::domain::fuel::FuelSpan {}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::fuel::FuelSpan>
+    for crate::domain::fuel::FuelSpan
+{
+    fn into_into_dart(self) -> crate::domain::fuel::FuelSpan {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::fuel::FuelStats {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.fill_count.into_into_dart().into_dart(),
+            self.total_quantity_milli.into_into_dart().into_dart(),
+            self.total_cost.into_into_dart().into_dart(),
+            self.average_price.into_into_dart().into_dart(),
+            self.spans.into_into_dart().into_dart(),
+            self.measured_distance.into_into_dart().into_dart(),
+            self.measured_quantity_milli.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::fuel::FuelStats
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::fuel::FuelStats>
+    for crate::domain::fuel::FuelStats
+{
+    fn into_into_dart(self) -> crate::domain::fuel::FuelStats {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::vehicle::FuelUnit {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Litre => 0.into_dart(),
+            Self::Gallon => 1.into_dart(),
+            Self::Kwh => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::vehicle::FuelUnit
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::vehicle::FuelUnit>
+    for crate::domain::vehicle::FuelUnit
+{
+    fn into_into_dart(self) -> crate::domain::vehicle::FuelUnit {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::error::InvalidReason {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -3844,6 +4468,10 @@ impl flutter_rust_bridge::IntoDart for crate::error::InvalidReason {
             Self::WrongVehicle => 9.into_dart(),
             Self::NotABackup => 10.into_dart(),
             Self::TrackedItemRequired => 11.into_dart(),
+            Self::OdometerRequired => 12.into_dart(),
+            Self::CostRequired => 13.into_dart(),
+            Self::FuelQuantityRequired => 14.into_dart(),
+            Self::FuelUnitInUse => 15.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4057,6 +4685,8 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::Record {
             self.notes.into_into_dart().into_dart(),
             self.type_ids.into_into_dart().into_dart(),
             self.tracking.into_into_dart().into_dart(),
+            self.fuel.into_into_dart().into_dart(),
+            self.expense_category.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4081,6 +4711,8 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::RecordInput {
             self.notes.into_into_dart().into_dart(),
             self.type_ids.into_into_dart().into_dart(),
             self.tracking.into_into_dart().into_dart(),
+            self.fuel.into_into_dart().into_dart(),
+            self.expense_category.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4103,6 +4735,8 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::RecordKind {
             Self::Mileage => 0.into_dart(),
             Self::Maintenance => 1.into_dart(),
             Self::Tracking => 2.into_dart(),
+            Self::Fuel => 3.into_dart(),
+            Self::Expense => 4.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4449,6 +5083,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::vehicle::Vehicle {
             self.plate.into_into_dart().into_dart(),
             self.vin.into_into_dart().into_dart(),
             self.distance_unit.into_into_dart().into_dart(),
+            self.fuel_unit.into_into_dart().into_dart(),
             self.currency_code.into_into_dart().into_dart(),
             self.archived.into_into_dart().into_dart(),
         ]
@@ -4477,6 +5112,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::vehicle::VehicleInput {
             self.plate.into_into_dart().into_dart(),
             self.vin.into_into_dart().into_dart(),
             self.distance_unit.into_into_dart().into_dart(),
+            self.fuel_unit.into_into_dart().into_dart(),
             self.currency_code.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -4523,6 +5159,14 @@ impl SseEncode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
+impl SseEncode for crate::domain::costs::CategoryCost {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::domain::record::ExpenseCategory>::sse_encode(self.category, serializer);
+        <i64>::sse_encode(self.amount, serializer);
     }
 }
 
@@ -4596,6 +5240,45 @@ impl SseEncode for crate::api::system::CoreInfo {
     }
 }
 
+impl SseEncode for crate::domain::costs::CostBreakdown {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.maintenance, serializer);
+        <i64>::sse_encode(self.fuel, serializer);
+        <i64>::sse_encode(self.tracking, serializer);
+        <Vec<crate::domain::costs::CategoryCost>>::sse_encode(self.expenses, serializer);
+        <i64>::sse_encode(self.total, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::costs::CostSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::domain::costs::CostYear>>::sse_encode(self.years, serializer);
+        <crate::domain::costs::CostBreakdown>::sse_encode(self.all_time, serializer);
+        <crate::domain::costs::CostBreakdown>::sse_encode(self.last_12_months, serializer);
+        <i64>::sse_encode(self.distance, serializer);
+        <Option<i64>>::sse_encode(self.cost_per_100, serializer);
+        <Option<i64>>::sse_encode(self.fuel_cost_per_100, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::costs::CostYear {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.year, serializer);
+        <crate::domain::costs::CostBreakdown>::sse_encode(self.costs, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::export::CsvExport {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.csv, serializer);
+        <u32>::sse_encode(self.rows, serializer);
+    }
+}
+
 impl SseEncode for crate::domain::vehicle::DistanceUnit {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4658,6 +5341,38 @@ impl SseEncode for crate::vault::ErasedNotice {
     }
 }
 
+impl SseEncode for crate::domain::record::ExpenseCategory {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::domain::record::ExpenseCategory::Insurance => 0,
+                crate::domain::record::ExpenseCategory::Tax => 1,
+                crate::domain::record::ExpenseCategory::Parking => 2,
+                crate::domain::record::ExpenseCategory::Wash => 3,
+                crate::domain::record::ExpenseCategory::Parts => 4,
+                crate::domain::record::ExpenseCategory::Tolls => 5,
+                crate::domain::record::ExpenseCategory::Fines => 6,
+                crate::domain::record::ExpenseCategory::Other => 7,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::domain::export::ExportFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.vehicle_id, serializer);
+        <Option<String>>::sse_encode(self.from, serializer);
+        <Option<String>>::sse_encode(self.to, serializer);
+        <Vec<crate::domain::record::RecordKind>>::sse_encode(self.kinds, serializer);
+    }
+}
+
 impl SseEncode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4674,6 +5389,55 @@ impl SseEncode for crate::domain::forecast::Forecast {
         <Option<i64>>::sse_encode(self.estimated_odometer, serializer);
         <Option<f64>>::sse_encode(self.daily_rate, serializer);
         <Vec<crate::domain::forecast::DueItem>>::sse_encode(self.items, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::record::FuelFill {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.quantity_milli, serializer);
+        <bool>::sse_encode(self.full, serializer);
+        <bool>::sse_encode(self.missed, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::fuel::FuelSpan {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.from_date, serializer);
+        <String>::sse_encode(self.to_date, serializer);
+        <i64>::sse_encode(self.distance, serializer);
+        <i64>::sse_encode(self.quantity_milli, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::fuel::FuelStats {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.fill_count, serializer);
+        <i64>::sse_encode(self.total_quantity_milli, serializer);
+        <i64>::sse_encode(self.total_cost, serializer);
+        <Option<i64>>::sse_encode(self.average_price, serializer);
+        <Vec<crate::domain::fuel::FuelSpan>>::sse_encode(self.spans, serializer);
+        <i64>::sse_encode(self.measured_distance, serializer);
+        <i64>::sse_encode(self.measured_quantity_milli, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::vehicle::FuelUnit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::domain::vehicle::FuelUnit::Litre => 0,
+                crate::domain::vehicle::FuelUnit::Gallon => 1,
+                crate::domain::vehicle::FuelUnit::Kwh => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -4708,6 +5472,10 @@ impl SseEncode for crate::error::InvalidReason {
                 crate::error::InvalidReason::WrongVehicle => 9,
                 crate::error::InvalidReason::NotABackup => 10,
                 crate::error::InvalidReason::TrackedItemRequired => 11,
+                crate::error::InvalidReason::OdometerRequired => 12,
+                crate::error::InvalidReason::CostRequired => 13,
+                crate::error::InvalidReason::FuelQuantityRequired => 14,
+                crate::error::InvalidReason::FuelUnitInUse => 15,
                 _ => {
                     unimplemented!("");
                 }
@@ -4738,12 +5506,42 @@ impl SseEncode for Vec<String> {
     }
 }
 
+impl SseEncode for Vec<crate::domain::costs::CategoryCost> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::costs::CategoryCost>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::costs::CostYear> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::costs::CostYear>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::domain::forecast::DueItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::domain::forecast::DueItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::fuel::FuelSpan> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::fuel::FuelSpan>::sse_encode(item, serializer);
         }
     }
 }
@@ -4814,6 +5612,16 @@ impl SseEncode for Vec<crate::domain::record::Record> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::domain::record::Record>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::record::RecordKind> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::record::RecordKind>::sse_encode(item, serializer);
         }
     }
 }
@@ -4956,12 +5764,32 @@ impl SseEncode for Option<crate::vault::ErasedNotice> {
     }
 }
 
+impl SseEncode for Option<crate::domain::record::ExpenseCategory> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::record::ExpenseCategory>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<f64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <f64>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::domain::record::FuelFill> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::record::FuelFill>::sse_encode(value, serializer);
         }
     }
 }
@@ -5041,11 +5869,16 @@ impl SseEncode for crate::domain::record::Record {
         <String>::sse_encode(self.vehicle_id, serializer);
         <crate::domain::record::RecordKind>::sse_encode(self.kind, serializer);
         <String>::sse_encode(self.date, serializer);
-        <i64>::sse_encode(self.odometer, serializer);
+        <Option<i64>>::sse_encode(self.odometer, serializer);
         <Option<i64>>::sse_encode(self.cost, serializer);
         <String>::sse_encode(self.notes, serializer);
         <Vec<String>>::sse_encode(self.type_ids, serializer);
         <Option<crate::domain::record::TrackingEvent>>::sse_encode(self.tracking, serializer);
+        <Option<crate::domain::record::FuelFill>>::sse_encode(self.fuel, serializer);
+        <Option<crate::domain::record::ExpenseCategory>>::sse_encode(
+            self.expense_category,
+            serializer,
+        );
     }
 }
 
@@ -5055,11 +5888,16 @@ impl SseEncode for crate::domain::record::RecordInput {
         <String>::sse_encode(self.vehicle_id, serializer);
         <crate::domain::record::RecordKind>::sse_encode(self.kind, serializer);
         <String>::sse_encode(self.date, serializer);
-        <i64>::sse_encode(self.odometer, serializer);
+        <Option<i64>>::sse_encode(self.odometer, serializer);
         <Option<i64>>::sse_encode(self.cost, serializer);
         <String>::sse_encode(self.notes, serializer);
         <Vec<String>>::sse_encode(self.type_ids, serializer);
         <Option<crate::domain::record::TrackingEvent>>::sse_encode(self.tracking, serializer);
+        <Option<crate::domain::record::FuelFill>>::sse_encode(self.fuel, serializer);
+        <Option<crate::domain::record::ExpenseCategory>>::sse_encode(
+            self.expense_category,
+            serializer,
+        );
     }
 }
 
@@ -5071,6 +5909,8 @@ impl SseEncode for crate::domain::record::RecordKind {
                 crate::domain::record::RecordKind::Mileage => 0,
                 crate::domain::record::RecordKind::Maintenance => 1,
                 crate::domain::record::RecordKind::Tracking => 2,
+                crate::domain::record::RecordKind::Fuel => 3,
+                crate::domain::record::RecordKind::Expense => 4,
                 _ => {
                     unimplemented!("");
                 }
@@ -5310,6 +6150,7 @@ impl SseEncode for crate::domain::vehicle::Vehicle {
         <Option<String>>::sse_encode(self.plate, serializer);
         <Option<String>>::sse_encode(self.vin, serializer);
         <crate::domain::vehicle::DistanceUnit>::sse_encode(self.distance_unit, serializer);
+        <crate::domain::vehicle::FuelUnit>::sse_encode(self.fuel_unit, serializer);
         <String>::sse_encode(self.currency_code, serializer);
         <bool>::sse_encode(self.archived, serializer);
     }
@@ -5325,6 +6166,7 @@ impl SseEncode for crate::domain::vehicle::VehicleInput {
         <Option<String>>::sse_encode(self.plate, serializer);
         <Option<String>>::sse_encode(self.vin, serializer);
         <crate::domain::vehicle::DistanceUnit>::sse_encode(self.distance_unit, serializer);
+        <crate::domain::vehicle::FuelUnit>::sse_encode(self.fuel_unit, serializer);
         <String>::sse_encode(self.currency_code, serializer);
     }
 }

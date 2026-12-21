@@ -1,5 +1,7 @@
-//! Records: dated odometer readings, some of them maintenance visits.
-//! Every record feeds mileage progress (see `forecast`).
+//! Records: dated odometer readings, some of them maintenance visits,
+//! tracking events, fill-ups or expenses. Every record with an odometer
+//! reading feeds mileage progress (see `forecast`); only expenses may go
+//! without one.
 
 use std::collections::HashSet;
 
@@ -20,6 +22,10 @@ pub enum RecordKind {
     Maintenance,
     /// A tracked item installed or removed (see `tracking`).
     Tracking,
+    /// A fill-up or charge (see `fuel`).
+    Fuel,
+    /// Any other cost: insurance, tax, parking…
+    Expense,
 }
 
 impl RecordKind {
@@ -28,13 +34,17 @@ impl RecordKind {
             Self::Mileage => "mileage",
             Self::Maintenance => "maintenance",
             Self::Tracking => "tracking",
+            Self::Fuel => "fuel",
+            Self::Expense => "expense",
         }
     }
 
-    fn parse(s: &str) -> Self {
+    pub(crate) fn parse(s: &str) -> Self {
         match s {
             "maintenance" => Self::Maintenance,
             "tracking" => Self::Tracking,
+            "fuel" => Self::Fuel,
+            "expense" => Self::Expense,
             _ => Self::Mileage,
         }
     }
@@ -59,6 +69,54 @@ impl TrackingAction {
     }
 }
 
+/// What an expense was for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum ExpenseCategory {
+    Insurance,
+    Tax,
+    Parking,
+    Wash,
+    Parts,
+    Tolls,
+    Fines,
+    Other,
+}
+
+impl ExpenseCategory {
+    pub const ALL: [Self; 8] =
+        [Self::Insurance, Self::Tax, Self::Parking, Self::Wash, Self::Parts, Self::Tolls, Self::Fines, Self::Other];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Insurance => "insurance",
+            Self::Tax => "tax",
+            Self::Parking => "parking",
+            Self::Wash => "wash",
+            Self::Parts => "parts",
+            Self::Tolls => "tolls",
+            Self::Fines => "fines",
+            Self::Other => "other",
+        }
+    }
+
+    /// Unknown keys (from a newer version) count as Other.
+    pub(crate) fn parse(s: &str) -> Self {
+        Self::ALL.into_iter().find(|c| c.as_str() == s).unwrap_or(Self::Other)
+    }
+}
+
+/// A fill-up or charge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FuelFill {
+    /// Thousandths of the vehicle's fuel unit (litres, US gallons or kWh).
+    pub quantity_milli: i64,
+    /// Filled up completely: closes a consumption span.
+    pub full: bool,
+    /// Fill-ups since the previous record weren't entered, so the span
+    /// ending here can't be measured.
+    pub missed: bool,
+}
+
 /// What a tracking record does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TrackingEvent {
@@ -73,8 +131,8 @@ pub struct Record {
     pub kind: RecordKind,
     /// `YYYY-MM-DD`.
     pub date: String,
-    /// In the vehicle's distance unit.
-    pub odometer: i64,
+    /// In the vehicle's distance unit. Only expenses may lack it.
+    pub odometer: Option<i64>,
     /// Minor units of the vehicle's currency; not on mileage records.
     pub cost: Option<i64>,
     pub notes: String,
@@ -82,6 +140,10 @@ pub struct Record {
     pub type_ids: Vec<String>,
     /// Set on tracking records.
     pub tracking: Option<TrackingEvent>,
+    /// Set on fuel records.
+    pub fuel: Option<FuelFill>,
+    /// Set on expense records.
+    pub expense_category: Option<ExpenseCategory>,
 }
 
 #[derive(Debug, Clone)]
@@ -89,12 +151,17 @@ pub struct RecordInput {
     pub vehicle_id: String,
     pub kind: RecordKind,
     pub date: String,
-    pub odometer: i64,
+    /// Required except on expenses.
+    pub odometer: Option<i64>,
     pub cost: Option<i64>,
     pub notes: String,
     pub type_ids: Vec<String>,
     /// Required for tracking records, refused on others.
     pub tracking: Option<TrackingEvent>,
+    /// Required for fuel records, refused on others.
+    pub fuel: Option<FuelFill>,
+    /// Required for expense records (which also need a cost), refused on others.
+    pub expense_category: Option<ExpenseCategory>,
 }
 
 /// A reading that doesn't fit between its neighbours: the closest earlier
@@ -106,6 +173,25 @@ pub struct OdometerConflict {
     pub odometer: i64,
     /// The neighbour is earlier than the new reading (and shows more).
     pub earlier: bool,
+}
+
+impl Record {
+    /// The input that would save this record as it is (edit a field, then update).
+    #[cfg(test)]
+    pub(crate) fn to_input(&self) -> RecordInput {
+        RecordInput {
+            vehicle_id: self.vehicle_id.clone(),
+            kind: self.kind,
+            date: self.date.clone(),
+            odometer: self.odometer,
+            cost: self.cost,
+            notes: self.notes.clone(),
+            type_ids: self.type_ids.clone(),
+            tracking: self.tracking.clone(),
+            fuel: self.fuel,
+            expense_category: self.expense_category,
+        }
+    }
 }
 
 const COLS: &str = "id, vehicle_id, kind, date, odometer, cost, notes";
@@ -121,6 +207,8 @@ fn from_row(r: &Row) -> rusqlite::Result<Record> {
         notes: r.get(6)?,
         type_ids: Vec::new(),
         tracking: None,
+        fuel: None,
+        expense_category: None,
     })
 }
 
@@ -138,6 +226,25 @@ fn load_details(conn: &Connection, rec: &mut Record) -> CoreResult<()> {
                     })
                 })
                 .optional()?;
+            Ok(())
+        }
+        RecordKind::Fuel => {
+            let id = parse_id(&rec.id)?;
+            rec.fuel = conn
+                .query_row("SELECT quantity, full, missed FROM record_fuel WHERE record_id = ?1", [id], |r| {
+                    Ok(FuelFill { quantity_milli: r.get(0)?, full: r.get(1)?, missed: r.get(2)? })
+                })
+                .optional()?;
+            Ok(())
+        }
+        RecordKind::Expense => {
+            let id = parse_id(&rec.id)?;
+            rec.expense_category = conn
+                .query_row("SELECT category FROM record_expense WHERE record_id = ?1", [id], |r| {
+                    r.get::<_, String>(0)
+                })
+                .optional()?
+                .map(|c| ExpenseCategory::parse(&c));
             Ok(())
         }
         RecordKind::Mileage => Ok(()),
@@ -187,26 +294,48 @@ struct Clean {
     cost: Option<i64>,
     types: Vec<Uuid>,
     tracking: Option<(Uuid, TrackingAction)>,
+    fuel: Option<FuelFill>,
+    expense: Option<ExpenseCategory>,
 }
 
 fn clean(conn: &Connection, input: &RecordInput) -> CoreResult<Clean> {
     let vehicle = parse_id(&input.vehicle_id)?;
     vehicle::require(conn, vehicle)?;
     let date = Date::parse(input.date.trim())?.to_string();
-    if input.odometer < 0 || input.cost.is_some_and(|c| c < 0) {
+    if input.odometer.is_some_and(|o| o < 0) || input.cost.is_some_and(|c| c < 0) {
         return Err(InvalidReason::OutOfRange.into());
+    }
+    if input.odometer.is_none() && input.kind != RecordKind::Expense {
+        return Err(InvalidReason::OdometerRequired.into());
     }
     let mut types = Vec::new();
     let mut seen = HashSet::new();
     let mut tracking = None;
     if input.kind != RecordKind::Maintenance && !input.type_ids.is_empty()
         || input.kind != RecordKind::Tracking && input.tracking.is_some()
+        || input.kind != RecordKind::Fuel && input.fuel.is_some()
+        || input.kind != RecordKind::Expense && input.expense_category.is_some()
         || input.kind == RecordKind::Mileage && input.cost.is_some()
     {
         return Err(InvalidReason::OutOfRange.into());
     }
+    let mut fuel = None;
+    let mut expense = None;
     match input.kind {
         RecordKind::Mileage => {}
+        RecordKind::Fuel => {
+            let f = input.fuel.ok_or(InvalidReason::FuelQuantityRequired)?;
+            if f.quantity_milli <= 0 {
+                return Err(InvalidReason::FuelQuantityRequired.into());
+            }
+            fuel = Some(f);
+        }
+        RecordKind::Expense => {
+            expense = Some(input.expense_category.ok_or(InvalidReason::OutOfRange)?);
+            if input.cost.is_none() {
+                return Err(InvalidReason::CostRequired.into());
+            }
+        }
         RecordKind::Tracking => {
             let ev = input.tracking.as_ref().ok_or(InvalidReason::TrackedItemRequired)?;
             let item = parse_id(&ev.item_id)?;
@@ -244,10 +373,10 @@ fn clean(conn: &Connection, input: &RecordInput) -> CoreResult<Clean> {
             }
         }
     }
-    Ok(Clean { vehicle, date, notes: input.notes.trim().to_string(), cost: input.cost, types, tracking })
+    Ok(Clean { vehicle, date, notes: input.notes.trim().to_string(), cost: input.cost, types, tracking, fuel, expense })
 }
 
-/// Replaces the record's maintenance types and tracking event.
+/// Replaces the record's maintenance types, tracking event, fill-up and expense category.
 fn write_details(conn: &Connection, id: Uuid, c: &Clean) -> CoreResult<()> {
     conn.execute("DELETE FROM record_maintenance WHERE record_id = ?1", [id])?;
     for t in &c.types {
@@ -259,6 +388,17 @@ fn write_details(conn: &Connection, id: Uuid, c: &Clean) -> CoreResult<()> {
             "INSERT INTO tracking_event(record_id, item_id, action) VALUES (?1, ?2, ?3)",
             params![id, item, action.as_str()],
         )?;
+    }
+    conn.execute("DELETE FROM record_fuel WHERE record_id = ?1", [id])?;
+    if let Some(f) = c.fuel {
+        conn.execute(
+            "INSERT INTO record_fuel(record_id, quantity, full, missed) VALUES (?1, ?2, ?3, ?4)",
+            params![id, f.quantity_milli, f.full, f.missed],
+        )?;
+    }
+    conn.execute("DELETE FROM record_expense WHERE record_id = ?1", [id])?;
+    if let Some(e) = c.expense {
+        conn.execute("INSERT INTO record_expense(record_id, category) VALUES (?1, ?2)", params![id, e.as_str()])?;
     }
     Ok(())
 }
@@ -337,7 +477,8 @@ pub struct Reading {
 /// All readings of a vehicle, oldest first (input to the forecast).
 pub(crate) fn readings(conn: &Connection, vehicle: Uuid) -> CoreResult<Vec<Reading>> {
     let mut st = conn.prepare(
-        "SELECT date, odometer FROM record WHERE vehicle_id = ?1 AND deleted = 0 ORDER BY date, odometer",
+        "SELECT date, odometer FROM record WHERE vehicle_id = ?1 AND deleted = 0 AND odometer IS NOT NULL
+         ORDER BY date, odometer",
     )?;
     let rows = st.query_map([vehicle], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
     let mut out = Vec::new();
@@ -379,11 +520,13 @@ pub(crate) mod tests {
             vehicle_id: vehicle.into(),
             kind: RecordKind::Mileage,
             date: date.into(),
-            odometer,
+            odometer: Some(odometer),
             cost: None,
             notes: String::new(),
             type_ids: Vec::new(),
             tracking: None,
+            fuel: None,
+            expense_category: None,
         }
     }
 
@@ -451,6 +594,85 @@ pub(crate) mod tests {
             err(RecordInput { cost: Some(5), ..mileage(&v.id, "2026-02-01", 1) }),
             CoreError::Invalid(InvalidReason::OutOfRange)
         ));
+    }
+
+    #[test]
+    fn fuel_and_expense_records() {
+        let c = db();
+        let v = veh::create(&c, &vehicle_input("A"), &names()).unwrap();
+        let fill = FuelFill { quantity_milli: 42_350, full: true, missed: false };
+        let f = create(&c, &RecordInput {
+            kind: RecordKind::Fuel,
+            cost: Some(2_300_00),
+            fuel: Some(fill),
+            ..mileage(&v.id, "2026-02-01", 10_000)
+        })
+        .unwrap();
+        assert_eq!(f.fuel, Some(fill));
+        let e = create(&c, &RecordInput {
+            kind: RecordKind::Expense,
+            odometer: None,
+            cost: Some(500_00),
+            expense_category: Some(ExpenseCategory::Insurance),
+            ..mileage(&v.id, "2026-02-02", 0)
+        })
+        .unwrap();
+        assert_eq!((e.odometer, e.expense_category), (None, Some(ExpenseCategory::Insurance)));
+        // An expense without a reading doesn't count as one.
+        assert_eq!(readings(&c, parse_id(&v.id).unwrap()).unwrap().len(), 1);
+        // Turning the fill-up into an expense replaces its details.
+        let u = update(&c, &f.id, &RecordInput {
+            kind: RecordKind::Expense,
+            fuel: None,
+            expense_category: Some(ExpenseCategory::Parts),
+            ..f.to_input()
+        })
+        .unwrap();
+        assert_eq!((u.fuel, u.expense_category, u.odometer), (None, Some(ExpenseCategory::Parts), Some(10_000)));
+        let rows: i64 = c.query_row("SELECT count(*) FROM record_fuel", [], |r| r.get(0)).unwrap();
+        assert_eq!(rows, 0);
+
+        // The fuel unit can change until there are fill-ups.
+        let mut vi = vehicle_input("A");
+        vi.fuel_unit = veh::FuelUnit::Kwh;
+        assert_eq!(veh::update(&c, &v.id, &vi).unwrap().fuel_unit, veh::FuelUnit::Kwh);
+        create(&c, &RecordInput { kind: RecordKind::Fuel, fuel: Some(fill), ..mileage(&v.id, "2026-03-01", 10_500) })
+            .unwrap();
+        vi.fuel_unit = veh::FuelUnit::Litre;
+        assert!(matches!(veh::update(&c, &v.id, &vi), Err(CoreError::Invalid(InvalidReason::FuelUnitInUse))));
+    }
+
+    #[test]
+    fn fuel_and_expense_validation() {
+        let c = db();
+        let v = veh::create(&c, &vehicle_input("A"), &names()).unwrap();
+        let err = |i: RecordInput| match create(&c, &i).unwrap_err() {
+            CoreError::Invalid(r) => r,
+            e => panic!("{e:?}"),
+        };
+        let base = mileage(&v.id, "2026-02-01", 1);
+        let fill = FuelFill { quantity_milli: 1_000, full: false, missed: false };
+        assert_eq!(err(RecordInput { kind: RecordKind::Fuel, ..base.clone() }), InvalidReason::FuelQuantityRequired);
+        assert_eq!(
+            err(RecordInput { kind: RecordKind::Fuel, fuel: Some(FuelFill { quantity_milli: 0, ..fill }), ..base.clone() }),
+            InvalidReason::FuelQuantityRequired
+        );
+        assert_eq!(err(RecordInput { fuel: Some(fill), ..base.clone() }), InvalidReason::OutOfRange);
+        assert_eq!(err(RecordInput { odometer: None, ..base.clone() }), InvalidReason::OdometerRequired);
+        let expense = RecordInput {
+            kind: RecordKind::Expense,
+            expense_category: Some(ExpenseCategory::Tax),
+            ..base.clone()
+        };
+        assert_eq!(err(expense.clone()), InvalidReason::CostRequired);
+        assert_eq!(
+            err(RecordInput { expense_category: None, cost: Some(1), ..expense.clone() }),
+            InvalidReason::OutOfRange
+        );
+        assert_eq!(
+            err(RecordInput { kind: RecordKind::Maintenance, cost: Some(1), ..expense }),
+            InvalidReason::OutOfRange
+        );
     }
 
     #[test]

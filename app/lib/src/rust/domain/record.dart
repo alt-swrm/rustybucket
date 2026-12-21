@@ -7,6 +7,49 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+/// What an expense was for.
+enum ExpenseCategory {
+  insurance,
+  tax,
+  parking,
+  wash,
+  parts,
+  tolls,
+  fines,
+  other,
+}
+
+/// A fill-up or charge.
+class FuelFill {
+  /// Thousandths of the vehicle's fuel unit (litres, US gallons or kWh).
+  final PlatformInt64 quantityMilli;
+
+  /// Filled up completely: closes a consumption span.
+  final bool full;
+
+  /// Fill-ups since the previous record weren't entered, so the span
+  /// ending here can't be measured.
+  final bool missed;
+
+  const FuelFill({
+    required this.quantityMilli,
+    required this.full,
+    required this.missed,
+  });
+
+  @override
+  int get hashCode => quantityMilli.hashCode ^ full.hashCode ^ missed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FuelFill &&
+          runtimeType == other.runtimeType &&
+          quantityMilli == other.quantityMilli &&
+          full == other.full &&
+          missed == other.missed;
+}
+
 /// A reading that doesn't fit between its neighbours: the closest earlier
 /// record shows more, or the closest later one shows less. Saving is still
 /// allowed (odometer replaced, typo in an old record); the UI asks first.
@@ -44,8 +87,8 @@ class Record {
   /// `YYYY-MM-DD`.
   final String date;
 
-  /// In the vehicle's distance unit.
-  final PlatformInt64 odometer;
+  /// In the vehicle's distance unit. Only expenses may lack it.
+  final PlatformInt64? odometer;
 
   /// Minor units of the vehicle's currency; not on mileage records.
   final PlatformInt64? cost;
@@ -57,16 +100,24 @@ class Record {
   /// Set on tracking records.
   final TrackingEvent? tracking;
 
+  /// Set on fuel records.
+  final FuelFill? fuel;
+
+  /// Set on expense records.
+  final ExpenseCategory? expenseCategory;
+
   const Record({
     required this.id,
     required this.vehicleId,
     required this.kind,
     required this.date,
-    required this.odometer,
+    this.odometer,
     this.cost,
     required this.notes,
     required this.typeIds,
     this.tracking,
+    this.fuel,
+    this.expenseCategory,
   });
 
   @override
@@ -79,7 +130,9 @@ class Record {
       cost.hashCode ^
       notes.hashCode ^
       typeIds.hashCode ^
-      tracking.hashCode;
+      tracking.hashCode ^
+      fuel.hashCode ^
+      expenseCategory.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -94,14 +147,18 @@ class Record {
           cost == other.cost &&
           notes == other.notes &&
           typeIds == other.typeIds &&
-          tracking == other.tracking;
+          tracking == other.tracking &&
+          fuel == other.fuel &&
+          expenseCategory == other.expenseCategory;
 }
 
 class RecordInput {
   final String vehicleId;
   final RecordKind kind;
   final String date;
-  final PlatformInt64 odometer;
+
+  /// Required except on expenses.
+  final PlatformInt64? odometer;
   final PlatformInt64? cost;
   final String notes;
   final List<String> typeIds;
@@ -109,15 +166,23 @@ class RecordInput {
   /// Required for tracking records, refused on others.
   final TrackingEvent? tracking;
 
+  /// Required for fuel records, refused on others.
+  final FuelFill? fuel;
+
+  /// Required for expense records (which also need a cost), refused on others.
+  final ExpenseCategory? expenseCategory;
+
   const RecordInput({
     required this.vehicleId,
     required this.kind,
     required this.date,
-    required this.odometer,
+    this.odometer,
     this.cost,
     required this.notes,
     required this.typeIds,
     this.tracking,
+    this.fuel,
+    this.expenseCategory,
   });
 
   @override
@@ -129,7 +194,9 @@ class RecordInput {
       cost.hashCode ^
       notes.hashCode ^
       typeIds.hashCode ^
-      tracking.hashCode;
+      tracking.hashCode ^
+      fuel.hashCode ^
+      expenseCategory.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -143,7 +210,9 @@ class RecordInput {
           cost == other.cost &&
           notes == other.notes &&
           typeIds == other.typeIds &&
-          tracking == other.tracking;
+          tracking == other.tracking &&
+          fuel == other.fuel &&
+          expenseCategory == other.expenseCategory;
 }
 
 enum RecordKind {
@@ -155,6 +224,12 @@ enum RecordKind {
 
   /// A tracked item installed or removed (see `tracking`).
   tracking,
+
+  /// A fill-up or charge (see `fuel`).
+  fuel,
+
+  /// Any other cost: insurance, tax, parking…
+  expense,
 }
 
 enum TrackingAction { install, remove }

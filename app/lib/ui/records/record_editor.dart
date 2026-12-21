@@ -24,8 +24,8 @@ Future<void> openRecordEditor(
   ),
 );
 
-/// Add or edit a mileage or maintenance record. Before saving, the reading
-/// is checked against its neighbours and an odd one must be confirmed.
+/// Add or edit a record of any kind. Before saving, the reading is checked
+/// against its neighbours and an odd one must be confirmed.
 class RecordEditor extends ConsumerStatefulWidget {
   const RecordEditor({
     super.key,
@@ -47,7 +47,16 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
   late final Record? _r = widget.record;
   late RecordKind _kind = _r?.kind ?? widget.initialKind;
   late String _date = _r?.date ?? isoDate(DateTime.now());
-  late final _odometer = TextEditingController(text: _r?.odometer.toString());
+  late final _odometer = TextEditingController(
+    text: _r?.odometer?.toString(),
+  );
+  late final _quantity = TextEditingController(
+    text: _r?.fuel == null ? '' : quantityInput(_r!.fuel!.quantityMilli),
+  );
+  late bool _full = _r?.fuel?.full ?? true;
+  late bool _missed = _r?.fuel?.missed ?? false;
+  late ExpenseCategory _category =
+      _r?.expenseCategory ?? ExpenseCategory.insurance;
   late final _cost = TextEditingController(
     text: _r?.cost == null ? '' : moneyInput(_r!.cost!),
   );
@@ -61,6 +70,7 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
   @override
   void dispose() {
     _odometer.dispose();
+    _quantity.dispose();
     _cost.dispose();
     _notes.dispose();
     super.dispose();
@@ -117,7 +127,7 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
       setState(() => _error = l.invalidTrackedItemRequired);
       return;
     }
-    final odometer = parseInt(_odometer.text)!;
+    final odometer = parseInt(_odometer.text);
     final maintenance = _kind == RecordKind.maintenance;
     final tracking = _kind == RecordKind.tracking;
     final input = RecordInput(
@@ -134,18 +144,28 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
               action: _action ?? _defaultAction(_itemId!),
             )
           : null,
+      fuel: _kind == RecordKind.fuel
+          ? FuelFill(
+              quantityMilli: parseQuantity(_quantity.text)!,
+              full: _full,
+              missed: _missed,
+            )
+          : null,
+      expenseCategory: _kind == RecordKind.expense ? _category : null,
     );
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final conflict = await api.checkOdometer(
-        vehicleId: widget.vehicle.id,
-        except: _r?.id,
-        date: _date,
-        odometer: odometer,
-      );
+      final conflict = odometer == null
+          ? null
+          : await api.checkOdometer(
+              vehicleId: widget.vehicle.id,
+              except: _r?.id,
+              date: _date,
+              odometer: odometer,
+            );
       if (conflict != null && !await _confirmConflict(conflict)) return;
       if (_r == null) {
         await api.createRecord(input: input);
@@ -159,6 +179,19 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// "54.90 per l" under the cost of a fill-up, once both are entered.
+  String? _pricePerUnit(BuildContext context, AppLocalizations l) {
+    if (_kind != RecordKind.fuel) return null;
+    final q = parseQuantity(_quantity.text);
+    final c = parseMoney(_cost.text);
+    if (q == null || c == null) return null;
+    final v = widget.vehicle;
+    return l.pricePerUnit(
+      formatMoney(context, (c * 1000 / q).round(), v.currencyCode),
+      fuelUnitLabel(l, v.fuelUnit),
+    );
   }
 
   /// Remove what's on, install what's off.
@@ -221,6 +254,8 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
                   RecordKind.mileage => l.addMileage,
                   RecordKind.maintenance => l.addMaintenance,
                   RecordKind.tracking => l.addTracking,
+                  RecordKind.fuel => l.addFuel,
+                  RecordKind.expense => l.addExpense,
                 },
         ),
         actions: [
@@ -243,29 +278,21 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Center(
-              child: SegmentedButton<RecordKind>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: RecordKind.mileage,
-                    icon: const Icon(Icons.speed),
-                    label: Text(l.recordKindMileage),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final k in RecordKind.values)
+                  ChoiceChip(
+                    key: Key('kind_${k.name}'),
+                    avatar: Icon(recordKindIcon(k)),
+                    showCheckmark: false,
+                    label: Text(recordKindLabel(l, k)),
+                    selected: _kind == k,
+                    onSelected: (_) => setState(() => _kind = k),
                   ),
-                  ButtonSegment(
-                    value: RecordKind.maintenance,
-                    icon: const Icon(Icons.build_outlined),
-                    label: Text(l.recordKindMaintenance),
-                  ),
-                  ButtonSegment(
-                    value: RecordKind.tracking,
-                    icon: const Icon(Icons.swap_horiz),
-                    label: Text(l.recordKindTracking),
-                  ),
-                ],
-                selected: {_kind},
-                onSelectionChanged: (s) => setState(() => _kind = s.single),
-              ),
+              ],
             ),
             const SizedBox(height: 16),
             Row(
@@ -289,13 +316,19 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
-                      labelText: l.odometerUnit(unit),
+                      labelText: _kind == RecordKind.expense
+                          ? l.odometerOptional(unit)
+                          : l.odometerUnit(unit),
                       hintText: latest?.estimatedOdometer == null
                           ? null
                           : '≈ ${latest!.estimatedOdometer}',
                     ),
                     validator: (t) =>
-                        parseInt(t ?? '') == null ? l.odometerRequired : null,
+                        parseInt(t ?? '') == null &&
+                            (_kind != RecordKind.expense ||
+                                (t ?? '').trim().isNotEmpty)
+                        ? l.odometerRequired
+                        : null,
                   ),
                 ),
               ],
@@ -381,6 +414,55 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
                   ),
                 ),
             ],
+            if (_kind == RecordKind.fuel) ...[
+              const SizedBox(height: 8),
+              TextFormField(
+                key: const Key('record_quantity'),
+                controller: _quantity,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l.fuelQuantity(fuelUnitLabel(l, v.fuelUnit)),
+                ),
+                onChanged: (_) => setState(() {}),
+                validator: (t) => parseQuantity(t ?? '') == null
+                    ? l.invalidFuelQuantityRequired
+                    : null,
+              ),
+              SwitchListTile(
+                key: const Key('record_full'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.fuelFull),
+                subtitle: Text(l.fuelFullHint),
+                value: _full,
+                onChanged: (on) => setState(() => _full = on),
+              ),
+              SwitchListTile(
+                key: const Key('record_missed'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.fuelMissed),
+                subtitle: Text(l.fuelMissedHint),
+                value: _missed,
+                onChanged: (on) => setState(() => _missed = on),
+              ),
+            ],
+            if (_kind == RecordKind.expense) ...[
+              const SizedBox(height: 8),
+              DropdownButtonFormField<ExpenseCategory>(
+                key: const Key('record_category'),
+                initialValue: _category,
+                decoration: InputDecoration(labelText: l.expenseCategory),
+                items: [
+                  for (final c in ExpenseCategory.values)
+                    DropdownMenuItem(
+                      value: c,
+                      child: Text(expenseCategoryLabel(l, c)),
+                    ),
+                ],
+                onChanged: (c) => setState(() => _category = c ?? _category),
+              ),
+            ],
             if (_kind != RecordKind.mileage) ...[
               const SizedBox(height: 8),
               TextFormField(
@@ -391,11 +473,16 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
                 ),
                 decoration: InputDecoration(
                   labelText: l.costIn(v.currencyCode),
+                  helperText: _pricePerUnit(context, l),
                 ),
-                validator: (t) =>
-                    (t ?? '').trim().isEmpty || parseMoney(t!) != null
-                    ? null
-                    : l.invalidNumber,
+                onChanged: (_) => setState(() {}),
+                validator: (t) => (t ?? '').trim().isEmpty
+                    ? (_kind == RecordKind.expense
+                          ? l.invalidCostRequired
+                          : null)
+                    : parseMoney(t!) == null
+                    ? l.invalidNumber
+                    : null,
               ),
             ],
             const SizedBox(height: 8),

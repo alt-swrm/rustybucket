@@ -1,8 +1,11 @@
 //! Business entities and rules. Functions take a `&Connection`; callers that
 //! need atomicity pass a `rusqlite::Transaction` (it derefs to `Connection`).
 
+pub mod costs;
 pub mod date;
+pub mod export;
 pub mod forecast;
+pub mod fuel;
 pub mod maintenance;
 pub mod record;
 pub mod reminders;

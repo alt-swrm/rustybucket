@@ -37,6 +37,10 @@ String describeInvalid(AppLocalizations l, InvalidReason r) => switch (r) {
   InvalidReason.inUse => l.invalidInUse,
   InvalidReason.trackedItemRequired => l.invalidTrackedItemRequired,
   InvalidReason.notABackup => l.invalidNotABackup,
+  InvalidReason.odometerRequired => l.odometerRequired,
+  InvalidReason.costRequired => l.invalidCostRequired,
+  InvalidReason.fuelQuantityRequired => l.invalidFuelQuantityRequired,
+  InvalidReason.fuelUnitInUse => l.invalidFuelUnitInUse,
 };
 
 /// Message for a sync error code (`SyncError::code` in the core).

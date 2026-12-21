@@ -26,7 +26,12 @@ pub(crate) const TABLES: &[(&str, &str)] =
 
 /// Rows without a version of their own that travel with their record:
 /// (table, column pointing at the record).
-pub(crate) const CHILDREN: &[(&str, &str)] = &[("record_maintenance", "record_id"), ("tracking_event", "record_id")];
+pub(crate) const CHILDREN: &[(&str, &str)] = &[
+    ("record_maintenance", "record_id"),
+    ("tracking_event", "record_id"),
+    ("record_fuel", "record_id"),
+    ("record_expense", "record_id"),
+];
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct MergeOutcome {
@@ -241,16 +246,7 @@ mod tests {
 
     fn edit_notes(c: &Connection, id: &str, notes: &str) {
         let r = record::get(c, crate::domain::parse_id(id).unwrap()).unwrap();
-        let input = record::RecordInput {
-            vehicle_id: r.vehicle_id,
-            kind: r.kind,
-            date: r.date,
-            odometer: r.odometer,
-            cost: r.cost,
-            notes: notes.into(),
-            type_ids: r.type_ids,
-            tracking: r.tracking,
-        };
+        let input = record::RecordInput { notes: notes.into(), ..r.to_input() };
         record::update(c, id, &input).unwrap();
     }
 
@@ -289,10 +285,7 @@ mod tests {
         // b changes which types the service covered and which set was fitted.
         let mut s = record::get(&b.c, crate::domain::parse_id(&svc).unwrap()).unwrap();
         s.type_ids = vec![oil.clone(), filter.clone()];
-        record::update(&b.c, &svc, &record::RecordInput {
-            vehicle_id: s.vehicle_id, kind: s.kind, date: s.date, odometer: s.odometer, cost: s.cost,
-            notes: s.notes, type_ids: s.type_ids, tracking: None,
-        }).unwrap();
+        record::update(&b.c, &svc, &s.to_input()).unwrap();
         record::update(&b.c, &swap, &tracking(&v, "2026-01-02", 1_010, &summer, TrackingAction::Install)).unwrap();
         sync_both(&mut a, &mut b);
 
@@ -304,6 +297,31 @@ mod tests {
         assert_eq!(types, want);
         let t = record::get(&a.c, crate::domain::parse_id(&swap).unwrap()).unwrap().tracking.unwrap();
         assert_eq!(t.item_id, summer);
+    }
+
+    #[test]
+    fn fill_ups_and_expenses_travel_with_their_record() {
+        use crate::domain::costs::tests::{expense, fuel};
+        use crate::domain::record::{ExpenseCategory, FuelFill};
+        let dir = tempfile::tempdir().unwrap();
+        let mut a = device(dir.path(), "a.db");
+        let (v, _) = car(&a.c);
+        let mut b = clone(&a, dir.path(), "b.db");
+        let fill = record::create(&a.c, &fuel(&v, "2026-01-01", 1_000, 40, 80_00)).unwrap().id;
+        let tax = record::create(&b.c, &expense(&v, "2026-01-02", ExpenseCategory::Tax, 300_00)).unwrap().id;
+        sync_both(&mut a, &mut b);
+        let got = record::get(&b.c, crate::domain::parse_id(&fill).unwrap()).unwrap();
+        assert_eq!(got.fuel, Some(FuelFill { quantity_milli: 40_000, full: true, missed: false }));
+        let got = record::get(&a.c, crate::domain::parse_id(&tax).unwrap()).unwrap();
+        assert_eq!((got.odometer, got.expense_category), (None, Some(ExpenseCategory::Tax)));
+
+        // An edit on b (a partial fill now) replaces the details on a.
+        let mut r = record::get(&b.c, crate::domain::parse_id(&fill).unwrap()).unwrap();
+        r.fuel = Some(FuelFill { quantity_milli: 20_500, full: false, missed: false });
+        record::update(&b.c, &fill, &r.to_input()).unwrap();
+        sync_both(&mut a, &mut b);
+        let got = record::get(&a.c, crate::domain::parse_id(&fill).unwrap()).unwrap();
+        assert_eq!(got.fuel.unwrap().quantity_milli, 20_500);
     }
 
     #[test]

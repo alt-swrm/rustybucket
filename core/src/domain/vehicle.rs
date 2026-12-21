@@ -29,6 +29,33 @@ impl DistanceUnit {
     }
 }
 
+/// What fill-ups are measured in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FuelUnit {
+    Litre,
+    /// US gallon.
+    Gallon,
+    Kwh,
+}
+
+impl FuelUnit {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::Litre => "l",
+            Self::Gallon => "gal",
+            Self::Kwh => "kwh",
+        }
+    }
+
+    pub(crate) fn parse(s: &str) -> Self {
+        match s {
+            "gal" => Self::Gallon,
+            "kwh" => Self::Kwh,
+            _ => Self::Litre,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Vehicle {
     pub id: String,
@@ -39,6 +66,7 @@ pub struct Vehicle {
     pub plate: Option<String>,
     pub vin: Option<String>,
     pub distance_unit: DistanceUnit,
+    pub fuel_unit: FuelUnit,
     /// ISO 4217 code that record costs are in.
     pub currency_code: String,
     pub archived: bool,
@@ -53,6 +81,8 @@ pub struct VehicleInput {
     pub plate: Option<String>,
     pub vin: Option<String>,
     pub distance_unit: DistanceUnit,
+    /// Fixed once the vehicle has fuel records.
+    pub fuel_unit: FuelUnit,
     pub currency_code: String,
 }
 
@@ -83,7 +113,7 @@ fn clean(input: &VehicleInput) -> CoreResult<Clean> {
     })
 }
 
-const COLS: &str = "id, name, make, model, year, plate, vin, distance_unit, currency_code, archived";
+const COLS: &str = "id, name, make, model, year, plate, vin, distance_unit, currency_code, archived, fuel_unit";
 
 fn from_row(r: &Row) -> rusqlite::Result<Vehicle> {
     Ok(Vehicle {
@@ -97,6 +127,7 @@ fn from_row(r: &Row) -> rusqlite::Result<Vehicle> {
         distance_unit: DistanceUnit::parse(&r.get::<_, String>(7)?),
         currency_code: r.get(8)?,
         archived: r.get(9)?,
+        fuel_unit: FuelUnit::parse(&r.get::<_, String>(10)?),
     })
 }
 
@@ -146,32 +177,45 @@ pub fn create(conn: &Connection, input: &VehicleInput, type_names: &HashMap<Stri
     let order: i64 = conn.query_row("SELECT coalesce(max(sort_order), -1) + 1 FROM vehicle", [], |r| r.get(0))?;
     conn.execute(
         "INSERT INTO vehicle(id, name, make, model, year, plate, vin, distance_unit, currency_code,
-                             sort_order, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)",
+                             sort_order, created_at, updated_at, fuel_unit)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?12)",
         params![id, c.name, c.make, c.model, input.year, c.plate, c.vin,
-                input.distance_unit.as_str(), c.currency, order, now],
+                input.distance_unit.as_str(), c.currency, order, now, input.fuel_unit.as_str()],
     )?;
     maintenance::seed_presets(conn, id, input.distance_unit, type_names)?;
     get(conn, id)
 }
 
 /// The distance unit is fixed once a vehicle exists: records and intervals
-/// are stored in it.
+/// are stored in it. The fuel unit is fixed once there are fill-ups.
 pub fn update(conn: &Connection, id: &str, input: &VehicleInput) -> CoreResult<Vehicle> {
     let id = parse_id(id)?;
     let unit = require(conn, id)?;
     if unit != input.distance_unit {
         return Err(InvalidReason::OutOfRange.into());
     }
+    if get(conn, id)?.fuel_unit != input.fuel_unit && has_fuel_records(conn, id)? {
+        return Err(InvalidReason::FuelUnitInUse.into());
+    }
     let c = clean(input)?;
     ensure_unique_name(conn, &c.name, Some(id))?;
     conn.execute(
         "UPDATE vehicle SET name = ?2, make = ?3, model = ?4, year = ?5, plate = ?6, vin = ?7,
-                            currency_code = ?8, updated_at = ?9
+                            currency_code = ?8, updated_at = ?9, fuel_unit = ?10
          WHERE id = ?1",
-        params![id, c.name, c.make, c.model, input.year, c.plate, c.vin, c.currency, clock::now_ms()],
+        params![id, c.name, c.make, c.model, input.year, c.plate, c.vin, c.currency, clock::now_ms(),
+                input.fuel_unit.as_str()],
     )?;
     get(conn, id)
+}
+
+/// Whether the vehicle has live fill-ups (its fuel unit can't change then).
+pub fn has_fuel_records(conn: &Connection, id: Uuid) -> CoreResult<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM record WHERE vehicle_id = ?1 AND kind = 'fuel' AND deleted = 0)",
+        [id],
+        |r| r.get(0),
+    )?)
 }
 
 pub fn set_archived(conn: &Connection, id: &str, archived: bool) -> CoreResult<()> {
@@ -213,6 +257,7 @@ pub(crate) mod tests {
             plate: None,
             vin: Some("tmb123".into()),
             distance_unit: DistanceUnit::Km,
+            fuel_unit: FuelUnit::Litre,
             currency_code: "uah".into(),
         }
     }

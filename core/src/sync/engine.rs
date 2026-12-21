@@ -1465,11 +1465,13 @@ mod tests {
                     vehicle_id: vehicle.into(),
                     kind: RecordKind::Maintenance,
                     date: "2026-01-15".into(),
-                    odometer: 10_000,
+                    odometer: Some(10_000),
                     cost: Some(amount),
                     notes: notes.into(),
                     type_ids: types,
                     tracking: None,
+                    fuel: None,
+                    expense_category: None,
                 };
                 record::create(c, &input).unwrap().id
             })
@@ -1478,16 +1480,7 @@ mod tests {
         fn edit(&self, id: &str, amount: i64, notes: &str) {
             self.run(|c| {
                 let r = record::get(c, crate::domain::parse_id(id).unwrap()).unwrap();
-                let input = RecordInput {
-                    vehicle_id: r.vehicle_id,
-                    kind: r.kind,
-                    date: r.date,
-                    odometer: r.odometer,
-                    cost: Some(amount),
-                    notes: notes.into(),
-                    type_ids: r.type_ids,
-                    tracking: r.tracking,
-                };
+                let input = RecordInput { cost: Some(amount), notes: notes.into(), ..r.to_input() };
                 record::update(c, id, &input).unwrap();
             });
         }

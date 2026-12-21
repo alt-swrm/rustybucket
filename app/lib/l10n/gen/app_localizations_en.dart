@@ -1121,4 +1121,205 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncJoinExisting => 'Join existing sync';
+
+  @override
+  String get fuelUnit => 'Fuel unit';
+
+  @override
+  String get unitLitre => 'l';
+
+  @override
+  String get unitGallon => 'gal';
+
+  @override
+  String get unitKwh => 'kWh';
+
+  @override
+  String consumptionPer100(String value, String fuel, String distance) {
+    return '$value $fuel/100 $distance';
+  }
+
+  @override
+  String consumptionMpg(String value) {
+    return '$value mpg';
+  }
+
+  @override
+  String consumptionPerUnit(String value, String distance, String fuel) {
+    return '$value $distance/$fuel';
+  }
+
+  @override
+  String get recordKindFuel => 'Fuel';
+
+  @override
+  String get recordKindExpense => 'Expense';
+
+  @override
+  String get categoryInsurance => 'Insurance';
+
+  @override
+  String get categoryTax => 'Tax';
+
+  @override
+  String get categoryParking => 'Parking';
+
+  @override
+  String get categoryWash => 'Wash';
+
+  @override
+  String get categoryParts => 'Parts';
+
+  @override
+  String get categoryTolls => 'Tolls';
+
+  @override
+  String get categoryFines => 'Fines';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get addFuel => 'Fill-up';
+
+  @override
+  String get addExpense => 'Expense';
+
+  @override
+  String odometerOptional(String unit) {
+    return 'Odometer ($unit, optional)';
+  }
+
+  @override
+  String fuelQuantity(String unit) {
+    return 'Amount ($unit)';
+  }
+
+  @override
+  String get invalidFuelQuantityRequired => 'Enter the amount filled';
+
+  @override
+  String get fuelFull => 'Full tank';
+
+  @override
+  String get fuelFullHint =>
+      'Filled to the top: consumption is measured between full tanks';
+
+  @override
+  String get fuelMissed => 'Missed earlier fill-ups';
+
+  @override
+  String get fuelMissedHint => 'Some fill-ups before this one weren\'t entered';
+
+  @override
+  String get expenseCategory => 'Category';
+
+  @override
+  String get invalidCostRequired => 'Enter the amount';
+
+  @override
+  String pricePerUnit(String price, String unit) {
+    return '$price per $unit';
+  }
+
+  @override
+  String get invalidFuelUnitInUse =>
+      'The fuel unit can\'t change once there are fill-ups';
+
+  @override
+  String get fuelPartial => 'partial';
+
+  @override
+  String get sectionFuel => 'Fuel';
+
+  @override
+  String get sectionCosts => 'Costs';
+
+  @override
+  String fuelAverageOver(String distance, String unit) {
+    return 'Average over $distance $unit';
+  }
+
+  @override
+  String get fuelNeedsTwoFull => 'Consumption needs two full-tank fill-ups';
+
+  @override
+  String fuelLastSpan(String from, String to) {
+    return 'Last: $from – $to';
+  }
+
+  @override
+  String fuelBought(String quantity, String unit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fill-ups',
+      one: '1 fill-up',
+    );
+    return '$quantity $unit in $_temp0';
+  }
+
+  @override
+  String pricePerUnitAverage(String price, String unit) {
+    return 'average $price per $unit';
+  }
+
+  @override
+  String get costsLast12Months => 'Last 12 months';
+
+  @override
+  String get costsAllTime => 'All time';
+
+  @override
+  String costPer100(String amount, String unit) {
+    return '$amount per 100 $unit';
+  }
+
+  @override
+  String fuelCostPer100(String amount, String unit) {
+    return 'Fuel: $amount per 100 $unit';
+  }
+
+  @override
+  String get exportCsv => 'Export to CSV';
+
+  @override
+  String get exportCsvHint => 'Records as a spreadsheet file';
+
+  @override
+  String get vehicle => 'Vehicle';
+
+  @override
+  String get allVehicles => 'All vehicles';
+
+  @override
+  String get exportFrom => 'From';
+
+  @override
+  String get exportTo => 'To';
+
+  @override
+  String get exportAnyDate => 'Any';
+
+  @override
+  String get exportKinds => 'Records';
+
+  @override
+  String get exportHint =>
+      'One row per record, all kinds in one file. Amounts in each vehicle\'s currency, distances in its unit.';
+
+  @override
+  String get exportSave => 'Export';
+
+  @override
+  String exportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count records',
+      one: 'Exported 1 record',
+      zero: 'Exported, no records matched',
+    );
+    return '$_temp0';
+  }
 }

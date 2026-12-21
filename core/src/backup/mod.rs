@@ -216,7 +216,7 @@ pub fn restore(conn: &mut Connection, path: &Path, password: &str, work_dir: &Pa
     let result = (|| -> CoreResult<()> {
         let tx = conn.transaction()?;
         if mode == RestoreMode::Replace {
-            for t in ["record_maintenance", "tracking_event", "record", "tracked_item", "maintenance_type", "vehicle", "setting"] {
+            for t in ["record_maintenance", "tracking_event", "record_fuel", "record_expense", "record", "tracked_item", "maintenance_type", "vehicle", "setting"] {
                 tx.execute(&format!("DELETE FROM main.{t}"), [])?;
             }
         }
@@ -358,10 +358,7 @@ mod tests {
         restore(&mut m, &out, PW, dir.path(), RestoreMode::Merge).unwrap();
         assert_eq!(notes(&m), ["first", "local only", "second"]);
         let r = record::get(&m, crate::domain::parse_id(&first).unwrap()).unwrap();
-        record::update(&m, &first, &RecordInput {
-            vehicle_id: r.vehicle_id, kind: r.kind, date: r.date, odometer: r.odometer, cost: r.cost,
-            notes: "first (fixed)".into(), type_ids: r.type_ids, tracking: r.tracking,
-        }).unwrap();
+        record::update(&m, &first, &RecordInput { notes: "first (fixed)".into(), ..r.to_input() }).unwrap();
         restore(&mut m, &out, PW, dir.path(), RestoreMode::Merge).unwrap();
         assert_eq!(notes(&m), ["first (fixed)", "local only", "second"]);
         assert_eq!(vehicle::list(&m).unwrap().len(), 2);

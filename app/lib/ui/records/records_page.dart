@@ -122,8 +122,10 @@ class _RecordTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final r = record;
-    final odo =
-        '${formatInt(context, r.odometer)} ${unitLabel(l, vehicle.distanceUnit)}';
+    final odo = r.odometer == null
+        ? null
+        : '${formatInt(context, r.odometer!)} ${unitLabel(l, vehicle.distanceUnit)}';
+    final fuel = r.fuel;
     final ev = r.tracking;
     final title = switch (r.kind) {
       RecordKind.maintenance =>
@@ -132,20 +134,23 @@ class _RecordTile extends StatelessWidget {
         ev.action == TrackingAction.install
             ? l.trackingInstalled(itemNames[ev.itemId] ?? '?')
             : l.trackingRemoved(itemNames[ev.itemId] ?? '?'),
-      _ => l.recordKindMileage,
+      RecordKind.fuel when fuel != null => [
+        '${formatQuantity(context, fuel.quantityMilli)} '
+            '${fuelUnitLabel(l, vehicle.fuelUnit)}',
+        if (!fuel.full) l.fuelPartial,
+      ].join(' · '),
+      RecordKind.expense when r.expenseCategory != null =>
+        expenseCategoryLabel(l, r.expenseCategory!),
+      _ => recordKindLabel(l, r.kind),
     };
     return ListTile(
       leading: CircleAvatar(
-        child: Icon(switch (r.kind) {
-          RecordKind.maintenance => Icons.build_outlined,
-          RecordKind.tracking => Icons.swap_horiz,
-          RecordKind.mileage => Icons.speed,
-        }),
+        child: Icon(recordKindIcon(r.kind)),
       ),
       title: Text(title),
       subtitle: Text(
         [
-          '${formatDate(context, r.date)} · $odo',
+          [formatDate(context, r.date), ?odo].join(' · '),
           if (r.notes.isNotEmpty) r.notes,
         ].join('\n'),
         maxLines: 2,

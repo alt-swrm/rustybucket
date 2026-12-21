@@ -1957,6 +1957,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join existing sync'**
   String get syncJoinExisting;
+
+  /// No description provided for @fuelUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel unit'**
+  String get fuelUnit;
+
+  /// No description provided for @unitLitre.
+  ///
+  /// In en, this message translates to:
+  /// **'l'**
+  String get unitLitre;
+
+  /// No description provided for @unitGallon.
+  ///
+  /// In en, this message translates to:
+  /// **'gal'**
+  String get unitGallon;
+
+  /// No description provided for @unitKwh.
+  ///
+  /// In en, this message translates to:
+  /// **'kWh'**
+  String get unitKwh;
+
+  /// No description provided for @consumptionPer100.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {fuel}/100 {distance}'**
+  String consumptionPer100(String value, String fuel, String distance);
+
+  /// No description provided for @consumptionMpg.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} mpg'**
+  String consumptionMpg(String value);
+
+  /// No description provided for @consumptionPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {distance}/{fuel}'**
+  String consumptionPerUnit(String value, String distance, String fuel);
+
+  /// No description provided for @recordKindFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get recordKindFuel;
+
+  /// No description provided for @recordKindExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get recordKindExpense;
+
+  /// No description provided for @categoryInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get categoryInsurance;
+
+  /// No description provided for @categoryTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get categoryTax;
+
+  /// No description provided for @categoryParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get categoryParking;
+
+  /// No description provided for @categoryWash.
+  ///
+  /// In en, this message translates to:
+  /// **'Wash'**
+  String get categoryWash;
+
+  /// No description provided for @categoryParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get categoryParts;
+
+  /// No description provided for @categoryTolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Tolls'**
+  String get categoryTolls;
+
+  /// No description provided for @categoryFines.
+  ///
+  /// In en, this message translates to:
+  /// **'Fines'**
+  String get categoryFines;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @addFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill-up'**
+  String get addFuel;
+
+  /// No description provided for @addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get addExpense;
+
+  /// No description provided for @odometerOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer ({unit}, optional)'**
+  String odometerOptional(String unit);
+
+  /// No description provided for @fuelQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({unit})'**
+  String fuelQuantity(String unit);
+
+  /// No description provided for @invalidFuelQuantityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount filled'**
+  String get invalidFuelQuantityRequired;
+
+  /// No description provided for @fuelFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full tank'**
+  String get fuelFull;
+
+  /// No description provided for @fuelFullHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled to the top: consumption is measured between full tanks'**
+  String get fuelFullHint;
+
+  /// No description provided for @fuelMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed earlier fill-ups'**
+  String get fuelMissed;
+
+  /// No description provided for @fuelMissedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Some fill-ups before this one weren\'t entered'**
+  String get fuelMissedHint;
+
+  /// No description provided for @expenseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get expenseCategory;
+
+  /// No description provided for @invalidCostRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount'**
+  String get invalidCostRequired;
+
+  /// No description provided for @pricePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per {unit}'**
+  String pricePerUnit(String price, String unit);
+
+  /// No description provided for @invalidFuelUnitInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The fuel unit can\'t change once there are fill-ups'**
+  String get invalidFuelUnitInUse;
+
+  /// No description provided for @fuelPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'partial'**
+  String get fuelPartial;
+
+  /// No description provided for @sectionFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get sectionFuel;
+
+  /// No description provided for @sectionCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get sectionCosts;
+
+  /// No description provided for @fuelAverageOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Average over {distance} {unit}'**
+  String fuelAverageOver(String distance, String unit);
+
+  /// No description provided for @fuelNeedsTwoFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumption needs two full-tank fill-ups'**
+  String get fuelNeedsTwoFull;
+
+  /// No description provided for @fuelLastSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {from} – {to}'**
+  String fuelLastSpan(String from, String to);
+
+  /// No description provided for @fuelBought.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} {unit} in {count, plural, =1{1 fill-up} other{{count} fill-ups}}'**
+  String fuelBought(String quantity, String unit, int count);
+
+  /// No description provided for @pricePerUnitAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'average {price} per {unit}'**
+  String pricePerUnitAverage(String price, String unit);
+
+  /// No description provided for @costsLast12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get costsLast12Months;
+
+  /// No description provided for @costsAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get costsAllTime;
+
+  /// No description provided for @costPer100.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per 100 {unit}'**
+  String costPer100(String amount, String unit);
+
+  /// No description provided for @fuelCostPer100.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel: {amount} per 100 {unit}'**
+  String fuelCostPer100(String amount, String unit);
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportCsvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Records as a spreadsheet file'**
+  String get exportCsvHint;
+
+  /// No description provided for @vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get vehicle;
+
+  /// No description provided for @allVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'All vehicles'**
+  String get allVehicles;
+
+  /// No description provided for @exportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get exportFrom;
+
+  /// No description provided for @exportTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get exportTo;
+
+  /// No description provided for @exportAnyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get exportAnyDate;
+
+  /// No description provided for @exportKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get exportKinds;
+
+  /// No description provided for @exportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One row per record, all kinds in one file. Amounts in each vehicle\'s currency, distances in its unit.'**
+  String get exportHint;
+
+  /// No description provided for @exportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportSave;
+
+  /// No description provided for @exportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Exported, no records matched} =1{Exported 1 record} other{Exported {count} records}}'**
+  String exportDone(int count);
 }
 
 class _AppLocalizationsDelegate

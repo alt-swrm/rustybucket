@@ -102,3 +102,22 @@
 - **Tests:**
   - Rust: 49, including the sync protocol suite.
   - Integration: sync_test (two devices through a real Nextcloud; skipped without RC_NEXTCLOUD_URL) and backup_test.
+
+## Phase 5 status (fuel, expenses, costs, CSV) — done 2026-12-21
+- **Schema v005:**
+  - `record` rebuilt so an expense may go without an odometer reading. Every other kind still needs one, and only records with a reading feed the forecast.
+  - New child tables `record_fuel` (quantity in thousandths, full, missed) and `record_expense` (category). They travel with their record in sync and backups and are purged with it.
+  - `vehicle.fuel_unit`: l, US gal or kWh. It can change until the vehicle has fill-ups.
+- **Expense categories:** insurance, tax, parking, wash, parts, tolls, fines, other. An unknown category from a newer version reads as "other".
+- **Consumption:** measured from one full tank to the next; partial fills in between are added. A fill marked "missed earlier fill-ups" drops the span it ends.
+  - Shown as l/100 km (or kWh/100 km) for kilometres, and mpg (or mi/kWh) for miles.
+  - Reports shows the average over all measured spans, the last span, and the total fuel with its average price.
+- **Costs** (Reports): last 12 months, all time, cost per 100 distance units (also for fuel alone), and each year broken down by maintenance, fuel, tracking and expense categories.
+  - Distance is from the lowest to the highest reading.
+  - Amounts are in the vehicle's currency; vehicles aren't added together because their currencies can differ.
+- **CSV export** (Settings → Export to CSV):
+  - Pick all or one vehicle, an optional date range, and which kinds to include. The file is UTF-8 with a byte order mark, CRLF line ends, one row per record and 16 columns.
+  - Text cells starting with `=`, `+`, `-` or `@` get a leading `'`, so a spreadsheet won't run them as formulas.
+- **Tests:**
+  - Rust: 59 (fuel spans, cost totals, CSV formatting, validation, and fuel and expense rows through sync merge).
+  - Integration: fuel_costs_test (UI entry, Reports, export). All the other integration tests pass, including sync against a real Nextcloud.

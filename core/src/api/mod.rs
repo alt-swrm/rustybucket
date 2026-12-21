@@ -4,6 +4,7 @@
 pub mod backup;
 pub mod maintenance;
 pub mod record;
+pub mod report;
 pub mod settings;
 pub mod sync;
 pub mod system;

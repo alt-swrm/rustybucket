@@ -36,6 +36,7 @@ const password = String.fromEnvironment(
 VehicleInput vehicle(String name) => VehicleInput(
   name: name,
   distanceUnit: DistanceUnit.km,
+  fuelUnit: FuelUnit.litre,
   currencyCode: 'EUR',
 );
 

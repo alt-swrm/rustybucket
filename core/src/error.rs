@@ -87,6 +87,14 @@ pub enum InvalidReason {
     NotABackup,
     /// A tracking record must name the item installed or removed.
     TrackedItemRequired,
+    /// Every record but an expense needs an odometer reading.
+    OdometerRequired,
+    /// Expenses need an amount.
+    CostRequired,
+    /// A fuel record needs a quantity above zero.
+    FuelQuantityRequired,
+    /// The vehicle has fill-ups in its current fuel unit.
+    FuelUnitInUse,
 }
 
 impl From<InvalidReason> for CoreError {

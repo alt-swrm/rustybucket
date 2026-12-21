@@ -11,6 +11,7 @@ import '../../state/data.dart';
 import '../../state/sync_controller.dart';
 import '../../state/vault_controller.dart';
 import '../backup/backup_flows.dart';
+import '../export/export_screen.dart';
 import '../errors.dart';
 import '../lock/recovery_code_screen.dart';
 import '../lock/secret_form.dart';
@@ -111,6 +112,15 @@ class SettingsPage extends ConsumerWidget {
           title: Text(l.restoreFromBackup),
           subtitle: Text(l.restoreFromBackupHint),
           onTap: () => restoreBackup(context, ref),
+        ),
+        ListTile(
+          key: const Key('export_csv'),
+          leading: const Icon(Icons.table_view_outlined),
+          title: Text(l.exportCsv),
+          subtitle: Text(l.exportCsvHint),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ExportScreen()),
+          ),
         ),
         _SectionHeader(l.settingsSecurity),
         ...switch (ref.watch(_biometricProvider).value) {

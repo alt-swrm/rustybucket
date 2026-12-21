@@ -38,6 +38,7 @@ class _VehicleEditorState extends ConsumerState<VehicleEditor> {
   late final _vin = TextEditingController(text: _v?.vin);
   late final _currency = TextEditingController(text: _v?.currencyCode);
   late DistanceUnit _unit = _v?.distanceUnit ?? DistanceUnit.km;
+  late FuelUnit _fuelUnit = _v?.fuelUnit ?? FuelUnit.litre;
   late final Set<String> _presets = {
     for (final p in api.maintenancePresets()) p.key,
   };
@@ -76,6 +77,7 @@ class _VehicleEditorState extends ConsumerState<VehicleEditor> {
       plate: _plate.text,
       vin: _vin.text,
       distanceUnit: _unit,
+      fuelUnit: _fuelUnit,
       currencyCode: _currency.text,
     );
     try {
@@ -205,7 +207,15 @@ class _VehicleEditorState extends ConsumerState<VehicleEditor> {
                 selected: {_unit},
                 onSelectionChanged: _v != null
                     ? null
-                    : (s) => setState(() => _unit = s.single),
+                    : (s) => setState(() {
+                        // Miles usually go with US gallons.
+                        if (_fuelUnit != FuelUnit.kwh) {
+                          _fuelUnit = s.single == DistanceUnit.mi
+                              ? FuelUnit.gallon
+                              : FuelUnit.litre;
+                        }
+                        _unit = s.single;
+                      }),
               ),
             ),
             if (_v == null) ...[
@@ -214,6 +224,24 @@ class _VehicleEditorState extends ConsumerState<VehicleEditor> {
                 l.distanceUnitFixed,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            ],
+            const SizedBox(height: 16),
+            Text(l.fuelUnit, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SegmentedButton<FuelUnit>(
+                key: const Key('vehicle_fuel_unit'),
+                showSelectedIcon: false,
+                segments: [
+                  for (final u in FuelUnit.values)
+                    ButtonSegment(value: u, label: Text(fuelUnitLabel(l, u))),
+                ],
+                selected: {_fuelUnit},
+                onSelectionChanged: (s) => setState(() => _fuelUnit = s.single),
+              ),
+            ),
+            if (_v == null) ...[
               const SizedBox(height: 24),
               Text(
                 l.presetTypesTitle,

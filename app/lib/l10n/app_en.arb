@@ -673,5 +673,185 @@
   "errSyncWrongStorage": "This code is for another kind of storage (Nextcloud or Google Drive). Disconnect first.",
   "errSyncCancelled": "Sign-in cancelled.",
   "errSyncErased": "This device was removed from sync and its data erased.",
-  "syncJoinExisting": "Join existing sync"
+  "syncJoinExisting": "Join existing sync",
+  "fuelUnit": "Fuel unit",
+  "unitLitre": "l",
+  "unitGallon": "gal",
+  "unitKwh": "kWh",
+  "consumptionPer100": "{value} {fuel}/100 {distance}",
+  "@consumptionPer100": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "fuel": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "consumptionMpg": "{value} mpg",
+  "@consumptionMpg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "consumptionPerUnit": "{value} {distance}/{fuel}",
+  "@consumptionPerUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      },
+      "fuel": {
+        "type": "String"
+      }
+    }
+  },
+  "recordKindFuel": "Fuel",
+  "recordKindExpense": "Expense",
+  "categoryInsurance": "Insurance",
+  "categoryTax": "Tax",
+  "categoryParking": "Parking",
+  "categoryWash": "Wash",
+  "categoryParts": "Parts",
+  "categoryTolls": "Tolls",
+  "categoryFines": "Fines",
+  "categoryOther": "Other",
+  "addFuel": "Fill-up",
+  "addExpense": "Expense",
+  "odometerOptional": "Odometer ({unit}, optional)",
+  "@odometerOptional": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelQuantity": "Amount ({unit})",
+  "@fuelQuantity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidFuelQuantityRequired": "Enter the amount filled",
+  "fuelFull": "Full tank",
+  "fuelFullHint": "Filled to the top: consumption is measured between full tanks",
+  "fuelMissed": "Missed earlier fill-ups",
+  "fuelMissedHint": "Some fill-ups before this one weren't entered",
+  "expenseCategory": "Category",
+  "invalidCostRequired": "Enter the amount",
+  "pricePerUnit": "{price} per {unit}",
+  "@pricePerUnit": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidFuelUnitInUse": "The fuel unit can't change once there are fill-ups",
+  "fuelPartial": "partial",
+  "sectionFuel": "Fuel",
+  "sectionCosts": "Costs",
+  "fuelAverageOver": "Average over {distance} {unit}",
+  "@fuelAverageOver": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelNeedsTwoFull": "Consumption needs two full-tank fill-ups",
+  "fuelLastSpan": "Last: {from} – {to}",
+  "@fuelLastSpan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelBought": "{quantity} {unit} in {count, plural, =1{1 fill-up} other{{count} fill-ups}}",
+  "@fuelBought": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerUnitAverage": "average {price} per {unit}",
+  "@pricePerUnitAverage": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "costsLast12Months": "Last 12 months",
+  "costsAllTime": "All time",
+  "costPer100": "{amount} per 100 {unit}",
+  "@costPer100": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelCostPer100": "Fuel: {amount} per 100 {unit}",
+  "@fuelCostPer100": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCsv": "Export to CSV",
+  "exportCsvHint": "Records as a spreadsheet file",
+  "vehicle": "Vehicle",
+  "allVehicles": "All vehicles",
+  "exportFrom": "From",
+  "exportTo": "To",
+  "exportAnyDate": "Any",
+  "exportKinds": "Records",
+  "exportHint": "One row per record, all kinds in one file. Amounts in each vehicle's currency, distances in its unit.",
+  "exportSave": "Export",
+  "exportDone": "{count, plural, =0{Exported, no records matched} =1{Exported 1 record} other{Exported {count} records}}",
+  "@exportDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

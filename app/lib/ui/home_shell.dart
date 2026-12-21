@@ -172,6 +172,20 @@ class _AddRecordButton extends StatelessWidget {
               openRecordEditor(context, vehicle, kind: RecordKind.tracking),
           child: Text(l.addTracking),
         ),
+        MenuItemButton(
+          key: const Key('add_fuel'),
+          leadingIcon: const Icon(Icons.local_gas_station_outlined),
+          onPressed: () =>
+              openRecordEditor(context, vehicle, kind: RecordKind.fuel),
+          child: Text(l.addFuel),
+        ),
+        MenuItemButton(
+          key: const Key('add_expense'),
+          leadingIcon: const Icon(Icons.receipt_long_outlined),
+          onPressed: () =>
+              openRecordEditor(context, vehicle, kind: RecordKind.expense),
+          child: Text(l.addExpense),
+        ),
       ],
       builder: (context, menu, _) => FloatingActionButton(
         key: const Key('add_record'),

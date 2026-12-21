@@ -9,6 +9,7 @@
 import 'api/backup.dart';
 import 'api/maintenance.dart';
 import 'api/record.dart';
+import 'api/report.dart';
 import 'api/settings.dart';
 import 'api/sync.dart';
 import 'api/system.dart';
@@ -20,7 +21,10 @@ import 'backup.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import 'domain/costs.dart';
+import 'domain/export.dart';
 import 'domain/forecast.dart';
+import 'domain/fuel.dart';
 import 'domain/maintenance.dart';
 import 'domain/record.dart';
 import 'domain/reminders.dart';
@@ -57,7 +61,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ErasedNotice dco_decode_box_autoadd_erased_notice(dynamic raw);
 
   @protected
+  ExpenseCategory dco_decode_box_autoadd_expense_category(dynamic raw);
+
+  @protected
+  ExportFilter dco_decode_box_autoadd_export_filter(dynamic raw);
+
+  @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  FuelFill dco_decode_box_autoadd_fuel_fill(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_i_32(dynamic raw);
@@ -92,10 +105,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   VehicleInput dco_decode_box_autoadd_vehicle_input(dynamic raw);
 
   @protected
+  CategoryCost dco_decode_category_cost(dynamic raw);
+
+  @protected
   CoreError dco_decode_core_error(dynamic raw);
 
   @protected
   CoreInfo dco_decode_core_info(dynamic raw);
+
+  @protected
+  CostBreakdown dco_decode_cost_breakdown(dynamic raw);
+
+  @protected
+  CostSummary dco_decode_cost_summary(dynamic raw);
+
+  @protected
+  CostYear dco_decode_cost_year(dynamic raw);
+
+  @protected
+  CsvExport dco_decode_csv_export(dynamic raw);
 
   @protected
   DistanceUnit dco_decode_distance_unit(dynamic raw);
@@ -110,10 +138,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ErasedNotice dco_decode_erased_notice(dynamic raw);
 
   @protected
+  ExpenseCategory dco_decode_expense_category(dynamic raw);
+
+  @protected
+  ExportFilter dco_decode_export_filter(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
 
   @protected
   Forecast dco_decode_forecast(dynamic raw);
+
+  @protected
+  FuelFill dco_decode_fuel_fill(dynamic raw);
+
+  @protected
+  FuelSpan dco_decode_fuel_span(dynamic raw);
+
+  @protected
+  FuelStats dco_decode_fuel_stats(dynamic raw);
+
+  @protected
+  FuelUnit dco_decode_fuel_unit(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -131,7 +177,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  List<CategoryCost> dco_decode_list_category_cost(dynamic raw);
+
+  @protected
+  List<CostYear> dco_decode_list_cost_year(dynamic raw);
+
+  @protected
   List<DueItem> dco_decode_list_due_item(dynamic raw);
+
+  @protected
+  List<FuelSpan> dco_decode_list_fuel_span(dynamic raw);
 
   @protected
   List<ItemTotals> dco_decode_list_item_totals(dynamic raw);
@@ -156,6 +211,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Record> dco_decode_list_record(dynamic raw);
+
+  @protected
+  List<RecordKind> dco_decode_list_record_kind(dynamic raw);
 
   @protected
   List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
@@ -197,7 +255,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ErasedNotice? dco_decode_opt_box_autoadd_erased_notice(dynamic raw);
 
   @protected
+  ExpenseCategory? dco_decode_opt_box_autoadd_expense_category(dynamic raw);
+
+  @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  FuelFill? dco_decode_opt_box_autoadd_fuel_fill(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
@@ -315,7 +379,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExpenseCategory sse_decode_box_autoadd_expense_category(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExportFilter sse_decode_box_autoadd_export_filter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  FuelFill sse_decode_box_autoadd_fuel_fill(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
@@ -360,10 +437,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  CategoryCost sse_decode_category_cost(SseDeserializer deserializer);
+
+  @protected
   CoreError sse_decode_core_error(SseDeserializer deserializer);
 
   @protected
   CoreInfo sse_decode_core_info(SseDeserializer deserializer);
+
+  @protected
+  CostBreakdown sse_decode_cost_breakdown(SseDeserializer deserializer);
+
+  @protected
+  CostSummary sse_decode_cost_summary(SseDeserializer deserializer);
+
+  @protected
+  CostYear sse_decode_cost_year(SseDeserializer deserializer);
+
+  @protected
+  CsvExport sse_decode_csv_export(SseDeserializer deserializer);
 
   @protected
   DistanceUnit sse_decode_distance_unit(SseDeserializer deserializer);
@@ -378,10 +470,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ErasedNotice sse_decode_erased_notice(SseDeserializer deserializer);
 
   @protected
+  ExpenseCategory sse_decode_expense_category(SseDeserializer deserializer);
+
+  @protected
+  ExportFilter sse_decode_export_filter(SseDeserializer deserializer);
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
   Forecast sse_decode_forecast(SseDeserializer deserializer);
+
+  @protected
+  FuelFill sse_decode_fuel_fill(SseDeserializer deserializer);
+
+  @protected
+  FuelSpan sse_decode_fuel_span(SseDeserializer deserializer);
+
+  @protected
+  FuelStats sse_decode_fuel_stats(SseDeserializer deserializer);
+
+  @protected
+  FuelUnit sse_decode_fuel_unit(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -399,7 +509,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  List<CategoryCost> sse_decode_list_category_cost(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CostYear> sse_decode_list_cost_year(SseDeserializer deserializer);
+
+  @protected
   List<DueItem> sse_decode_list_due_item(SseDeserializer deserializer);
+
+  @protected
+  List<FuelSpan> sse_decode_list_fuel_span(SseDeserializer deserializer);
 
   @protected
   List<ItemTotals> sse_decode_list_item_totals(SseDeserializer deserializer);
@@ -430,6 +551,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Record> sse_decode_list_record(SseDeserializer deserializer);
+
+  @protected
+  List<RecordKind> sse_decode_list_record_kind(SseDeserializer deserializer);
 
   @protected
   List<(String, String)> sse_decode_list_record_string_string(
@@ -481,7 +605,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExpenseCategory? sse_decode_opt_box_autoadd_expense_category(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  FuelFill? sse_decode_opt_box_autoadd_fuel_fill(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
@@ -607,7 +739,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_expense_category(
+    ExpenseCategory self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_export_filter(
+    ExportFilter self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_fuel_fill(
+    FuelFill self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
@@ -664,10 +814,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_category_cost(CategoryCost self, SseSerializer serializer);
+
+  @protected
   void sse_encode_core_error(CoreError self, SseSerializer serializer);
 
   @protected
   void sse_encode_core_info(CoreInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_cost_breakdown(CostBreakdown self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_cost_summary(CostSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_cost_year(CostYear self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_csv_export(CsvExport self, SseSerializer serializer);
 
   @protected
   void sse_encode_distance_unit(DistanceUnit self, SseSerializer serializer);
@@ -682,10 +847,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_erased_notice(ErasedNotice self, SseSerializer serializer);
 
   @protected
+  void sse_encode_expense_category(
+    ExpenseCategory self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_export_filter(ExportFilter self, SseSerializer serializer);
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_forecast(Forecast self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_fuel_fill(FuelFill self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_fuel_span(FuelSpan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_fuel_stats(FuelStats self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_fuel_unit(FuelUnit self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -703,7 +889,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_category_cost(
+    List<CategoryCost> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_cost_year(List<CostYear> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_due_item(List<DueItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_fuel_span(List<FuelSpan> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_item_totals(
@@ -743,6 +941,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_record(List<Record> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_record_kind(
+    List<RecordKind> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_record_string_string(
@@ -814,7 +1018,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_expense_category(
+    ExpenseCategory? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_fuel_fill(
+    FuelFill? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
