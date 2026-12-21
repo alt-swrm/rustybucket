@@ -39,6 +39,21 @@ impl From<rusqlite::Error> for CoreError {
     }
 }
 
+impl From<rustykit::KitError> for CoreError {
+    fn from(e: rustykit::KitError) -> Self {
+        use rustykit::KitError as K;
+        match e {
+            K::WrongCredentials => CoreError::WrongCredentials,
+            K::TooManyAttempts { retry_after_secs } => CoreError::TooManyAttempts { retry_after_secs },
+            K::WeakSecret => CoreError::WeakSecret,
+            K::VaultNotFound => CoreError::VaultNotFound,
+            K::VaultAlreadyExists => CoreError::VaultAlreadyExists,
+            K::CorruptKeyFile => CoreError::CorruptKeyFile,
+            K::Io(s) => CoreError::Io(s),
+        }
+    }
+}
+
 impl From<std::io::Error> for CoreError {
     fn from(e: std::io::Error) -> Self {
         CoreError::Io(e.to_string())

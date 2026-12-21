@@ -37,12 +37,12 @@ pub(crate) fn with_tx<T>(f: impl FnOnce(&rusqlite::Transaction) -> CoreResult<T>
 }
 
 pub fn vault_status(dir: String) -> CoreResult<VaultStatus> {
-    Vault::status(Path::new(&dir))
+    Vault::status(Path::new(&dir)).map(Into::into)
 }
 
 /// Creates the vault, leaves it unlocked and returns the recovery code (show once).
 pub fn vault_create(dir: String, secret: String, kind: SecretKind) -> CoreResult<String> {
-    let (vault, code) = Vault::create(Path::new(&dir), &secret, kind)?;
+    let (vault, code) = Vault::create(Path::new(&dir), &secret, kind.into())?;
     *session() = Some(vault);
     Ok(code.to_string())
 }
@@ -72,7 +72,7 @@ pub fn vault_is_unlocked() -> bool {
 }
 
 pub fn vault_change_secret(new_secret: String, kind: SecretKind) -> CoreResult<()> {
-    with_vault(|v| v.change_secret(&new_secret, kind))
+    with_vault(|v| v.change_secret(&new_secret, kind.into()))
 }
 
 pub fn vault_regenerate_recovery_code() -> CoreResult<String> {

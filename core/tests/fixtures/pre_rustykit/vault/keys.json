@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "vault_id": "UDs9fxxmoR93wLCmiC4rRg==",
+  "secret_kind": "pin",
+  "slots": [
+    {
+      "kind": "secret",
+      "kdf": {
+        "m_cost_kib": 64,
+        "t_cost": 1,
+        "p_cost": 1
+      },
+      "salt": "pmzHEW6y3HO7rj2xLkK/Ag==",
+      "nonce": "Cr7eZ0LZ3ncsJruKT62/dfRTtN4nIh0j",
+      "ciphertext": "Ua5+8y9bwfd4MD8UB3Yk0XQV227/54n7tqsVRgGy0mFtIy5l/fHGP8ALqQj0gT7U"
+    },
+    {
+      "kind": "recovery",
+      "kdf": {
+        "m_cost_kib": 64,
+        "t_cost": 1,
+        "p_cost": 1
+      },
+      "salt": "Wj5F1mSEQ2Cu4E4Jszo4Hw==",
+      "nonce": "i0dotDGaBiOLCJ/jc/6O4foNAz5FFrRx",
+      "ciphertext": "LD5jT5e5b0J5PDhKWH56i6xp1cATOXNubwsrWRNkVpu4yVtDBdGfvrHeVq6YWNYc"
+    }
+  ],
+  "failed_attempts": 0,
+  "last_failed_at": 0
+}

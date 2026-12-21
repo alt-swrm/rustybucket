@@ -23,6 +23,7 @@ pub fn core_info() -> CoreResult<CoreInfo> {
 
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
+    crate::profile::set();
     flutter_rust_bridge::setup_log_to_console(log::LevelFilter::Warn);
     flutter_rust_bridge::setup_backtrace();
 }

@@ -14,14 +14,17 @@ pub use migrations::LATEST as SCHEMA_VERSION;
 
 /// Opens (or creates) an encrypted database, verifies the key and migrates the schema.
 pub fn open(path: &Path, key: &SecretKey) -> CoreResult<Connection> {
+    crate::profile::set();
     let mut conn = Connection::open(path)?;
     apply_key(&conn, key)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     migrations::migrate(&mut conn)?;
+    crate::clock::seed(&conn)?;
     Ok(conn)
 }
 
 pub fn open_in_memory(key: &SecretKey) -> CoreResult<Connection> {
+    crate::profile::set();
     let mut conn = Connection::open_in_memory()?;
     apply_key(&conn, key)?;
     migrations::migrate(&mut conn)?;

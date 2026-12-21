@@ -3,9 +3,10 @@
 
 pub mod api;
 pub mod clock;
-pub mod crypto;
+pub use rustykit::crypto;
 pub mod domain;
 pub mod error;
 mod frb_generated;
+pub mod profile;
 pub mod storage;
 pub mod vault;
