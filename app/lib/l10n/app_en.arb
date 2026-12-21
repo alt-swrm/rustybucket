@@ -1,0 +1,112 @@
+{
+  "@@locale": "en",
+  "appTitle": "RustyBucket",
+  "continueAction": "Continue",
+  "save": "Save",
+  "cancel": "Cancel",
+  "recoveryCodeTitle": "Your recovery code",
+  "recoveryCodeSubtitle": "If you forget your PIN or password, this code is the only way to get your data back. Write it down and keep it somewhere safe. It won't be shown again.",
+  "recoveryCodeSaved": "I've written down my recovery code",
+  "secretKindPin": "PIN",
+  "secretKindPassword": "Password",
+  "pinTooShort": "PIN must have at least {min} digits",
+  "@pinTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordTooShort": "Password must have at least {min} characters",
+  "@passwordTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "enterPin": "PIN",
+  "enterPassword": "Password",
+  "repeatPin": "Repeat PIN",
+  "repeatPassword": "Repeat password",
+  "secretsDontMatch": "Entries don't match",
+  "setupTitle": "Protect your data",
+  "setupSubtitle": "Everything is stored encrypted on this device. Choose a PIN or password to unlock it.",
+  "setupCreate": "Create vault",
+  "resetSecretTitle": "Set a new PIN or password",
+  "resetSecretSubtitle": "You unlocked with your recovery code. Choose a new PIN or password to continue.",
+  "unlockTitle": "Unlock RustyBucket",
+  "biometricPromptSubtitle": "Confirm with your fingerprint",
+  "usePinInstead": "Use PIN or password",
+  "biometricInvalidated": "Fingerprints changed on this device. Unlock with your PIN or password, then turn fingerprint unlock on again in Settings.",
+  "biometricLockout": "Too many attempts. Use your PIN or password.",
+  "biometricFailed": "Fingerprint unlock isn't available right now",
+  "enterRecoveryCode": "Recovery code",
+  "unlock": "Unlock",
+  "useFingerprint": "Unlock with fingerprint",
+  "useSecretInstead": "Use PIN or password instead",
+  "forgotSecret": "Forgot PIN or password?",
+  "errUnexpected": "Unexpected error: {details}",
+  "@errUnexpected": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "errWrongCredentials": "Wrong PIN, password or recovery code",
+  "errTooManyAttempts": "Too many attempts. Try again in {seconds} s.",
+  "@errTooManyAttempts": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errWeakSecret": "PIN or password is too short",
+  "errVaultLocked": "The vault is locked",
+  "errCorrupt": "Data file is damaged or can't be read",
+  "errSchemaTooNew": "This data was created by a newer version of the app. Please update.",
+  "errNotFound": "Item not found. It may have been deleted.",
+  "invalidEmptyName": "Enter a name",
+  "invalidDuplicateName": "This name is already used",
+  "autoLock": "Auto-lock",
+  "autoLockImmediately": "Immediately",
+  "autoLockSeconds": "After {count} s",
+  "@autoLockSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoLockMinutes": "{count, plural, =1{After 1 minute} other{After {count} minutes}}",
+  "@autoLockMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changeSecret": "Change PIN or password",
+  "aboutAppVersion": "App version",
+  "aboutCoreVersion": "Core version",
+  "aboutSqlcipherVersion": "SQLCipher version",
+  "aboutSchemaVersion": "Database schema",
+  "tabReports": "Reports",
+  "tabSettings": "Settings",
+  "settingsSecurity": "Security",
+  "settingsAbout": "About",
+  "newRecoveryCode": "New recovery code",
+  "newRecoveryCodeHint": "Your current code stops working",
+  "newRecoveryCodeConfirm": "A new recovery code will be generated and your current one will stop working.",
+  "lockNow": "Lock now",
+  "unlockWithFingerprint": "Unlock with fingerprint",
+  "enableFingerprintTitle": "Enable fingerprint unlock",
+  "tabRecords": "Records",
+  "invalidOutOfRange": "Value is out of range",
+  "recordsEmpty": "No records yet. Vehicles and records arrive in the next update.",
+  "reportsEmpty": "Upcoming maintenance and tracking totals will appear here.",
+  "aboutCommit": "Commit",
+  "secretChanged": "PIN or password changed"
+}

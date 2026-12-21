@@ -1,0 +1,261 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+import '../../platform/biometric.dart';
+import '../../src/rust/api/settings.dart' as settings_api;
+import '../../src/rust/api/system.dart';
+import '../../src/rust/api/vault.dart' as vault_api;
+import '../../state/vault_controller.dart';
+import '../errors.dart';
+import '../lock/recovery_code_screen.dart';
+import '../lock/secret_form.dart';
+
+final coreInfoProvider = FutureProvider<CoreInfo>((ref) => coreInfo());
+
+/// (device supports strong biometrics, vault unlock by fingerprint is on)
+final _biometricProvider = FutureProvider<({bool available, bool enabled})>((
+  ref,
+) async {
+  final s = await ref.read(biometricServiceProvider).status();
+  return (
+    available: s.available,
+    enabled: vault_api.vaultBiometricEnabled() && s.enrolled,
+  );
+});
+
+final _autoLockProvider = FutureProvider<int>(
+  (ref) => settings_api.getAutoLockSecs(),
+);
+
+const _autoLockChoices = [0, 30, 60, 300, 900];
+
+String _autoLockLabel(AppLocalizations l, int secs) => switch (secs) {
+  0 => l.autoLockImmediately,
+  < 60 => l.autoLockSeconds(secs),
+  _ => l.autoLockMinutes(secs ~/ 60),
+};
+
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final info = ref.watch(coreInfoProvider);
+    return ListView(
+      children: [
+        _SectionHeader(l.settingsSecurity),
+        ...switch (ref.watch(_biometricProvider).value) {
+          (available: true, :final enabled) => [
+            SwitchListTile(
+              key: const Key('biometric_switch'),
+              secondary: const Icon(Icons.fingerprint),
+              title: Text(l.unlockWithFingerprint),
+              value: enabled,
+              onChanged: (v) => _toggleBiometric(context, ref, v),
+            ),
+          ],
+          _ => const <Widget>[],
+        },
+        ListTile(
+          leading: const Icon(Icons.timer_outlined),
+          title: Text(l.autoLock),
+          subtitle: Text(
+            _autoLockLabel(l, ref.watch(_autoLockProvider).value ?? 60),
+          ),
+          onTap: () => _pickAutoLock(context, ref),
+        ),
+        ListTile(
+          leading: const Icon(Icons.password),
+          title: Text(l.changeSecret),
+          onTap: () => _changeSecret(context, ref),
+        ),
+        ListTile(
+          leading: const Icon(Icons.key),
+          title: Text(l.newRecoveryCode),
+          subtitle: Text(l.newRecoveryCodeHint),
+          onTap: () => _regenerateRecovery(context, ref),
+        ),
+        _SectionHeader(l.settingsAbout),
+        ...info.when(
+          data: (i) => [
+            ListTile(
+              title: Text(l.aboutCoreVersion),
+              trailing: Text(i.coreVersion),
+            ),
+            if (i.commit.isNotEmpty)
+              ListTile(title: Text(l.aboutCommit), trailing: Text(i.commit)),
+            ListTile(
+              title: Text(l.aboutSqlcipherVersion),
+              trailing: Text(i.sqlcipherVersion),
+            ),
+            ListTile(
+              title: Text(l.aboutSchemaVersion),
+              trailing: Text('${i.schemaVersion}'),
+            ),
+          ],
+          loading: () => [const LinearProgressIndicator()],
+          error: (e, _) => [ListTile(title: Text(describeError(l, e)))],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _toggleBiometric(
+    BuildContext context,
+    WidgetRef ref,
+    bool enable,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final vault = ref.read(vaultProvider.notifier);
+    try {
+      if (enable) {
+        await vault.enableBiometric(
+          BiometricPromptText(
+            title: l.enableFingerprintTitle,
+            subtitle: l.biometricPromptSubtitle,
+            cancel: l.cancel,
+          ),
+        );
+      } else {
+        await vault.disableBiometric();
+      }
+    } on BiometricException catch (e) {
+      if (e.error != BiometricError.cancelled && context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.biometricFailed)));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(describeError(l, e))));
+      }
+    }
+    ref.invalidate(_biometricProvider);
+  }
+
+  Future<void> _pickAutoLock(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final current = ref.read(_autoLockProvider).value ?? 60;
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(l.autoLock),
+        children: [
+          RadioGroup<int>(
+            groupValue: current,
+            onChanged: (v) => Navigator.pop(ctx, v),
+            child: Column(
+              children: [
+                for (final s in _autoLockChoices)
+                  RadioListTile<int>(
+                    value: s,
+                    title: Text(_autoLockLabel(l, s)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (picked == null) return;
+    await settings_api.setAutoLockSecs(secs: picked);
+    ref.invalidate(_autoLockProvider);
+  }
+
+  void _changeSecret(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => Scaffold(
+          appBar: AppBar(title: Text(l.changeSecret)),
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: SecretForm(
+                  submitLabel: l.save,
+                  onSubmit: (secret, kind) async {
+                    await ref
+                        .read(vaultProvider.notifier)
+                        .changeSecret(secret, kind);
+                    if (ctx.mounted) {
+                      Navigator.of(ctx).pop();
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(l.secretChanged)));
+                    }
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _regenerateRecovery(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.newRecoveryCode),
+        content: Text(l.newRecoveryCodeConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.continueAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      final code = await ref
+          .read(vaultProvider.notifier)
+          .regenerateRecoveryCode();
+      if (!context.mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (ctx) =>
+              RecoveryCodeScreen(code: code, onDone: () => Navigator.pop(ctx)),
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(describeError(l, e))));
+      }
+    }
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}

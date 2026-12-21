@@ -1,0 +1,9 @@
+Let's design car maintanance tracker application. The main idea is that app tracks user records, each record includes current milage and date (today or set manually). There are two types of records: 
+1) maintanance records, by these records app should calculate next maintanace milage or date based on operation type and milage/time between this kind of maintanace. For example changin spark plugs every 2 years to 20.000 km, what's sooner; 
+2) tracking records. For example I want to track how much kilometers or time I did on each set of tyres (summer/winter) or how much I did for my roof rack (when it's installed).
+3) milage tracking, you just add your current milage periodically, app asks you to add milage if it has no other records in certain period of time (configurable), probably monthly.
+4) probably fuel consumption related records, didn't think about that yet.
+
+There also must be a report tab, where I can see my next maintanance, the date could be calculated based on milage progress. And various tracking info (type 2 records) - how much I did on every set of tyres, roof rack, etc.
+
+For reference look at ../rustycoin project, there are could be useful design choices such as encrypted database and rust backend, nextcloud/google drive synchronization, andoid/linux/windows support.

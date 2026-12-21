@@ -1,0 +1,65 @@
+/// Errors crossing the FFI boundary. The UI maps each variant to a localized
+/// message, so variants carry codes/context, never user-facing text.
+#[derive(Debug, thiserror::Error)]
+pub enum CoreError {
+    #[error("wrong PIN, password or recovery code")]
+    WrongCredentials,
+    #[error("too many attempts; retry in {retry_after_secs}s")]
+    TooManyAttempts { retry_after_secs: u64 },
+    #[error("PIN or password does not meet the minimum requirements")]
+    WeakSecret,
+    #[error("vault not found")]
+    VaultNotFound,
+    #[error("vault already exists")]
+    VaultAlreadyExists,
+    #[error("vault is locked")]
+    VaultLocked,
+    #[error("key file is corrupted or unsupported")]
+    CorruptKeyFile,
+    #[error("wrong key or corrupted database")]
+    WrongKeyOrCorrupt,
+    #[error("database schema v{found} is newer than supported v{supported}")]
+    SchemaTooNew { found: u32, supported: u32 },
+    #[error("not found")]
+    NotFound,
+    #[error("invalid input: {0:?}")]
+    Invalid(InvalidReason),
+    #[error("storage error: {0}")]
+    Storage(String),
+    #[error("I/O error: {0}")]
+    Io(String),
+}
+
+impl From<rusqlite::Error> for CoreError {
+    fn from(e: rusqlite::Error) -> Self {
+        match e.sqlite_error_code() {
+            Some(rusqlite::ErrorCode::NotADatabase) => CoreError::WrongKeyOrCorrupt,
+            _ => CoreError::Storage(e.to_string()),
+        }
+    }
+}
+
+impl From<std::io::Error> for CoreError {
+    fn from(e: std::io::Error) -> Self {
+        CoreError::Io(e.to_string())
+    }
+}
+
+/// Why an input was rejected; the UI shows a localized message per variant.
+/// Grows with the domain (vehicles, records) from phase 2 on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InvalidReason {
+    InvalidId,
+    EmptyName,
+    DuplicateName,
+    /// A setting value outside its allowed range.
+    OutOfRange,
+}
+
+impl From<InvalidReason> for CoreError {
+    fn from(r: InvalidReason) -> Self {
+        CoreError::Invalid(r)
+    }
+}
+
+pub type CoreResult<T> = Result<T, CoreError>;
