@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=RustyBucket
+Comment=Car maintenance tracker
+Exec=rustybucket %U
+Icon=dev.rustybucket.app
+Categories=Utility;
+Terminal=false
+StartupWMClass=dev.rustybucket.app

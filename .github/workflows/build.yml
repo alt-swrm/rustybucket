@@ -1,0 +1,212 @@
+# Release builds for Android and Linux. Never runs by itself: start it from
+# the Actions tab or with `gh workflow run build.yml -R alt-swrm/rustybucket`.
+#
+# Android APKs are signed with RustyBucket's release key, restored from the
+# ANDROID_KEYSTORE secret (base64 of the .jks) with ANDROID_KEYSTORE_PASSWORD
+# and passed to Gradle as RB_KEYSTORE_* (app/android/app/build.gradle.kts).
+# The job fails if an APK carries any other key: an APK signed differently
+# can't update an installed app.
+#
+# The build number (tool/build_number.sh) grows with every build, is
+# Android's versionCode and is in the file names
+# (rustybucket-1.0.0-1234-android-arm64-v8a.apk).
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      android:
+        description: Android APKs (one per ABI)
+        type: boolean
+        default: true
+      linux:
+        description: Linux desktop bundle and AppImage
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.47.7
+
+jobs:
+  linux:
+    if: inputs.linux
+    # The oldest supported runner: glibc 2.35, so the bundle runs on 22.04 and newer.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # The shared core (core/Cargo.toml: path = "../../rustykit") lives next
+      # to this repository. Checkout only writes inside the workspace, so
+      # fetch it there and move it beside.
+      - uses: actions/checkout@v7
+        with:
+          repository: alt-swrm/rustykit
+          path: rustykit
+      - name: Place rustykit next to the workspace
+        run: mv rustykit ..
+
+      - name: Build number
+        run: echo "BUILD_NUMBER=$(tool/build_number.sh)" >> "$GITHUB_ENV"
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev librsvg2-bin
+
+      # The jni plugin compiles against the JDK's headers.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+          cache-targets: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # The core compiles in the Google OAuth desktop client when the secrets
+      # exist; without them the app builds fine but hides Google Drive sync.
+      - name: Build
+        working-directory: app
+        env:
+          RB_GOOGLE_CLIENT_ID: ${{ secrets.RB_GOOGLE_CLIENT_ID }}
+          RB_GOOGLE_CLIENT_SECRET: ${{ secrets.RB_GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$RB_GOOGLE_CLIENT_ID" ] || [ -z "$RB_GOOGLE_CLIENT_SECRET" ]; then
+            echo "::warning::Secrets RB_GOOGLE_CLIENT_ID / RB_GOOGLE_CLIENT_SECRET are missing; Google Drive sync will be hidden (Nextcloud works)."
+          fi
+          flutter pub get
+          flutter build linux --release --build-number="$BUILD_NUMBER"
+
+      - name: Package
+        working-directory: app
+        run: |
+          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
+          ../tool/package_linux.sh build/linux/x64/release/bundle "${version%%+*}" "$BUILD_NUMBER" dist
+          echo "ARTIFACT=rustybucket-${version%%+*}-$BUILD_NUMBER-linux-x86_64" >> "$GITHUB_ENV"
+
+      # Single files: uploaded as they are, not zipped.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: app/dist/${{ env.ARTIFACT }}.tar.gz
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: app/dist/${{ env.ARTIFACT }}.AppImage
+          archive: false
+          if-no-files-found: error
+
+  android:
+    if: inputs.android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NDK_VERSION: 29.0.14206865
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: alt-swrm/rustykit
+          path: rustykit
+      - name: Place rustykit next to the workspace
+        run: mv rustykit ..
+
+      - name: Build number
+        run: echo "BUILD_NUMBER=$(tool/build_number.sh)" >> "$GITHUB_ENV"
+
+      # NDK + four Rust targets + Gradle fill the runner's disk.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secrets ANDROID_KEYSTORE / ANDROID_KEYSTORE_PASSWORD are missing; the APKs couldn't update an installed app."
+            exit 1
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "RB_KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
+            echo "RB_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "RB_KEY_ALIAS=rustybucket"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+          cache-targets: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --split-per-abi --build-number="$BUILD_NUMBER"
+
+      - name: Package
+        working-directory: app
+        run: |
+          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
+          mkdir -p dist
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            abi="$(basename "$apk" | sed 's/^app-\(.*\)-release\.apk$/\1/')"
+            cp "$apk" "dist/rustybucket-${version%%+*}-$BUILD_NUMBER-android-$abi.apk"
+          done
+          # Every APK must carry the release key.
+          want="$(keytool -list -v -keystore "$RB_KEYSTORE_FILE" -storepass "$RB_KEYSTORE_PASSWORD" -alias rustybucket \
+            | sed -n 's/^\s*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          for apk in dist/*.apk; do
+            got="$("$apksigner" verify --print-certs "$apk" | grep -m1 -oE 'certificate SHA-256 digest: [0-9a-f]{64}' | awk '{print $NF}')"
+            echo "$(basename "$apk"): $got"
+            [ "$got" = "$want" ] || { echo "::error::$apk is signed with $got, not the release key's $want"; exit 1; }
+          done
+          echo "ARTIFACT=rustybucket-${version%%+*}-$BUILD_NUMBER-android" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: app/dist/*.apk
+          if-no-files-found: error

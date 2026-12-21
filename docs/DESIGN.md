@@ -121,3 +121,15 @@
 - **Tests:**
   - Rust: 59 (fuel spans, cost totals, CSV formatting, validation, and fuel and expense rows through sync merge).
   - Integration: fuel_costs_test (UI entry, Reports, export). All the other integration tests pass, including sync against a real Nextcloud.
+
+## Builds (GitHub Actions)
+- `.github/workflows/build.yml` runs only when started by hand (Actions tab, or `gh workflow run build.yml -R alt-swrm/rustybucket`). It checks out rustykit next to the repository.
+  - Linux: built on Ubuntu 22.04, so it runs on glibc 2.35 and newer. Produces a .tar.gz and an AppImage (tool/package_linux.sh).
+  - Android: one release APK per ABI.
+- Build number: tool/build_number.sh, the count of 10-minute steps since 2026-10-12. It is Android's versionCode and appears in the artifact names.
+- **Signing:** the release key is `~/.android/rustybucket-release.jks` (alias `rustybucket`, password in `~/.android/rustybucket-release.properties`), valid until 2054.
+  - SHA-1 60:A9:A7:20:93:D6:53:78:F1:07:D5:0B:5E:5F:4B:56:79:E7:99:B6, which the Android OAuth client for Google Drive needs.
+  - Local release builds read app/android/key.properties (git-ignored). CI uses the secrets ANDROID_KEYSTORE (base64 of the .jks) and ANDROID_KEYSTORE_PASSWORD.
+  - Lose the key and installed apps can't be updated: keep a backup.
+- Optional secrets RB_GOOGLE_CLIENT_ID / RB_GOOGLE_CLIENT_SECRET put Google Drive into the desktop build.
+- The Linux icon (app/linux/packaging) is a placeholder; the Android launcher icon is still Flutter's default.

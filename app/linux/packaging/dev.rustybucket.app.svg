@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- RustyBucket: a rusty bucket with a wrench. -->
+  <circle cx="128" cy="128" r="120" fill="#D2693A"/>
+  <path d="M78 88 Q128 20 178 88" fill="none" stroke="#5A2810" stroke-width="10" stroke-linecap="round"/>
+  <path d="M64 92 H192 L176 200 Q174 212 162 212 H94 Q82 212 80 200 Z" fill="#9E4720"/>
+  <rect x="58" y="84" width="140" height="18" rx="9" fill="#7A3416"/>
+  <circle cx="104" cy="140" r="6" fill="#C9844F"/>
+  <circle cx="150" cy="176" r="8" fill="#C9844F"/>
+  <g transform="rotate(-40 128 150)" fill="#F4E6DA">
+    <rect x="120" y="118" width="16" height="70" rx="6"/>
+    <path d="M128 92 a22 22 0 1 0 0.1 0 Z M120 98 h16 v22 h-16 Z" fill-rule="evenodd"/>
+  </g>
+</svg>
