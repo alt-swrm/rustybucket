@@ -5,6 +5,10 @@
 //! through all readings when the window holds too few. A type is due at
 //! `last odometer + distance interval` or `last date + months`, whichever
 //! comes first; the distance is turned into a date with the driving rate.
+//!
+//! A record without a reading gets one when needed ([`odometer_at`]):
+//! interpolated between the readings around its date, or extrapolated at the
+//! driving rate beyond them. Estimates never feed the rate.
 
 use rusqlite::Connection;
 use uuid::Uuid;
@@ -40,6 +44,8 @@ pub struct DueItem {
     /// When it was last done: the latest maintenance record, else the baseline.
     pub last_date: Option<String>,
     pub last_odometer: Option<i64>,
+    /// `last_odometer` was estimated: the record has no reading.
+    pub last_odometer_estimated: bool,
     pub from_baseline: bool,
     pub due_odometer: Option<i64>,
     /// `last_date + interval_months`.
@@ -94,25 +100,59 @@ pub fn daily_rate(readings: &[Reading]) -> Option<f64> {
     fit(&readings[start..]).or_else(|| fit(readings))
 }
 
-/// The latest reading moved forward to `today` at the driving rate.
-fn estimate(latest: Option<Reading>, rate: Option<f64>, today: Date) -> Option<i64> {
-    latest.map(|l| {
-        let ahead = l.date.days_until(today).max(0) as f64;
-        l.odometer + rate.map_or(0, |r| (r * ahead).round() as i64)
-    })
+/// The odometer on `date`, from `readings` (oldest first):
+/// - on a reading's date, that reading (the highest of the day);
+/// - between two readings, interpolated by days;
+/// - after the last, moved forward at the driving rate (the last reading
+///   itself without a rate);
+/// - before the first, moved back at the driving rate, not below 0 (None
+///   without a rate).
+pub fn odometer_at(readings: &[Reading], rate: Option<f64>, date: Date) -> Option<i64> {
+    let split = readings.partition_point(|r| r.date <= date);
+    let before = readings[..split].last();
+    let after = readings[split..].first();
+    match (before, after) {
+        (Some(b), _) if b.date == date => Some(b.odometer),
+        (Some(b), Some(a)) => {
+            let span = b.date.days_until(a.date) as f64;
+            let part = b.date.days_until(date) as f64;
+            let gain = (a.odometer - b.odometer).max(0) as f64;
+            Some(b.odometer + (gain * part / span).round() as i64)
+        }
+        (Some(b), None) => {
+            let ahead = b.date.days_until(date) as f64;
+            Some(b.odometer + rate.map_or(0, |r| (r * ahead).round() as i64))
+        }
+        (None, Some(a)) => {
+            let back = date.days_until(a.date) as f64;
+            rate.map(|r| (a.odometer - (r * back).round() as i64).max(0))
+        }
+        (None, None) => None,
+    }
 }
 
-/// Estimated odometer of a vehicle today, from its readings.
-pub(crate) fn estimated_odometer(readings: &[Reading], today: Date) -> Option<i64> {
-    let latest = readings.iter().copied().max_by_key(|r| (r.date, r.odometer));
-    estimate(latest, daily_rate(readings), today)
+/// The odometer of a vehicle on `date` (`YYYY-MM-DD`), estimated from its readings.
+pub fn estimate_on(conn: &Connection, vehicle_id: &str, date: &str) -> CoreResult<Option<i64>> {
+    let vehicle = parse_id(vehicle_id)?;
+    vehicle::require(conn, vehicle)?;
+    let readings = record::readings(conn, vehicle)?;
+    Ok(odometer_at(&readings, daily_rate(&readings), Date::parse(date.trim())?))
 }
 
-fn item(t: &MaintenanceType, last: Option<Reading>, baseline: (Option<Date>, Option<i64>),
+/// When a type was last done; `odometer` is None when the record had no
+/// reading and none could be estimated.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Done {
+    pub date: Date,
+    pub odometer: Option<i64>,
+    pub estimated: bool,
+}
+
+fn item(t: &MaintenanceType, last: Option<Done>, baseline: (Option<Date>, Option<i64>),
         rate: Option<f64>, latest: Option<Reading>, estimated: Option<i64>, today: Date) -> DueItem {
-    let (last_date, last_odometer, from_baseline) = match last {
-        Some(r) => (Some(r.date), Some(r.odometer), false),
-        None => (baseline.0, baseline.1, baseline.0.is_some() || baseline.1.is_some()),
+    let (last_date, last_odometer, from_baseline, last_estimated) = match last {
+        Some(r) => (Some(r.date), r.odometer, false, r.estimated),
+        None => (baseline.0, baseline.1, baseline.0.is_some() || baseline.1.is_some(), false),
     };
     let due_odometer = t.interval_distance.zip(last_odometer).map(|(i, o)| o + i);
     let by_time = t.interval_months.zip(last_date).map(|(m, d)| d.add_months(m));
@@ -147,6 +187,7 @@ fn item(t: &MaintenanceType, last: Option<Reading>, baseline: (Option<Date>, Opt
         interval_months: t.interval_months,
         last_date: last_date.map(|d| d.to_string()),
         last_odometer,
+        last_odometer_estimated: last_estimated && last_odometer.is_some(),
         from_baseline,
         due_odometer,
         due_date_by_time: by_time.map(|d| d.to_string()),
@@ -166,8 +207,14 @@ pub fn forecast(conn: &Connection, vehicle_id: &str, today: &str) -> CoreResult<
     let readings = record::readings(conn, vehicle)?;
     let latest = readings.iter().copied().max_by_key(|r| (r.date, r.odometer));
     let rate = daily_rate(&readings);
-    let estimated = estimate(latest, rate, today);
-    let done = record::last_done(conn, vehicle)?;
+    let estimated = odometer_at(&readings, rate, today);
+    let done: std::collections::HashMap<Uuid, Done> = record::last_done(conn, vehicle)?
+        .into_iter()
+        .map(|(t, (date, odometer))| {
+            let odo = odometer.or_else(|| odometer_at(&readings, rate, date));
+            (t, Done { date, odometer: odo, estimated: odometer.is_none() })
+        })
+        .collect();
 
     let mut items = Vec::new();
     for t in maintenance::list(conn, vehicle_id)? {
@@ -228,6 +275,69 @@ mod tests {
         assert!((rate - 30.0).abs() < 1e-9, "{rate}");
         // Never negative, even after an odometer swap.
         assert_eq!(daily_rate(&[r("2026-01-01", 5_000), r("2026-03-01", 100)]), Some(0.0));
+    }
+
+    /// Readings from a real service history (dates and odometer only).
+    fn passat() -> Vec<Reading> {
+        [
+            ("2022-09-04", 41_001), ("2022-09-12", 41_375), ("2022-10-02", 42_070), ("2023-08-11", 49_833),
+            ("2024-08-12", 57_238), ("2025-05-29", 65_700), ("2025-06-01", 65_754), ("2026-03-15", 69_953),
+            ("2026-06-18", 73_645), ("2026-06-24", 73_754), ("2026-10-28", 79_127), ("2026-11-12", 79_583),
+        ]
+        .into_iter()
+        .map(|(d, o)| r(d, o))
+        .collect()
+    }
+
+    #[test]
+    fn odometer_between_readings_is_interpolated() {
+        let rs = passat();
+        let rate = daily_rate(&rs);
+        let at = |d: &str| odometer_at(&rs, rate, Date::parse(d).unwrap());
+        // 278 of 313 days from 42 070 to 49 833.
+        assert_eq!(at("2023-07-07"), Some(48_965));
+        // 77 of 290 days from 57 238 to 65 700.
+        assert_eq!(at("2024-10-28"), Some(59_485));
+        // A reading's own date gives the reading.
+        assert_eq!(at("2023-08-11"), Some(49_833));
+        // After the last reading: forward at the driving rate.
+        let ahead = at("2026-12-12").unwrap();
+        assert!(ahead > 79_583 && ahead < 81_500, "{ahead}");
+        // Before the first: back at the rate, never below zero.
+        let back = at("2022-08-01").unwrap();
+        assert!(back < 41_001 && back > 39_000, "{back}");
+        assert_eq!(odometer_at(&rs, rate, Date::parse("1990-01-01").unwrap()), Some(0));
+        // No rate: forward stays at the last reading, back is unknown.
+        let one = [r("2026-01-01", 1_000)];
+        assert_eq!(odometer_at(&one, None, Date::parse("2026-02-01").unwrap()), Some(1_000));
+        assert_eq!(odometer_at(&one, None, Date::parse("2025-12-01").unwrap()), None);
+        assert_eq!(odometer_at(&[], None, Date::parse("2025-12-01").unwrap()), None);
+        // A lower later reading (odometer replaced) doesn't run backwards.
+        let swapped = [r("2026-01-01", 90_000), r("2026-01-11", 100)];
+        assert_eq!(odometer_at(&swapped, None, Date::parse("2026-01-06").unwrap()), Some(90_000));
+    }
+
+    #[test]
+    fn service_without_reading_uses_the_estimate() {
+        let c = db();
+        let v = vehicle::create(&c, &vehicle_input("A"), &std::collections::HashMap::new()).unwrap();
+        let oil = maintenance::create(&c, &v.id, &type_input("Oil", Some(15_000), Some(12))).unwrap();
+        crate::domain::record::create(&c, &mileage(&v.id, "2026-01-01", 10_000)).unwrap();
+        crate::domain::record::create(&c, &mileage(&v.id, "2026-01-31", 13_000)).unwrap();
+        let svc = crate::domain::record::create(&c, &crate::domain::record::RecordInput {
+            odometer: None,
+            ..service(&v.id, "2026-01-11", 0, &[&oil.id])
+        })
+        .unwrap();
+        assert_eq!((svc.odometer, svc.estimated_odometer), (None, Some(11_000)));
+        let f = forecast(&c, &v.id, "2026-02-01").unwrap();
+        let item = f.items.iter().find(|i| i.type_id == oil.id).unwrap();
+        assert_eq!(item.last_odometer, Some(11_000));
+        assert!(item.last_odometer_estimated);
+        assert_eq!(item.due_odometer, Some(26_000));
+        // The estimate isn't a reading: the rate and the latest reading ignore it.
+        assert_eq!(f.latest_odometer, Some(13_000));
+        assert_eq!(estimate_on(&c, &v.id, "2026-01-21").unwrap(), Some(12_000));
     }
 
     fn type_input(name: &str, km: Option<i64>, months: Option<u32>) -> MaintenanceTypeInput {

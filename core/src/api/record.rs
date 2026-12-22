@@ -25,3 +25,9 @@ pub fn check_odometer(vehicle_id: String, except: Option<String>, date: String, 
     -> CoreResult<Option<OdometerConflict>> {
     with_db(|c| record::odometer_conflict(c, &vehicle_id, except.as_deref(), &date, odometer))
 }
+
+/// The vehicle's odometer on `date`, estimated from its readings: what a
+/// record left without one counts as.
+pub fn estimate_odometer(vehicle_id: String, date: String) -> CoreResult<Option<i64>> {
+    with_db(|c| crate::domain::forecast::estimate_on(c, &vehicle_id, &date))
+}

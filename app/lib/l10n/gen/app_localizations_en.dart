@@ -1352,4 +1352,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get costsUpgrades => 'Upgrades';
+
+  @override
+  String get odometerEstimated =>
+      'Leave empty if unknown: the estimate is used';
 }

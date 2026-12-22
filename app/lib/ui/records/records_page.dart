@@ -122,9 +122,12 @@ class _RecordTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final r = record;
-    final odo = r.odometer == null
-        ? null
-        : '${formatInt(context, r.odometer!)} ${unitLabel(l, vehicle.distanceUnit)}';
+    final unit = unitLabel(l, vehicle.distanceUnit);
+    final odo = r.odometer != null
+        ? '${formatInt(context, r.odometer!)} $unit'
+        : r.estimatedOdometer != null
+        ? '≈ ${formatInt(context, r.estimatedOdometer!)} $unit'
+        : null;
     final fuel = r.fuel;
     final ev = r.tracking;
     final title = switch (r.kind) {

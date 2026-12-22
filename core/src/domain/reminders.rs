@@ -54,7 +54,7 @@ pub fn reminders(conn: &Connection, today: &str) -> CoreResult<Reminders> {
         let id = super::parse_id(&v.id)?;
         if period > 0 {
             let last: Option<String> = conn.query_row(
-                "SELECT max(date) FROM record WHERE vehicle_id = ?1 AND deleted = 0",
+                "SELECT max(date) FROM record WHERE vehicle_id = ?1 AND deleted = 0 AND odometer IS NOT NULL",
                 [id],
                 |r| r.get(0),
             )?;

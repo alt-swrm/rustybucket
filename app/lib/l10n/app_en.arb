@@ -863,5 +863,6 @@
   "repairWorkRepair": "Repair",
   "repairWorkUpgrade": "Upgrade",
   "costsRepairs": "Repairs",
-  "costsUpgrades": "Upgrades"
+  "costsUpgrades": "Upgrades",
+  "odometerEstimated": "Leave empty if unknown: the estimate is used"
 }

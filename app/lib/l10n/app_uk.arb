@@ -372,5 +372,6 @@
   "repairWorkRepair": "Ремонт",
   "repairWorkUpgrade": "Доробка",
   "costsRepairs": "Ремонти",
-  "costsUpgrades": "Доробки"
+  "costsUpgrades": "Доробки",
+  "odometerEstimated": "Залиште порожнім, якщо невідомо: буде використано оцінку"
 }

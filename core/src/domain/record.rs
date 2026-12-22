@@ -12,7 +12,7 @@ use crate::clock;
 use crate::error::{CoreError, CoreResult, InvalidReason};
 
 use super::date::Date;
-use super::{new_id, parse_id, vehicle};
+use super::{forecast, new_id, parse_id, vehicle};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RecordKind {
@@ -31,6 +31,18 @@ pub enum RecordKind {
 }
 
 impl RecordKind {
+    /// Kinds that are themselves readings: they can't go without one.
+    /// (Fill-ups measure consumption between real readings.)
+    pub fn needs_odometer(self) -> bool {
+        matches!(self, Self::Mileage | Self::Fuel)
+    }
+
+    /// Kinds where a missing reading is estimated when needed: work done on
+    /// the vehicle at some mileage. (An expense isn't tied to the odometer.)
+    pub fn estimates_odometer(self) -> bool {
+        matches!(self, Self::Maintenance | Self::Tracking | Self::Repair)
+    }
+
     fn as_str(self) -> &'static str {
         match self {
             Self::Mileage => "mileage",
@@ -165,8 +177,13 @@ pub struct Record {
     pub kind: RecordKind,
     /// `YYYY-MM-DD`.
     pub date: String,
-    /// In the vehicle's distance unit. Only expenses may lack it.
+    /// In the vehicle's distance unit, as entered. Mileage and fuel records
+    /// always have one.
     pub odometer: Option<i64>,
+    /// Without `odometer`, on maintenance, tracking and repair records: the
+    /// reading estimated from the others for this date (see
+    /// [`forecast::odometer_at`]). Changes as readings are added.
+    pub estimated_odometer: Option<i64>,
     /// Minor units of the vehicle's currency; not on mileage records.
     pub cost: Option<i64>,
     pub notes: String,
@@ -187,7 +204,7 @@ pub struct RecordInput {
     pub vehicle_id: String,
     pub kind: RecordKind,
     pub date: String,
-    /// Required except on expenses.
+    /// Required on mileage and fuel records; elsewhere left out when unknown.
     pub odometer: Option<i64>,
     pub cost: Option<i64>,
     pub notes: String,
@@ -242,6 +259,7 @@ fn from_row(r: &Row) -> rusqlite::Result<Record> {
         kind: RecordKind::parse(&r.get::<_, String>(2)?),
         date: r.get(3)?,
         odometer: r.get(4)?,
+        estimated_odometer: None,
         cost: r.get(5)?,
         notes: r.get(6)?,
         type_ids: Vec::new(),
@@ -321,10 +339,20 @@ pub fn list(conn: &Connection, vehicle_id: &str) -> CoreResult<Vec<Record>> {
          ORDER BY date DESC, odometer DESC, created_at DESC"
     ))?;
     let mut rows: Vec<Record> = st.query_map([vehicle], from_row)?.collect::<Result<_, _>>()?;
+    let readings = readings(conn, vehicle)?;
+    let rate = forecast::daily_rate(&readings);
     for r in &mut rows {
         load_details(conn, r)?;
+        estimate(r, &readings, rate)?;
     }
     Ok(rows)
+}
+
+fn estimate(rec: &mut Record, readings: &[Reading], rate: Option<f64>) -> CoreResult<()> {
+    if rec.odometer.is_none() && rec.kind.estimates_odometer() {
+        rec.estimated_odometer = forecast::odometer_at(readings, rate, Date::parse(&rec.date)?);
+    }
+    Ok(())
 }
 
 pub fn get(conn: &Connection, id: Uuid) -> CoreResult<Record> {
@@ -333,6 +361,10 @@ pub fn get(conn: &Connection, id: Uuid) -> CoreResult<Record> {
         .optional()?
         .ok_or(CoreError::NotFound)?;
     load_details(conn, &mut rec)?;
+    if rec.odometer.is_none() && rec.kind.estimates_odometer() {
+        let readings = readings(conn, parse_id(&rec.vehicle_id)?)?;
+        estimate(&mut rec, &readings, forecast::daily_rate(&readings))?;
+    }
     Ok(rec)
 }
 
@@ -355,7 +387,7 @@ fn clean(conn: &Connection, input: &RecordInput) -> CoreResult<Clean> {
     if input.odometer.is_some_and(|o| o < 0) || input.cost.is_some_and(|c| c < 0) {
         return Err(InvalidReason::OutOfRange.into());
     }
-    if input.odometer.is_none() && input.kind != RecordKind::Expense {
+    if input.odometer.is_none() && input.kind.needs_odometer() {
         return Err(InvalidReason::OdometerRequired.into());
     }
     let mut types = Vec::new();
@@ -557,19 +589,23 @@ pub(crate) fn readings(conn: &Connection, vehicle: Uuid) -> CoreResult<Vec<Readi
     Ok(out)
 }
 
-/// The latest maintenance record covering each type: type id → reading.
-pub(crate) fn last_done(conn: &Connection, vehicle: Uuid) -> CoreResult<std::collections::HashMap<Uuid, Reading>> {
+/// The latest maintenance record covering each type: type id → its date and
+/// reading (None when the record has none).
+pub(crate) fn last_done(conn: &Connection, vehicle: Uuid)
+    -> CoreResult<std::collections::HashMap<Uuid, (Date, Option<i64>)>> {
     let mut st = conn.prepare(
         "SELECT rm.type_id, r.date, r.odometer FROM record r JOIN record_maintenance rm ON rm.record_id = r.id
          WHERE r.vehicle_id = ?1 AND r.deleted = 0 AND r.kind = 'maintenance'
-         ORDER BY r.date, r.odometer",
+         ORDER BY r.date, r.odometer IS NOT NULL, r.odometer",
     )?;
-    let rows = st.query_map([vehicle], |r| Ok((r.get::<_, Uuid>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?)))?;
+    let rows = st.query_map([vehicle], |r| {
+        Ok((r.get::<_, Uuid>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i64>>(2)?))
+    })?;
     let mut out = std::collections::HashMap::new();
     for row in rows {
         let (t, d, odometer) = row?;
         // Ordered oldest first, so the last insert wins.
-        out.insert(t, Reading { date: Date::parse(&d)?, odometer });
+        out.insert(t, (Date::parse(&d)?, odometer));
     }
     Ok(out)
 }
@@ -736,7 +772,6 @@ pub(crate) mod tests {
         };
         assert_eq!(err(input(" ", RepairWork::Repair)), InvalidReason::RepairTitleRequired);
         assert_eq!(err(RecordInput { repair: None, ..input("x", RepairWork::Repair) }), InvalidReason::RepairTitleRequired);
-        assert_eq!(err(RecordInput { odometer: None, ..input("x", RepairWork::Repair) }), InvalidReason::OdometerRequired);
         assert_eq!(
             err(RecordInput { kind: RecordKind::Expense, ..input("x", RepairWork::Repair) }),
             InvalidReason::OutOfRange

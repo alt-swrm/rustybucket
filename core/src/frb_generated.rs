@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 60226026;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 59965794;
 
 // Section: executor
 
@@ -539,6 +539,41 @@ fn wire__crate__api__vehicle__delete_vehicle_impl(
             move |context| {
                 transform_result_sse::<_, crate::error::CoreError>((move || {
                     let output_ok = crate::api::vehicle::delete_vehicle(api_id)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__record__estimate_odometer_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "estimate_odometer",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_vehicle_id = <String>::sse_decode(&mut deserializer);
+            let api_date = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::error::CoreError>((move || {
+                    let output_ok =
+                        crate::api::record::estimate_odometer(api_vehicle_id, api_date)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2666,6 +2701,7 @@ impl SseDecode for crate::domain::forecast::DueItem {
         let mut var_intervalMonths = <Option<u32>>::sse_decode(deserializer);
         let mut var_lastDate = <Option<String>>::sse_decode(deserializer);
         let mut var_lastOdometer = <Option<i64>>::sse_decode(deserializer);
+        let mut var_lastOdometerEstimated = <bool>::sse_decode(deserializer);
         let mut var_fromBaseline = <bool>::sse_decode(deserializer);
         let mut var_dueOdometer = <Option<i64>>::sse_decode(deserializer);
         let mut var_dueDateByTime = <Option<String>>::sse_decode(deserializer);
@@ -2681,6 +2717,7 @@ impl SseDecode for crate::domain::forecast::DueItem {
             interval_months: var_intervalMonths,
             last_date: var_lastDate,
             last_odometer: var_lastOdometer,
+            last_odometer_estimated: var_lastOdometerEstimated,
             from_baseline: var_fromBaseline,
             due_odometer: var_dueOdometer,
             due_date_by_time: var_dueDateByTime,
@@ -3411,6 +3448,7 @@ impl SseDecode for crate::domain::record::Record {
         let mut var_kind = <crate::domain::record::RecordKind>::sse_decode(deserializer);
         let mut var_date = <String>::sse_decode(deserializer);
         let mut var_odometer = <Option<i64>>::sse_decode(deserializer);
+        let mut var_estimatedOdometer = <Option<i64>>::sse_decode(deserializer);
         let mut var_cost = <Option<i64>>::sse_decode(deserializer);
         let mut var_notes = <String>::sse_decode(deserializer);
         let mut var_typeIds = <Vec<String>>::sse_decode(deserializer);
@@ -3427,6 +3465,7 @@ impl SseDecode for crate::domain::record::Record {
             kind: var_kind,
             date: var_date,
             odometer: var_odometer,
+            estimated_odometer: var_estimatedOdometer,
             cost: var_cost,
             notes: var_notes,
             type_ids: var_typeIds,
@@ -3880,140 +3919,141 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__api__tracking__delete_tracked_item_impl(port, ptr, rust_vec_len, data_len)
         }
         14 => wire__crate__api__vehicle__delete_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__report__export_csv_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__report__fuel_stats_impl(port, ptr, rust_vec_len, data_len),
-        17 => {
+        15 => wire__crate__api__record__estimate_odometer_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__report__export_csv_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__report__fuel_stats_impl(port, ptr, rust_vec_len, data_len),
+        18 => {
             wire__crate__api__settings__get_auto_lock_secs_impl(port, ptr, rust_vec_len, data_len)
         }
-        18 => wire__crate__api__settings__get_mileage_reminder_days_impl(
+        19 => wire__crate__api__settings__get_mileage_reminder_days_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__tracking__get_reminders_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__system__init_app_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__maintenance__list_maintenance_types_impl(
+        20 => wire__crate__api__tracking__get_reminders_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__system__init_app_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__maintenance__list_maintenance_types_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__record__list_records_impl(port, ptr, rust_vec_len, data_len),
-        23 => {
+        23 => wire__crate__api__record__list_records_impl(port, ptr, rust_vec_len, data_len),
+        24 => {
             wire__crate__api__tracking__list_tracked_items_impl(port, ptr, rust_vec_len, data_len)
         }
-        24 => wire__crate__api__vehicle__list_vehicles_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__maintenance__maintenance_forecast_impl(
+        25 => wire__crate__api__vehicle__list_vehicles_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__maintenance__maintenance_forecast_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => {
+        28 => {
             wire__crate__api__settings__set_auto_lock_secs_impl(port, ptr, rust_vec_len, data_len)
         }
-        28 => wire__crate__api__maintenance__set_maintenance_type_archived_impl(
+        29 => wire__crate__api__maintenance__set_maintenance_type_archived_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__settings__set_mileage_reminder_days_impl(
+        30 => wire__crate__api__settings__set_mileage_reminder_days_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__tracking__set_tracked_item_archived_impl(
+        31 => wire__crate__api__tracking__set_tracked_item_archived_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => {
+        32 => {
             wire__crate__api__vehicle__set_vehicle_archived_impl(port, ptr, rust_vec_len, data_len)
         }
-        32 => wire__crate__api__sync__sync_connect_manual_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__sync__sync_create_group_impl(port, ptr, rust_vec_len, data_len),
-        34 => {
+        33 => wire__crate__api__sync__sync_connect_manual_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__sync__sync_create_group_impl(port, ptr, rust_vec_len, data_len),
+        35 => {
             wire__crate__api__sync__sync_debug_delete_remote_impl(port, ptr, rust_vec_len, data_len)
         }
-        35 => wire__crate__api__sync__sync_devices_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__sync__sync_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__sync__sync_erase_requests_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__sync__sync_google_connect_refresh_token_impl(
+        36 => wire__crate__api__sync__sync_devices_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__sync__sync_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__sync__sync_erase_requests_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__sync__sync_google_connect_refresh_token_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__sync__sync_google_connect_token_impl(
+        40 => wire__crate__api__sync__sync_google_connect_token_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => {
+        43 => {
             wire__crate__api__sync__sync_google_login_finish_impl(port, ptr, rust_vec_len, data_len)
         }
-        43 => {
+        44 => {
             wire__crate__api__sync__sync_google_login_start_impl(port, ptr, rust_vec_len, data_len)
         }
-        44 => wire__crate__api__sync__sync_join_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__sync__sync_login_poll_impl(port, ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__sync__sync_login_start_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__sync__sync_now_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__sync__sync_pairing_code_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__sync__sync_remove_device_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__sync__sync_status_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__tracking__tracking_totals_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__maintenance__update_maintenance_type_impl(
+        45 => wire__crate__api__sync__sync_join_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__sync__sync_login_poll_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__sync__sync_login_start_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__sync__sync_now_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__sync__sync_pairing_code_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__sync__sync_remove_device_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__sync__sync_status_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__tracking__tracking_totals_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__maintenance__update_maintenance_type_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__record__update_record_impl(port, ptr, rust_vec_len, data_len),
-        56 => {
+        56 => wire__crate__api__record__update_record_impl(port, ptr, rust_vec_len, data_len),
+        57 => {
             wire__crate__api__tracking__update_tracked_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        57 => wire__crate__api__vehicle__update_vehicle_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__vault__vault_change_secret_impl(port, ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
-        61 => {
+        58 => wire__crate__api__vehicle__update_vehicle_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__vault__vault_change_secret_impl(port, ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
+        62 => {
             wire__crate__api__vault__vault_disable_biometric_impl(port, ptr, rust_vec_len, data_len)
         }
-        62 => wire__crate__api__vault__vault_dismiss_erased_notice_impl(
+        63 => wire__crate__api__vault__vault_dismiss_erased_notice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        63 => {
+        64 => {
             wire__crate__api__vault__vault_enable_biometric_impl(port, ptr, rust_vec_len, data_len)
         }
-        64 => wire__crate__api__vault__vault_erased_notice_impl(port, ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__vault__vault_regenerate_recovery_code_impl(
+        65 => wire__crate__api__vault__vault_erased_notice_impl(port, ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__vault__vault_regenerate_recovery_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__vault__vault_unlock_with_biometric_key_impl(
+        69 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__vault__vault_unlock_with_biometric_key_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        70 => wire__crate__api__vault__vault_unlock_with_recovery_code_impl(
+        71 => wire__crate__api__vault__vault_unlock_with_recovery_code_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__vault__vault_unlock_with_secret_impl(
+        72 => wire__crate__api__vault__vault_unlock_with_secret_impl(
             port,
             ptr,
             rust_vec_len,
@@ -4031,16 +4071,16 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        26 => wire__crate__api__vehicle__maintenance_presets_impl(ptr, rust_vec_len, data_len),
-        40 => {
+        27 => wire__crate__api__vehicle__maintenance_presets_impl(ptr, rust_vec_len, data_len),
+        41 => {
             wire__crate__api__sync__sync_google_desktop_available_impl(ptr, rust_vec_len, data_len)
         }
-        41 => wire__crate__api__sync__sync_google_login_cancel_impl(ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__sync__sync_pairing_info_impl(ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__sync__sync_set_google_token_impl(ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__vault__vault_biometric_enabled_impl(ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__vault__vault_is_unlocked_impl(ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__vault__vault_lock_impl(ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__sync__sync_google_login_cancel_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__sync__sync_pairing_info_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__sync__sync_set_google_token_impl(ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__vault__vault_biometric_enabled_impl(ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__vault__vault_is_unlocked_impl(ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__vault__vault_lock_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4276,6 +4316,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::forecast::DueItem {
             self.interval_months.into_into_dart().into_dart(),
             self.last_date.into_into_dart().into_dart(),
             self.last_odometer.into_into_dart().into_dart(),
+            self.last_odometer_estimated.into_into_dart().into_dart(),
             self.from_baseline.into_into_dart().into_dart(),
             self.due_odometer.into_into_dart().into_dart(),
             self.due_date_by_time.into_into_dart().into_dart(),
@@ -4733,6 +4774,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::record::Record {
             self.kind.into_into_dart().into_dart(),
             self.date.into_into_dart().into_dart(),
             self.odometer.into_into_dart().into_dart(),
+            self.estimated_odometer.into_into_dart().into_dart(),
             self.cost.into_into_dart().into_dart(),
             self.notes.into_into_dart().into_dart(),
             self.type_ids.into_into_dart().into_dart(),
@@ -5403,6 +5445,7 @@ impl SseEncode for crate::domain::forecast::DueItem {
         <Option<u32>>::sse_encode(self.interval_months, serializer);
         <Option<String>>::sse_encode(self.last_date, serializer);
         <Option<i64>>::sse_encode(self.last_odometer, serializer);
+        <bool>::sse_encode(self.last_odometer_estimated, serializer);
         <bool>::sse_encode(self.from_baseline, serializer);
         <Option<i64>>::sse_encode(self.due_odometer, serializer);
         <Option<String>>::sse_encode(self.due_date_by_time, serializer);
@@ -5980,6 +6023,7 @@ impl SseEncode for crate::domain::record::Record {
         <crate::domain::record::RecordKind>::sse_encode(self.kind, serializer);
         <String>::sse_encode(self.date, serializer);
         <Option<i64>>::sse_encode(self.odometer, serializer);
+        <Option<i64>>::sse_encode(self.estimated_odometer, serializer);
         <Option<i64>>::sse_encode(self.cost, serializer);
         <String>::sse_encode(self.notes, serializer);
         <Vec<String>>::sse_encode(self.type_ids, serializer);

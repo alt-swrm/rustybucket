@@ -130,6 +130,22 @@
 - CSV export: `category` holds the kind of work for repairs, and a new `title` column comes before `notes` (17 columns).
 - Devices with schema v005 get "update required" from v006 peers.
 
+## Optional odometer and estimates — added 2026-12-22
+- Schema v007: only mileage and fuel records must have a reading. Maintenance, tracking, repair and expense records may leave it empty when it isn't known (old services, work done elsewhere).
+- `forecast::odometer_at(readings, rate, date)` estimates the reading on any date:
+  - On a reading's date: that reading.
+  - Between two readings: interpolated by days, never running backwards.
+  - After the last reading: extended at the driving rate.
+  - Before the first: extended backwards at the driving rate, not below 0; unknown without a rate.
+- Estimates are computed when needed and never stored, so they follow the readings as these change. They never feed the driving rate, the mileage reminder or the cost distance.
+- Where they appear:
+  - `Record.estimated_odometer` (maintenance, tracking, repair); the list shows "≈ 48,965 km".
+  - "Last done" in the forecast (`DueItem.last_odometer_estimated`, shown with "≈"), and from it the due-at mileage.
+  - Tracking span ends.
+  - The record editor hints the estimate for the chosen date. Before this it hinted today's estimate whatever the date, so a 2023 record showed ~81 000 km.
+- The CSV keeps the odometer as entered: empty when it wasn't.
+- Devices with schema v006 get "update required" from v007 peers.
+
 ## Builds (GitHub Actions)
 - `.github/workflows/build.yml` runs only when started by hand (Actions tab, or `gh workflow run build.yml -R alt-swrm/rustybucket`). It checks out rustykit next to the repository.
   - Linux: built on Ubuntu 22.04, so it runs on glibc 2.35 and newer. Produces a .tar.gz and an AppImage (tool/package_linux.sh).

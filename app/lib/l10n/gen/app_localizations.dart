@@ -2335,6 +2335,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrades'**
   String get costsUpgrades;
+
+  /// No description provided for @odometerEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty if unknown: the estimate is used'**
+  String get odometerEstimated;
 }
 
 class _AppLocalizationsDelegate

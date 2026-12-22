@@ -12,6 +12,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/v004_sync.sql"),
     include_str!("migrations/v005_fuel_expenses.sql"),
     include_str!("migrations/v006_repairs.sql"),
+    include_str!("migrations/v007_optional_odometer.sql"),
 ];
 
 pub const LATEST: u32 = MIGRATIONS.len() as u32;

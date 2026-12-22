@@ -1366,4 +1366,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get costsUpgrades => 'Доробки';
+
+  @override
+  String get odometerEstimated =>
+      'Залиште порожнім, якщо невідомо: буде використано оцінку';
 }

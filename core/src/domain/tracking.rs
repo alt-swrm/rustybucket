@@ -201,15 +201,25 @@ pub fn totals(conn: &Connection, vehicle_id: &str, today: &str) -> CoreResult<Ve
     )?;
     let events = st
         .query_map([vehicle], |r| {
-            Ok((r.get::<_, Uuid>(0)?.to_string(), r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?))
+            Ok((
+                r.get::<_, Uuid>(0)?.to_string(),
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, Option<i64>>(3)?,
+            ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
 
+    // Events without a reading get the estimate for their date.
+    let readings = record::readings(conn, vehicle)?;
+    let rate = forecast::daily_rate(&readings);
     let mut open: HashMap<String, Point> = HashMap::new();
     let mut holder: HashMap<String, String> = HashMap::new();
     let mut spans: HashMap<String, Vec<Span>> = HashMap::new();
     for (item, action, date, odometer) in events {
-        let at = Point { date: Date::parse(&date)?, odometer };
+        let date = Date::parse(&date)?;
+        let odometer = odometer.or_else(|| forecast::odometer_at(&readings, rate, date)).unwrap_or(0);
+        let at = Point { date, odometer };
         let slot = slot_of.get(&item).cloned().flatten();
         match TrackingAction::parse(&action) {
             TrackingAction::Install => {
@@ -238,8 +248,7 @@ pub fn totals(conn: &Connection, vehicle_id: &str, today: &str) -> CoreResult<Ve
         }
     }
 
-    let readings = record::readings(conn, vehicle)?;
-    let now_odometer = forecast::estimated_odometer(&readings, today).unwrap_or(0);
+    let now_odometer = forecast::odometer_at(&readings, rate, today).unwrap_or(0);
     let mut out = Vec::new();
     for item in items {
         let mut list = spans.remove(&item.id).unwrap_or_default();
@@ -269,6 +278,7 @@ pub(crate) mod tests {
     use super::*;
     use crate::domain::record::TrackingAction::{Install, Remove};
     use crate::domain::record::tests::{mileage, tracking};
+    use crate::domain::record::{self, RecordInput};
     use crate::domain::testutil::db;
     use crate::domain::vehicle::tests::input as vehicle_input;
 
@@ -300,6 +310,22 @@ pub(crate) mod tests {
             record::create(&c, &tracking(&w.id, "2026-01-01", 1, &t.id, Install)),
             Err(CoreError::Invalid(InvalidReason::WrongVehicle))
         ));
+    }
+
+    #[test]
+    fn events_without_reading_use_the_estimate() {
+        let c = db();
+        let v = vehicle::create(&c, &vehicle_input("A"), &HashMap::new()).unwrap();
+        let rack = create(&c, &v.id, &input("Roof rack", None)).unwrap();
+        record::create(&c, &mileage(&v.id, "2026-01-01", 10_000)).unwrap();
+        record::create(&c, &mileage(&v.id, "2026-03-02", 16_000)).unwrap();
+        let no_reading = |date: &str, action| RecordInput { odometer: None, ..tracking(&v.id, date, 0, &rack.id, action) };
+        record::create(&c, &no_reading("2026-01-11", Install)).unwrap();
+        record::create(&c, &no_reading("2026-02-10", Remove)).unwrap();
+        let t = totals(&c, &v.id, "2026-03-02").unwrap();
+        let s = &t[0].spans[0];
+        // 100 km a day between the readings.
+        assert_eq!((s.start_odometer, s.end_odometer, s.distance), (11_000, Some(14_000), 3_000));
     }
 
     #[test]

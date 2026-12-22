@@ -109,6 +109,11 @@ String formatConsumption(
   };
 }
 
+/// Mileage and fuel records are readings themselves; other kinds may leave
+/// the odometer empty (maintenance, tracking and repairs then use an estimate).
+bool needsOdometer(RecordKind k) =>
+    k == RecordKind.mileage || k == RecordKind.fuel;
+
 String recordKindLabel(AppLocalizations l, RecordKind k) => switch (k) {
   RecordKind.mileage => l.recordKindMileage,
   RecordKind.maintenance => l.recordKindMaintenance,

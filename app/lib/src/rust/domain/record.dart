@@ -87,8 +87,14 @@ class Record {
   /// `YYYY-MM-DD`.
   final String date;
 
-  /// In the vehicle's distance unit. Only expenses may lack it.
+  /// In the vehicle's distance unit, as entered. Mileage and fuel records
+  /// always have one.
   final PlatformInt64? odometer;
+
+  /// Without `odometer`, on maintenance, tracking and repair records: the
+  /// reading estimated from the others for this date (see
+  /// [`forecast::odometer_at`]). Changes as readings are added.
+  final PlatformInt64? estimatedOdometer;
 
   /// Minor units of the vehicle's currency; not on mileage records.
   final PlatformInt64? cost;
@@ -115,6 +121,7 @@ class Record {
     required this.kind,
     required this.date,
     this.odometer,
+    this.estimatedOdometer,
     this.cost,
     required this.notes,
     required this.typeIds,
@@ -131,6 +138,7 @@ class Record {
       kind.hashCode ^
       date.hashCode ^
       odometer.hashCode ^
+      estimatedOdometer.hashCode ^
       cost.hashCode ^
       notes.hashCode ^
       typeIds.hashCode ^
@@ -149,6 +157,7 @@ class Record {
           kind == other.kind &&
           date == other.date &&
           odometer == other.odometer &&
+          estimatedOdometer == other.estimatedOdometer &&
           cost == other.cost &&
           notes == other.notes &&
           typeIds == other.typeIds &&
@@ -163,7 +172,7 @@ class RecordInput {
   final RecordKind kind;
   final String date;
 
-  /// Required except on expenses.
+  /// Required on mileage and fuel records; elsewhere left out when unknown.
   final PlatformInt64? odometer;
   final PlatformInt64? cost;
   final String notes;

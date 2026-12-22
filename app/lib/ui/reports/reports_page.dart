@@ -174,7 +174,8 @@ class _DueTile extends ConsumerWidget {
       lines.add(
         l.lastDone(
           formatDate(context, i.lastDate!),
-          formatInt(context, i.lastOdometer!),
+          '${i.lastOdometerEstimated ? '≈ ' : ''}'
+          '${formatInt(context, i.lastOdometer!)}',
           unit,
         ),
       );

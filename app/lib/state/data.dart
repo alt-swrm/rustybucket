@@ -82,6 +82,15 @@ final costSummaryProvider = FutureProvider.family<CostSummary, String>(
   ),
 );
 
+/// The odometer of a vehicle on a date, estimated from its readings.
+final odometerEstimateProvider =
+    FutureProvider.family<int?, ({String vehicleId, String date})>(
+      (ref, key) => record_api.estimateOdometer(
+        vehicleId: key.vehicleId,
+        date: key.date,
+      ),
+    );
+
 /// Mileage and maintenance reminders across active vehicles.
 final remindersProvider = FutureProvider<Reminders>(
   (ref) => tracking_api.getReminders(today: isoDate(DateTime.now())),
@@ -104,6 +113,7 @@ final List<ProviderOrFamily> _dataProviders = [
   trackingTotalsProvider,
   fuelStatsProvider,
   costSummaryProvider,
+  odometerEstimateProvider,
   remindersProvider,
 ];
 

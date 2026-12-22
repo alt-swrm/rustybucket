@@ -242,7 +242,14 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
     final v = widget.vehicle;
     final unit = unitLabel(l, v.distanceUnit);
     final types = ref.watch(maintenanceTypesProvider(v.id)).value ?? const [];
-    final latest = ref.watch(forecastProvider(v.id)).value;
+    // What the odometer showed on the chosen date, from the other readings.
+    final estimate = ref
+        .watch(odometerEstimateProvider((vehicleId: v.id, date: _date)))
+        .value;
+    final optional = !needsOdometer(_kind);
+    final estimateText = estimate == null
+        ? null
+        : '≈ ${formatInt(context, estimate)}';
     ref.watch(trackingTotalsProvider(v.id));
     final items = (ref.watch(trackedItemsProvider(v.id)).value ?? const [])
         .where((t) => !t.archived || t.id == _itemId)
@@ -323,17 +330,22 @@ class _RecordEditorState extends ConsumerState<RecordEditor> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
-                      labelText: _kind == RecordKind.expense
+                      labelText: optional
                           ? l.odometerOptional(unit)
                           : l.odometerUnit(unit),
-                      hintText: latest?.estimatedOdometer == null
-                          ? null
-                          : '≈ ${latest!.estimatedOdometer}',
+                      hintText: estimateText,
+                      helperText:
+                          optional &&
+                              _kind != RecordKind.expense &&
+                              estimateText != null
+                          ? l.odometerEstimated
+                          : null,
+                      helperMaxLines: 2,
                     ),
+                    onChanged: (_) => setState(() {}),
                     validator: (t) =>
                         parseInt(t ?? '') == null &&
-                            (_kind != RecordKind.expense ||
-                                (t ?? '').trim().isNotEmpty)
+                            (!optional || (t ?? '').trim().isNotEmpty)
                         ? l.odometerRequired
                         : null,
                   ),

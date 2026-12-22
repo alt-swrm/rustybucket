@@ -16,6 +16,9 @@ class DueItem {
   /// When it was last done: the latest maintenance record, else the baseline.
   final String? lastDate;
   final PlatformInt64? lastOdometer;
+
+  /// `last_odometer` was estimated: the record has no reading.
+  final bool lastOdometerEstimated;
   final bool fromBaseline;
   final PlatformInt64? dueOdometer;
 
@@ -42,6 +45,7 @@ class DueItem {
     this.intervalMonths,
     this.lastDate,
     this.lastOdometer,
+    required this.lastOdometerEstimated,
     required this.fromBaseline,
     this.dueOdometer,
     this.dueDateByTime,
@@ -60,6 +64,7 @@ class DueItem {
       intervalMonths.hashCode ^
       lastDate.hashCode ^
       lastOdometer.hashCode ^
+      lastOdometerEstimated.hashCode ^
       fromBaseline.hashCode ^
       dueOdometer.hashCode ^
       dueDateByTime.hashCode ^
@@ -80,6 +85,7 @@ class DueItem {
           intervalMonths == other.intervalMonths &&
           lastDate == other.lastDate &&
           lastOdometer == other.lastOdometer &&
+          lastOdometerEstimated == other.lastOdometerEstimated &&
           fromBaseline == other.fromBaseline &&
           dueOdometer == other.dueOdometer &&
           dueDateByTime == other.dueDateByTime &&

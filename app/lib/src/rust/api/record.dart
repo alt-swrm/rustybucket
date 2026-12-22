@@ -35,3 +35,13 @@ Future<OdometerConflict?> checkOdometer({
   date: date,
   odometer: odometer,
 );
+
+/// The vehicle's odometer on `date`, estimated from its readings: what a
+/// record left without one counts as.
+Future<PlatformInt64?> estimateOdometer({
+  required String vehicleId,
+  required String date,
+}) => RustLib.instance.api.crateApiRecordEstimateOdometer(
+  vehicleId: vehicleId,
+  date: date,
+);
