@@ -49,6 +49,17 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final selected = ref.watch(selectedVehicleProvider);
     final vehicle = selected.value;
     final perVehicle = _tab < 2;
+    // RustyLocker's change feed brought another device's changes.
+    ref.listen(syncProvider.select((s) => s.liveSyncs), (prev, next) {
+      if (prev != null && next > prev) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            key: const Key('live_synced'),
+            content: Text(l.syncLiveSynced),
+          ),
+        );
+      }
+    });
     // Whenever the data behind reminders changes, replace the scheduled ones.
     ref.listen(remindersProvider, (_, next) {
       final r = next.value;

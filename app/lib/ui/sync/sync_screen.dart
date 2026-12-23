@@ -13,6 +13,7 @@ import '../widgets/progress.dart';
 import 'connect_screen.dart';
 import 'google_connect_screen.dart';
 import 'join_screen.dart';
+import 'locker_connect_screen.dart';
 import 'pair_screen.dart';
 import '../widgets/readable_width.dart';
 
@@ -56,6 +57,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
   SyncController get _sync => ref.read(syncProvider.notifier);
   bool get _google => ref.read(syncProvider).onGoogleDrive;
+  bool get _locker => ref.read(syncProvider).onLocker;
 
   Future<List<sync_api.SyncDevice>> _fetchDevices() =>
       _sync.withAccess(sync_api.syncDevices);
@@ -74,7 +76,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           .showSnackBar(SnackBar(content: Text(message)));
 
   String _describe(AppLocalizations l, Object e) =>
-      describeError(l, e, google: _google);
+      describeError(l, e, google: _google, locker: _locker);
 
   Future<bool> _connectGoogle({String? hint}) async {
     final ok = await Navigator.of(context).push<bool>(
@@ -112,6 +114,16 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     return ok == true;
   }
 
+  Future<bool> _connectLocker({String? server, String? login}) async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => LockerConnectScreen(serverUrl: server, login: login),
+      ),
+    );
+    await ref.read(syncProvider.notifier).refresh();
+    return ok == true;
+  }
+
   Future<void> _startNew() async {
     final l = AppLocalizations.of(context);
     try {
@@ -139,6 +151,13 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       if (info.backend == 'gdrive') {
         _toast(l.syncSignInToJoinGoogle(info.login));
         if (!await _connectGoogle(hint: info.login)) return;
+      } else if (info.backend == 'locker') {
+        _toast(l.syncSignInToJoin(info.serverUrl));
+        final joined = await _connectLocker(
+          server: info.serverUrl,
+          login: info.login,
+        );
+        if (!joined) return;
       } else {
         _toast(l.syncSignInToJoin(info.serverUrl));
         if (!await _connect(server: info.serverUrl, login: info.login)) return;
@@ -176,7 +195,10 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     final l = AppLocalizations.of(context);
     final erase = await showDialog<bool>(
       context: context,
-      builder: (_) => _RemoveDialog(name: device.name, google: _google),
+      builder: (_) => _RemoveDialog(
+        name: device.name,
+        backend: ref.read(syncProvider).status?.backend,
+      ),
     );
     if (erase == null || !mounted) return;
     try {
@@ -284,6 +306,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         onTap: _connect,
       ),
     if (!status.connected && !widget.fromOnboarding)
+      ListTile(
+        key: const Key('sync_connect_locker'),
+        leading: const Icon(Icons.dns_outlined),
+        title: Text(l.syncConnectLocker),
+        subtitle: Text(l.syncConnectLockerHint),
+        onTap: _connectLocker,
+      ),
+    if (!status.connected && !widget.fromOnboarding)
       FutureBuilder<bool>(
         future: _googleAvailable,
         builder: (context, snap) => snap.data != true
@@ -343,7 +373,12 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         subtitle: error == null || sync.running
             ? null
             : Text(
-                describeSyncError(l, error, google: sync.onGoogleDrive),
+                describeSyncError(
+                  l,
+                  error,
+                  google: sync.onGoogleDrive,
+                  locker: sync.onLocker,
+                ),
                 style: TextStyle(color: theme.colorScheme.error),
               ),
       ),
@@ -487,10 +522,12 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 /// Confirms removing a device; resolves to whether to erase its data, or
 /// null when cancelled.
 class _RemoveDialog extends StatefulWidget {
-  const _RemoveDialog({required this.name, required this.google});
+  const _RemoveDialog({required this.name, required this.backend});
 
   final String name;
-  final bool google;
+
+  /// `webdav`, `locker` or `gdrive`.
+  final String? backend;
 
   @override
   State<_RemoveDialog> createState() => _RemoveDialogState();
@@ -504,11 +541,13 @@ class _RemoveDialogState extends State<_RemoveDialog> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final name = widget.name;
-    final message = switch ((_erase, widget.google)) {
-      (false, false) => l.syncRemoveDeviceConfirm(name),
-      (false, true) => l.syncRemoveDeviceConfirmGoogle(name),
-      (true, false) => l.syncRemoveDeviceEraseConfirm(name),
-      (true, true) => l.syncRemoveDeviceEraseConfirmGoogle(name),
+    final message = switch ((_erase, widget.backend)) {
+      (false, 'gdrive') => l.syncRemoveDeviceConfirmGoogle(name),
+      (false, 'locker') => l.syncRemoveDeviceConfirmLocker(name),
+      (false, _) => l.syncRemoveDeviceConfirm(name),
+      (true, 'gdrive') => l.syncRemoveDeviceEraseConfirmGoogle(name),
+      (true, 'locker') => l.syncRemoveDeviceEraseConfirmLocker(name),
+      (true, _) => l.syncRemoveDeviceEraseConfirm(name),
     };
     return AlertDialog(
       title: Text(l.syncRemoveDeviceTitle(name)),

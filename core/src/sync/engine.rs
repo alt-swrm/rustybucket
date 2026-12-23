@@ -1793,6 +1793,40 @@ mod tests {
     }
 
     #[test]
+    fn two_devices_sync_through_rustylocker() {
+        crate::profile::set();
+        use crate::sync::locker::tests::locker;
+        let (Some((store_a, folder)), Some((store_b, _))) = (locker(), locker()) else {
+            eprintln!("skipped: RL_TEST_URL not set (see rustylocker's tool/test_server.sh)");
+            return;
+        };
+        let (a, acc) = Dev::with_data();
+        let t = a.expense(&acc, 100, "bread", vec![]);
+        Engine::new(&a.db, &store_a, a.dir.path()).create_group("A", &folder).unwrap();
+        let b = Dev::new();
+        let (id, key) = a.group();
+        Engine::new(&b.db, &store_b, b.dir.path()).join_group("B", &folder, id, &key).unwrap();
+        let since = store_a.changes(None, std::time::Duration::ZERO).unwrap().cursor;
+        b.edit(&t, 120, "bread and milk");
+        let (mut ea, eb) = (Engine::new(&a.db, &store_a, a.dir.path()), Engine::new(&b.db, &store_b, b.dir.path()));
+        ea.limits.compact_files = 0;
+        ea.limits.snapshot_interval_ms = 0;
+        ea.limits.batch_retention_ms = 0;
+        assert_eq!(eb.sync().unwrap().pushed, 1);
+        // A hears about B's upload through the change feed.
+        let heard = store_a.changes(Some(since), std::time::Duration::from_secs(5)).unwrap();
+        assert!(heard.folders.contains(&folder), "{heard:?}");
+        let ra = ea.sync().unwrap();
+        assert_eq!(ra.pulled, 1);
+        assert!(ra.snapshot_published, "compaction runs against the real server too");
+        eb.sync().unwrap();
+        same(&a, &b);
+        assert_eq!(a.description(&t).as_deref(), Some("bread and milk"));
+        assert_eq!(ea.devices().unwrap().len(), 2);
+        store_a.delete(&folder).unwrap();
+    }
+
+    #[test]
     fn two_devices_sync_through_google_drive() {
         crate::profile::set();
         use crate::sync::gdrive::tests::drive;

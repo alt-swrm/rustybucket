@@ -868,7 +868,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get syncIntro =>
-      'Дані шифруються на цьому пристрої ще до відправлення. Nextcloud чи Google Диск зберігають лише файли, які не можуть прочитати.';
+      'Дані шифруються на цьому пристрої ще до відправлення. Nextcloud, RustyLocker чи Google Диск зберігають лише файли, які не можуть прочитати.';
 
   @override
   String get syncJoinAction => 'Приєднатися';
@@ -1370,4 +1370,41 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get odometerEstimated =>
       'Залиште порожнім, якщо невідомо: буде використано оцінку';
+
+  @override
+  String get syncConnectLocker => 'Підключити RustyLocker';
+
+  @override
+  String get syncConnectLockerHint => 'Власний сервер синхронізації';
+
+  @override
+  String get syncLockerIntro =>
+      'Увійдіть з обліковим записом RustyLocker. Пароль потрібен лише раз: сервер дає цьому пристрою власний доступ, який можна відкликати на вебсторінці RustyLocker у розділі «Пристрої».';
+
+  @override
+  String get syncLockerServerHint => 'напр. locker.example.com:8443';
+
+  @override
+  String get syncPassword => 'Пароль';
+
+  @override
+  String get syncLiveSynced => 'Отримано зміни з іншого пристрою';
+
+  @override
+  String get errSyncLockerUnauthorized =>
+      'RustyLocker відхилив вхід. Перевірте логін і пароль або від\'єднайтеся й увійдіть знову.';
+
+  @override
+  String get errSyncLockerProtocol =>
+      'Сервер відповів неочікувано. Це сервер RustyLocker?';
+
+  @override
+  String syncRemoveDeviceConfirmLocker(String name) {
+    return '$name більше не отримуватиме нічого з синхронізації. Те, що вже є на ньому, залишиться.\n\nСпершу відкличте його на вебсторінці RustyLocker у розділі «Пристрої» («RustyBucket on $name»), щоб він більше не мав доступу до сервера.';
+  }
+
+  @override
+  String syncRemoveDeviceEraseConfirmLocker(String name) {
+    return '$name більше не отримуватиме нічого з синхронізації, а наступного разу, коли його розблокують і він буде в мережі, зітре все, що RustyBucket на ньому зберігає. Те, що він ще не синхронізував, буде втрачено; синхронізоване залишиться в групі.\n\nНе відкликайте його в RustyLocker, доки він не позначиться тут як стертий: він має дістатися сервера, щоб дізнатися про стирання.';
+  }
 }

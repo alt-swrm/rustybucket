@@ -146,6 +146,14 @@
 - The CSV keeps the odometer as entered: empty when it wasn't.
 - Devices with schema v006 get "update required" from v007 peers.
 
+## RustyLocker sync — added 2026-12-22
+- Third storage next to Nextcloud and Google Drive: the self-hosted RustyLocker (github.com/alt-swrm/rustylocker), through rustykit's `sync::locker`. Backend id `locker` in `sync_state` and in pairing codes; the code format is unchanged.
+- Sign-in: server address, username and password once (`sync_locker_connect`). The server hands out a per-device token, kept in `sync_state.app_password`, and lists the device as "RustyBucket on <device>". Disconnect signs the token out.
+- Files go under the account's `RustyBucket/` folder, like on Nextcloud. The server knows no app names.
+- Change feed: while the app is unlocked and in the foreground, `SyncController` long-polls `sync_wait_for_changes` (50 s each) and syncs when another device changed `RustyBucket/`. A sync that pulled something shows "Synced changes from another device". Going to the background stops the loop; coming back syncs once and restarts it. Nothing runs while the app is closed.
+- Errors: `unauthorized` and `protocol` read as RustyLocker's, not Nextcloud's. Removing a device asks to revoke it in RustyLocker's Devices page.
+- Tests: `two_devices_sync_through_rustylocker` (core) and `integration_test/locker_sync_test.dart` run against rustylocker's `tool/test_server.sh start` (`RL_TEST_URL`); skipped without it.
+
 ## Builds (GitHub Actions)
 - `.github/workflows/build.yml` runs only when started by hand (Actions tab, or `gh workflow run build.yml -R alt-swrm/rustybucket`). It checks out rustykit next to the repository.
   - Linux: built on Ubuntu 22.04, so it runs on glibc 2.35 and newer. Produces a .tar.gz and an AppImage (tool/package_linux.sh).

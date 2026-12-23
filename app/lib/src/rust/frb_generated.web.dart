@@ -324,6 +324,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Span dco_decode_span(dynamic raw);
 
   @protected
+  SyncChanges dco_decode_sync_changes(dynamic raw);
+
+  @protected
   SyncDevice dco_decode_sync_device(dynamic raw);
 
   @protected
@@ -696,6 +699,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Span sse_decode_span(SseDeserializer deserializer);
+
+  @protected
+  SyncChanges sse_decode_sync_changes(SseDeserializer deserializer);
 
   @protected
   SyncDevice sse_decode_sync_device(SseDeserializer deserializer);
@@ -1140,6 +1146,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_span(Span self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sync_changes(SyncChanges self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_device(SyncDevice self, SseSerializer serializer);

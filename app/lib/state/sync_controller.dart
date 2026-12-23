@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +16,7 @@ class SyncState {
     this.running = false,
     this.clockAheadMs = 0,
     this.googleSignIn = false,
+    this.liveSyncs = 0,
   });
 
   final sync_api.SyncStatus? status;
@@ -27,19 +29,26 @@ class SyncState {
   /// out another token (access revoked, password changed).
   final bool googleSignIn;
 
+  /// Counts syncs started by RustyLocker's change feed that brought data from
+  /// another device; the home screen says so when it grows.
+  final int liveSyncs;
+
   bool get inGroup => status?.inGroup ?? false;
   bool get onGoogleDrive => status?.backend == 'gdrive';
+  bool get onLocker => status?.backend == 'locker';
 
   SyncState copyWith({
     sync_api.SyncStatus? status,
     bool? running,
     int? clockAheadMs,
     bool? googleSignIn,
+    int? liveSyncs,
   }) => SyncState(
     status: status ?? this.status,
     running: running ?? this.running,
     clockAheadMs: clockAheadMs ?? this.clockAheadMs,
     googleSignIn: googleSignIn ?? this.googleSignIn,
+    liveSyncs: liveSyncs ?? this.liveSyncs,
   );
 }
 
@@ -47,8 +56,11 @@ final syncProvider = NotifierProvider<SyncController, SyncState>(
   SyncController.new,
 );
 
-/// Runs sync while the app is unlocked: after unlock, ~10 s after the
-/// last local edit, every 15 minutes, and on "Sync now".
+/// Runs sync while the app is unlocked: after unlock and when the app comes
+/// back to the foreground, ~10 s after the last local edit, every 15 minutes,
+/// and on "Sync now". On RustyLocker it also follows the server's change feed
+/// while the app is in the foreground, and syncs as soon as another device
+/// uploads.
 class SyncController extends Notifier<SyncState> {
   static const editDelay = Duration(seconds: 10);
   static const interval = Duration(minutes: 15);
@@ -58,6 +70,9 @@ class SyncController extends Notifier<SyncState> {
 
   Timer? _debounce;
   Timer? _periodic;
+
+  /// Bumped to end the running change-feed loop.
+  int _watch = 0;
   String? _token;
   DateTime? _tokenAt;
 
@@ -83,10 +98,59 @@ class SyncController extends Notifier<SyncState> {
     _periodic?.cancel();
     _periodic = Timer.periodic(interval, (_) => syncNow());
     if (state.inGroup) await syncNow();
+    _startWatching();
+  }
+
+  /// Back in the foreground while still unlocked: catch up, then follow the
+  /// change feed again.
+  Future<void> resumed() async {
+    if (_periodic == null) return; // locked meanwhile; unlocking syncs
+    if (state.inGroup) await syncNow();
+    _startWatching();
+  }
+
+  /// In the background: stop waiting on the server.
+  void paused() => _watch++;
+
+  /// RustyLocker only: waits for other devices' changes in a loop, one
+  /// long-poll at a time, until stopped or the app leaves the group.
+  void _startWatching() {
+    if (!state.inGroup || !state.onLocker) return;
+    _watchLoop(++_watch);
+  }
+
+  Future<void> _watchLoop(int run) async {
+    int? cursor;
+    var failures = 0;
+    while (run == _watch && state.inGroup && state.onLocker) {
+      try {
+        final c = await sync_api.syncWaitForChanges(since: cursor);
+        if (run != _watch) return;
+        failures = 0;
+        final changed = cursor != null && c.changed;
+        cursor = c.cursor;
+        if (changed) {
+          var r = await syncNow();
+          // A sync that was already running may have missed the change.
+          while (r == null && state.running && run == _watch) {
+            await Future<void>.delayed(const Duration(seconds: 1));
+            r = await syncNow();
+          }
+          if (r != null && r.pulled > 0) {
+            state = state.copyWith(liveSyncs: state.liveSyncs + 1);
+          }
+        }
+      } catch (_) {
+        // Offline or the server is down: try again later, less often.
+        failures++;
+        await Future<void>.delayed(Duration(seconds: min(300, 5 * failures)));
+      }
+    }
   }
 
   /// Locked or left the app: no more automatic syncs.
   void stop() {
+    _watch++;
     _debounce?.cancel();
     _periodic?.cancel();
     _debounce = null;
@@ -191,5 +255,6 @@ class SyncController extends Notifier<SyncState> {
   Future<void> joined() async {
     reloadData(ref);
     await refresh();
+    _startWatching();
   }
 }

@@ -1,5 +1,5 @@
-//! Sync for the UI (ported from RustyCoin): connect a Nextcloud or Google
-//! Drive account, start or join a group, sync, pair devices. Network calls run
+//! Sync for the UI (ported from RustyCoin): connect a Nextcloud, RustyLocker or
+//! Google Drive account, start or join a group, sync, pair devices. Network calls run
 //! without holding the database: the engine locks it only for short steps.
 
 use std::fs;
@@ -15,13 +15,15 @@ use super::vault::{with_db, with_tx, with_vault, with_vault_as};
 use crate::error::{CoreError, CoreResult};
 use crate::sync::engine::{self, Database, Engine, SyncReport};
 use crate::sync::gdrive::{self, Auth, GDrive};
+use crate::sync::locker::{self, Locker};
 use crate::sync::pairing::PairingCode;
 use crate::sync::remote::{RemoteError, RemoteStore};
 use crate::sync::webdav::{self, WebDav};
 use crate::sync::{SyncError, identity};
 
-/// Where groups live in the user's Nextcloud files. On Google Drive the app's
-/// space is hidden, so groups sit at its top.
+/// Where groups live in the user's Nextcloud files, and this app's namespace on
+/// a RustyLocker. On Google Drive the app's space is hidden, so groups sit at
+/// its top.
 const FOLDER: &str = "RustyBucket";
 
 /// Google Drive on Android: the access token Play Services handed out last
@@ -54,11 +56,11 @@ pub struct SyncStatus {
     pub device_name: Option<String>,
     /// An account is connected.
     pub connected: bool,
-    /// `webdav` (Nextcloud) or `gdrive` when connected.
+    /// `webdav` (Nextcloud), `locker` (RustyLocker) or `gdrive` when connected.
     pub backend: Option<String>,
-    /// Nextcloud only.
+    /// Nextcloud and RustyLocker.
     pub server_url: Option<String>,
-    /// Nextcloud login, or the Google account's email.
+    /// Nextcloud or RustyLocker login, or the Google account's email.
     pub login: Option<String>,
     /// Google Drive with tokens from the platform (Android's Play Services):
     /// hand one over with [`sync_set_google_token`] before syncing.
@@ -93,9 +95,17 @@ pub struct SyncLoginFlow {
     pub poll_token: String,
 }
 
+/// Answer of [`sync_wait_for_changes`].
+pub struct SyncChanges {
+    /// Pass as `since` next time.
+    pub cursor: i64,
+    /// Another device changed this app's data: sync now.
+    pub changed: bool,
+}
+
 /// What a pairing code points at, shown before joining.
 pub struct PairingInfo {
-    /// `webdav` or `gdrive`.
+    /// `webdav`, `locker` or `gdrive`.
     pub backend: String,
     /// Empty for Google Drive.
     pub server_url: String,
@@ -126,6 +136,8 @@ pub struct SyncDevice {
 #[flutter_rust_bridge::frb(ignore)]
 enum Login {
     Nextcloud { server_url: String, login: String, user_id: String, app_password: String },
+    /// `token` is this device's own, from signing in once.
+    Locker { server_url: String, username: String, token: Zeroizing<String> },
     /// `refresh_token` on desktop; on Android tokens come from Play Services.
     Google { email: String, refresh_token: Option<Zeroizing<String>> },
 }
@@ -140,6 +152,9 @@ fn stored_login(c: &Connection) -> CoreResult<Option<Login>> {
     Ok(match row {
         Some((Some(b), _, Some(email), _, refresh)) if b == "gdrive" => {
             Some(Login::Google { email, refresh_token: refresh.map(Zeroizing::new) })
+        }
+        Some((Some(b), Some(server_url), Some(username), _, Some(token))) if b == "locker" => {
+            Some(Login::Locker { server_url, username, token: Zeroizing::new(token) })
         }
         Some((_, Some(server_url), Some(login), user_id, Some(app_password))) => Some(Login::Nextcloud {
             user_id: user_id.unwrap_or_else(|| login.clone()),
@@ -156,6 +171,7 @@ fn store(a: &Login) -> Result<Box<dyn RemoteStore>, SyncError> {
         Login::Nextcloud { server_url, login, user_id, app_password } => {
             Box::new(WebDav::new(server_url, user_id, login, app_password)?)
         }
+        Login::Locker { server_url, token, .. } => Box::new(Locker::new(server_url, token)?),
         Login::Google { refresh_token: Some(refresh_token), .. } => {
             let client = gdrive::desktop_client().ok_or(SyncError::NotConfigured)?;
             Box::new(GDrive::new(Auth::Refresh { client, refresh_token: refresh_token.clone() }))
@@ -170,7 +186,7 @@ fn store(a: &Login) -> Result<Box<dyn RemoteStore>, SyncError> {
 /// The folder groups go in on this account's storage.
 fn folder(a: &Login) -> &'static str {
     match a {
-        Login::Nextcloud { .. } => FOLDER,
+        Login::Nextcloud { .. } | Login::Locker { .. } => FOLDER,
         Login::Google { .. } => "",
     }
 }
@@ -274,6 +290,32 @@ pub fn sync_connect_manual(server_url: String, login: String, app_password: Stri
     let user_id = webdav::fetch_user_id(&server_url, &login, &app_password).map_err(err)?;
     WebDav::new(&server_url, &user_id, &login, &app_password).map_err(err)?.check().map_err(err)?;
     connect(&device_name, "webdav", Some(&server_url), &login, Some(&user_id), Some(&app_password))
+}
+
+/// Signs in to a RustyLocker with the account's username and password. Only
+/// the device token it hands out is kept; the server lists the device as
+/// `RustyBucket on <device>`.
+pub fn sync_locker_connect(server_url: String, username: String, password: String, device_name: String)
+    -> CoreResult<()> {
+    let err = |e| CoreError::from(SyncError::from(e));
+    let server_url = webdav::normalize_server_url(&server_url).map_err(err)?;
+    let username = username.trim().to_lowercase();
+    let label = format!("RustyBucket on {}", device_name.trim());
+    let token = locker::sign_in(&server_url, &username, &password, &label).map_err(err)?;
+    Locker::new(&server_url, &token).map_err(err)?.check().map_err(err)?;
+    connect(&device_name, "locker", Some(&server_url), &username, None, Some(&token))
+}
+
+/// RustyLocker only: waits up to 50 s for another device to change this app's
+/// data. With `since: None` it answers at once with the cursor to wait from.
+/// Doesn't block syncing meanwhile.
+pub fn sync_wait_for_changes(since: Option<i64>) -> CoreResult<SyncChanges> {
+    let err = |e| CoreError::from(SyncError::from(e));
+    let Some(Login::Locker { server_url, token, .. }) = with_db(stored_login)? else {
+        return Err(CoreError::Sync { code: SyncError::NotConfigured.code().into() });
+    };
+    let c = Locker::new(&server_url, &token).map_err(err)?.changes(since, locker::MAX_CHANGES_WAIT).map_err(err)?;
+    Ok(SyncChanges { cursor: c.cursor, changed: c.folders.iter().any(|f| f == FOLDER) })
 }
 
 /// Stores a connected account; a new account starts without a group.
@@ -427,6 +469,17 @@ pub fn sync_join(code: String) -> CoreResult<SyncResult> {
                 return Err(CoreError::Sync { code: "wrong_server".into() });
             }
         }
+        Login::Locker { server_url, username, .. } => {
+            if p.backend != "locker" {
+                return Err(CoreError::Sync { code: "wrong_storage".into() });
+            }
+            if webdav::normalize_server_url(&p.server_url).ok().as_deref() != Some(server_url.as_str()) {
+                return Err(CoreError::Sync { code: "wrong_server".into() });
+            }
+            if !p.username.eq_ignore_ascii_case(username) {
+                return Err(CoreError::Sync { code: "wrong_account".into() });
+            }
+        }
         Login::Google { email, .. } => {
             if p.backend != "gdrive" {
                 return Err(CoreError::Sync { code: "wrong_storage".into() });
@@ -491,13 +544,18 @@ pub fn sync_erase_requests() -> CoreResult<Vec<SyncEraseRequest>> {
 }
 
 /// Stops syncing on this device and signs out; the data stays. The app
-/// password (Nextcloud) or the app's Google access is revoked when the
-/// server can be reached.
+/// password (Nextcloud), device token (RustyLocker) or the app's Google access
+/// is revoked when the server can be reached.
 pub fn sync_disconnect() -> CoreResult<()> {
     let _guard = SYNC_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     match with_db(stored_login)? {
         Some(Login::Nextcloud { server_url, login, app_password, .. }) => {
             let _ = webdav::revoke_app_password(&server_url, &login, &app_password);
+        }
+        Some(Login::Locker { server_url, token, .. }) => {
+            if let Ok(l) = Locker::new(&server_url, &token) {
+                let _ = l.sign_out();
+            }
         }
         Some(Login::Google { .. }) if TEST_LOGIN.load(Ordering::Relaxed) => {}
         Some(Login::Google { refresh_token, .. }) => {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../src/rust/api/settings.dart' as settings_api;
 import '../src/rust/api/vault.dart' as vault_api;
+import '../state/sync_controller.dart';
 import '../state/vault_controller.dart';
 import 'errors.dart';
 import 'home_shell.dart';
@@ -44,6 +45,7 @@ class _VaultGateState extends ConsumerState<VaultGate> {
   Future<void> _onHide() async {
     if (!vault_api.vaultIsUnlocked()) return;
     _hiddenAt = DateTime.now();
+    ref.read(syncProvider.notifier).paused();
     try {
       _timeoutSecs = await settings_api.getAutoLockSecs();
     } catch (_) {
@@ -58,6 +60,8 @@ class _VaultGateState extends ConsumerState<VaultGate> {
     if (hiddenAt == null || !vault_api.vaultIsUnlocked()) return;
     if (DateTime.now().difference(hiddenAt).inSeconds >= _timeoutSecs) {
       await ref.read(vaultProvider.notifier).lock();
+    } else {
+      await ref.read(syncProvider.notifier).resumed();
     }
   }
 

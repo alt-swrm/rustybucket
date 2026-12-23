@@ -538,7 +538,7 @@
   "syncGoogleBrowserDone": "Signed in. You can close this tab and go back to RustyBucket.",
   "syncGoogleIntro": "RustyBucket can only see its own hidden folder in your Google Drive, not your files. What it stores there is encrypted and counts against your Google storage.",
   "syncGoogleSignInAgain": "Sign in to Google again",
-  "syncIntro": "Your data is encrypted on this device before it is uploaded. Nextcloud or Google Drive only store files they can't read.",
+  "syncIntro": "Your data is encrypted on this device before it is uploaded. Nextcloud, RustyLocker or Google Drive only store files they can't read.",
   "syncJoinAction": "Join",
   "syncJoined": "Joined. This device now syncs.",
   "syncJoinWithCode": "Join with a code",
@@ -864,5 +864,29 @@
   "repairWorkUpgrade": "Upgrade",
   "costsRepairs": "Repairs",
   "costsUpgrades": "Upgrades",
-  "odometerEstimated": "Leave empty if unknown: the estimate is used"
+  "odometerEstimated": "Leave empty if unknown: the estimate is used",
+  "syncConnectLocker": "Connect RustyLocker",
+  "syncConnectLockerHint": "Your own sync server",
+  "syncLockerIntro": "Sign in with your RustyLocker account. The password is used once: the server gives this device its own access, which you can revoke in RustyLocker's web page under Devices.",
+  "syncLockerServerHint": "e.g. locker.example.com:8443",
+  "syncPassword": "Password",
+  "syncLiveSynced": "Synced changes from another device",
+  "errSyncLockerUnauthorized": "RustyLocker rejected the login. Check the username and password, or disconnect and sign in again.",
+  "errSyncLockerProtocol": "The server answered unexpectedly. Is this a RustyLocker server?",
+  "syncRemoveDeviceConfirmLocker": "{name} won't receive anything synced from now on. What it already has stays on it.\n\nFirst revoke it in RustyLocker's web page under Devices (\"RustyBucket on {name}\"), so it can't reach the server any more.",
+  "@syncRemoveDeviceConfirmLocker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRemoveDeviceEraseConfirmLocker": "{name} won't receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it's unlocked and online. Anything it hasn't synced yet is lost; what it synced stays in the group.\n\nDon't revoke it in RustyLocker until it shows as erased here: it must reach the server to learn about the erase.",
+  "@syncRemoveDeviceEraseConfirmLocker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

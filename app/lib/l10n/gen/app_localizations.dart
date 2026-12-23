@@ -1523,7 +1523,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncIntro.
   ///
   /// In en, this message translates to:
-  /// **'Your data is encrypted on this device before it is uploaded. Nextcloud or Google Drive only store files they can\'t read.'**
+  /// **'Your data is encrypted on this device before it is uploaded. Nextcloud, RustyLocker or Google Drive only store files they can\'t read.'**
   String get syncIntro;
 
   /// No description provided for @syncJoinAction.
@@ -2341,6 +2341,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave empty if unknown: the estimate is used'**
   String get odometerEstimated;
+
+  /// No description provided for @syncConnectLocker.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect RustyLocker'**
+  String get syncConnectLocker;
+
+  /// No description provided for @syncConnectLockerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own sync server'**
+  String get syncConnectLockerHint;
+
+  /// No description provided for @syncLockerIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your RustyLocker account. The password is used once: the server gives this device its own access, which you can revoke in RustyLocker\'s web page under Devices.'**
+  String get syncLockerIntro;
+
+  /// No description provided for @syncLockerServerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. locker.example.com:8443'**
+  String get syncLockerServerHint;
+
+  /// No description provided for @syncPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get syncPassword;
+
+  /// No description provided for @syncLiveSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced changes from another device'**
+  String get syncLiveSynced;
+
+  /// No description provided for @errSyncLockerUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'RustyLocker rejected the login. Check the username and password, or disconnect and sign in again.'**
+  String get errSyncLockerUnauthorized;
+
+  /// No description provided for @errSyncLockerProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered unexpectedly. Is this a RustyLocker server?'**
+  String get errSyncLockerProtocol;
+
+  /// No description provided for @syncRemoveDeviceConfirmLocker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t receive anything synced from now on. What it already has stays on it.\n\nFirst revoke it in RustyLocker\'s web page under Devices (\"RustyBucket on {name}\"), so it can\'t reach the server any more.'**
+  String syncRemoveDeviceConfirmLocker(String name);
+
+  /// No description provided for @syncRemoveDeviceEraseConfirmLocker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it\'s unlocked and online. Anything it hasn\'t synced yet is lost; what it synced stays in the group.\n\nDon\'t revoke it in RustyLocker until it shows as erased here: it must reach the server to learn about the erase.'**
+  String syncRemoveDeviceEraseConfirmLocker(String name);
 }
 
 class _AppLocalizationsDelegate

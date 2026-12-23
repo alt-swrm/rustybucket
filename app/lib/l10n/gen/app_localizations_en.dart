@@ -863,7 +863,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncIntro =>
-      'Your data is encrypted on this device before it is uploaded. Nextcloud or Google Drive only store files they can\'t read.';
+      'Your data is encrypted on this device before it is uploaded. Nextcloud, RustyLocker or Google Drive only store files they can\'t read.';
 
   @override
   String get syncJoinAction => 'Join';
@@ -1356,4 +1356,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get odometerEstimated =>
       'Leave empty if unknown: the estimate is used';
+
+  @override
+  String get syncConnectLocker => 'Connect RustyLocker';
+
+  @override
+  String get syncConnectLockerHint => 'Your own sync server';
+
+  @override
+  String get syncLockerIntro =>
+      'Sign in with your RustyLocker account. The password is used once: the server gives this device its own access, which you can revoke in RustyLocker\'s web page under Devices.';
+
+  @override
+  String get syncLockerServerHint => 'e.g. locker.example.com:8443';
+
+  @override
+  String get syncPassword => 'Password';
+
+  @override
+  String get syncLiveSynced => 'Synced changes from another device';
+
+  @override
+  String get errSyncLockerUnauthorized =>
+      'RustyLocker rejected the login. Check the username and password, or disconnect and sign in again.';
+
+  @override
+  String get errSyncLockerProtocol =>
+      'The server answered unexpectedly. Is this a RustyLocker server?';
+
+  @override
+  String syncRemoveDeviceConfirmLocker(String name) {
+    return '$name won\'t receive anything synced from now on. What it already has stays on it.\n\nFirst revoke it in RustyLocker\'s web page under Devices (\"RustyBucket on $name\"), so it can\'t reach the server any more.';
+  }
+
+  @override
+  String syncRemoveDeviceEraseConfirmLocker(String name) {
+    return '$name won\'t receive anything synced from now on, and it erases everything RustyBucket keeps on it the next time it\'s unlocked and online. Anything it hasn\'t synced yet is lost; what it synced stays in the group.\n\nDon\'t revoke it in RustyLocker until it shows as erased here: it must reach the server to learn about the erase.';
+  }
 }

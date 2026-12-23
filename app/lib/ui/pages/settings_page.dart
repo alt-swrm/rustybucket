@@ -118,9 +118,9 @@ class SettingsPage extends ConsumerWidget {
           leading: const Icon(Icons.table_view_outlined),
           title: Text(l.exportCsv),
           subtitle: Text(l.exportCsvHint),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ExportScreen()),
-          ),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const ExportScreen())),
         ),
         _SectionHeader(l.settingsSecurity),
         ...switch (ref.watch(_biometricProvider).value) {
@@ -385,6 +385,7 @@ class _SyncTile extends ConsumerWidget {
           l,
           error,
           google: sync.onGoogleDrive,
+          locker: sync.onLocker,
         ),
         _ when last != null => l.syncTileLastSync(
           formatSyncTime(context, last.toInt()),

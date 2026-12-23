@@ -7,7 +7,7 @@ pub mod identity;
 pub mod merge;
 pub mod retention;
 
-pub use rustykit::sync::{envelope, gdrive, pairing, remote, rotation, webdav};
+pub use rustykit::sync::{envelope, gdrive, locker, pairing, remote, rotation, webdav};
 
 use crate::error::CoreError;
 

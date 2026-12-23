@@ -1,9 +1,15 @@
 import '../l10n/gen/app_localizations.dart';
 import '../src/rust/error.dart';
 
-/// Localized message for any error thrown by the Rust core. [google]: the
-/// error came from Google Drive sync (some codes read differently there).
-String describeError(AppLocalizations l, Object error, {bool google = false}) {
+/// Localized message for any error thrown by the Rust core. [google] or
+/// [locker]: the error came from Google Drive or RustyLocker sync (some codes
+/// read differently there).
+String describeError(
+  AppLocalizations l,
+  Object error, {
+  bool google = false,
+  bool locker = false,
+}) {
   if (error is! CoreError) return l.errUnexpected(error.toString());
   return switch (error) {
     CoreError_WrongCredentials() => l.errWrongCredentials,
@@ -16,7 +22,12 @@ String describeError(AppLocalizations l, Object error, {bool google = false}) {
     CoreError_SchemaTooNew() => l.errSchemaTooNew,
     CoreError_NotFound() => l.errNotFound,
     CoreError_Invalid(:final field0) => describeInvalid(l, field0),
-    CoreError_Sync(:final code) => describeSyncError(l, code, google: google),
+    CoreError_Sync(:final code) => describeSyncError(
+      l,
+      code,
+      google: google,
+      locker: locker,
+    ),
     CoreError_VaultNotFound() ||
     CoreError_VaultAlreadyExists() ||
     CoreError_Storage() ||
@@ -49,12 +60,15 @@ String describeSyncError(
   AppLocalizations l,
   String code, {
   bool google = false,
+  bool locker = false,
 }) => switch (code) {
   'offline' => l.errSyncOffline,
   'unauthorized' ||
   'token_expired' ||
   'google_sign_in' when google => l.errSyncGoogleSignIn,
   'protocol' when google => l.errSyncServer,
+  'unauthorized' when locker => l.errSyncLockerUnauthorized,
+  'protocol' when locker => l.errSyncLockerProtocol,
   'unauthorized' => l.errSyncUnauthorized,
   'not_found' => l.errSyncNotFound,
   'server_full' => l.errSyncServerFull,

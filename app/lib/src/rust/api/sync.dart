@@ -49,6 +49,27 @@ Future<void> syncConnectManual({
   deviceName: deviceName,
 );
 
+/// Signs in to a RustyLocker with the account's username and password. Only
+/// the device token it hands out is kept; the server lists the device as
+/// `RustyBucket on <device>`.
+Future<void> syncLockerConnect({
+  required String serverUrl,
+  required String username,
+  required String password,
+  required String deviceName,
+}) => RustLib.instance.api.crateApiSyncSyncLockerConnect(
+  serverUrl: serverUrl,
+  username: username,
+  password: password,
+  deviceName: deviceName,
+);
+
+/// RustyLocker only: waits up to 50 s for another device to change this app's
+/// data. With `since: None` it answers at once with the cursor to wait from.
+/// Doesn't block syncing meanwhile.
+Future<SyncChanges> syncWaitForChanges({PlatformInt64? since}) =>
+    RustLib.instance.api.crateApiSyncSyncWaitForChanges(since: since);
+
 /// Whether this build can sign in to Google Drive in the browser (desktop:
 /// it was built with an OAuth client). Android asks Play Services instead.
 bool syncGoogleDesktopAvailable() =>
@@ -144,14 +165,14 @@ Future<List<SyncEraseRequest>> syncEraseRequests() =>
     RustLib.instance.api.crateApiSyncSyncEraseRequests();
 
 /// Stops syncing on this device and signs out; the data stays. The app
-/// password (Nextcloud) or the app's Google access is revoked when the
-/// server can be reached.
+/// password (Nextcloud), device token (RustyLocker) or the app's Google access
+/// is revoked when the server can be reached.
 Future<void> syncDisconnect() =>
     RustLib.instance.api.crateApiSyncSyncDisconnect();
 
 /// What a pairing code points at, shown before joining.
 class PairingInfo {
-  /// `webdav` or `gdrive`.
+  /// `webdav`, `locker` or `gdrive`.
   final String backend;
 
   /// Empty for Google Drive.
@@ -177,6 +198,28 @@ class PairingInfo {
           backend == other.backend &&
           serverUrl == other.serverUrl &&
           login == other.login;
+}
+
+/// Answer of [`sync_wait_for_changes`].
+class SyncChanges {
+  /// Pass as `since` next time.
+  final PlatformInt64 cursor;
+
+  /// Another device changed this app's data: sync now.
+  final bool changed;
+
+  const SyncChanges({required this.cursor, required this.changed});
+
+  @override
+  int get hashCode => cursor.hashCode ^ changed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyncChanges &&
+          runtimeType == other.runtimeType &&
+          cursor == other.cursor &&
+          changed == other.changed;
 }
 
 class SyncDevice {
@@ -300,13 +343,13 @@ class SyncStatus {
   /// An account is connected.
   final bool connected;
 
-  /// `webdav` (Nextcloud) or `gdrive` when connected.
+  /// `webdav` (Nextcloud), `locker` (RustyLocker) or `gdrive` when connected.
   final String? backend;
 
-  /// Nextcloud only.
+  /// Nextcloud and RustyLocker.
   final String? serverUrl;
 
-  /// Nextcloud login, or the Google account's email.
+  /// Nextcloud or RustyLocker login, or the Google account's email.
   final String? login;
 
   /// Google Drive with tokens from the platform (Android's Play Services):
