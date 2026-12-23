@@ -64,6 +64,10 @@ pub struct Limits {
     pub compact_bytes: u64,
     /// Remote versions further ahead of the local wall clock trigger a warning.
     pub clock_warning_ms: i64,
+    /// A sync refreshes the "last sync" in this device's file at most this often.
+    /// On a store with a change feed every upload wakes the other devices: if
+    /// their syncs always uploaded something, two open apps would never stop.
+    pub device_file_interval_ms: i64,
 }
 
 impl Default for Limits {
@@ -75,6 +79,8 @@ impl Default for Limits {
             compact_files: 500,
             compact_bytes: 5 << 20,
             clock_warning_ms: DAY_MS,
+            // Below the apps' 15-minute timer, so each of its syncs shows up.
+            device_file_interval_ms: 10 * 60_000,
         }
     }
 }
@@ -948,6 +954,8 @@ impl<'a, D: Database> Engine<'a, D> {
         Ok(s)
     }
 
+    /// Uploads this device's file, unless the one on the remote is recent and
+    /// otherwise the same.
     fn publish_device(&self, st: &State, keys: &Keyring, now: i64) -> Result<(), SyncError> {
         let id = self.db.with(|c| identity::get(c))?.ok_or(SyncError::NotConfigured)?;
         let info = DeviceInfo {
@@ -960,6 +968,18 @@ impl<'a, D: Database> Engine<'a, D> {
             sign_public: B64.encode(id.sign_public),
         };
         let rel = format!("devices/{}.rbd", st.device);
+        let published = match self.store.get(&st.path(&rel)) {
+            Err(RemoteError::NotFound) => None,
+            // Only the current key counts: after a rotation the file is due again.
+            other => keys.current().open(Kind::Device, &rel, &other?).ok(),
+        };
+        let published = published.and_then(|pt| serde_json::from_slice::<DeviceInfo>(&pt).ok());
+        if published.is_some_and(|p| {
+            (now - p.last_sync).abs() < self.limits.device_file_interval_ms
+                && DeviceInfo { last_sync: now, ..p } == info
+        }) {
+            return Ok(());
+        }
         self.store.ensure_dir(&st.path("devices"))?;
         let json = serde_json::to_vec(&info).expect("serializable");
         self.store.put(&st.path(&rel), &keys.seal(Kind::Device, &rel, &json))?;
@@ -1566,6 +1586,41 @@ mod tests {
         }
     }
 
+    /// With a change feed, a sync that uploads wakes the other devices, so one
+    /// that brings nothing new must not upload.
+    #[test]
+    fn idle_syncs_upload_nothing() {
+        let store = MemoryStore::new();
+        let (a, car) = Dev::with_data();
+        a.engine(&store).create_group("Phone", FOLDER).unwrap();
+        let b = Dev::new();
+        b.join(&store, &a, "Laptop");
+        let (mut ea, mut eb) = (a.engine(&store), b.engine(&store));
+        // Other tests move the shared clock ahead: that must not make a refresh due.
+        ea.limits.device_file_interval_ms = i64::MAX;
+        eb.limits.device_file_interval_ms = i64::MAX;
+        ea.sync().unwrap();
+        let idle = store.put_count();
+        for _ in 0..3 {
+            eb.sync().unwrap();
+            ea.sync().unwrap();
+        }
+        assert_eq!(store.put_count(), idle);
+
+        // A change is one upload, and receiving it is none.
+        a.expense(&car, 100, "x", vec![]);
+        assert_eq!(ea.sync().unwrap().pushed, 1);
+        assert!(eb.sync().unwrap().pulled > 0);
+        ea.sync().unwrap();
+        assert_eq!(store.put_count(), idle + 1);
+
+        // Later a device refreshes its "last sync".
+        ea.limits = Limits::default();
+        ea.skip_ahead(11 * 60_000);
+        ea.sync().unwrap();
+        assert_eq!(store.put_count(), idle + 2);
+    }
+
     #[test]
     fn joining_with_data_folds_into_the_group() {
         let store = MemoryStore::new();
@@ -1823,6 +1878,17 @@ mod tests {
         same(&a, &b);
         assert_eq!(a.description(&t).as_deref(), Some("bread and milk"));
         assert_eq!(ea.devices().unwrap().len(), 2);
+        // Once both are up to date, their syncs no longer wake each other.
+        let idle = Limits { device_file_interval_ms: i64::MAX, ..Limits::default() };
+        let (mut ea, mut eb) = (Engine::new(&a.db, &store_a, a.dir.path()), Engine::new(&b.db, &store_b, b.dir.path()));
+        ea.limits = idle.clone();
+        eb.limits = idle;
+        let since = store_a.changes(None, std::time::Duration::ZERO).unwrap().cursor;
+        ea.sync().unwrap();
+        eb.sync().unwrap();
+        for store in [&store_a, &store_b] {
+            assert!(!store.changes(Some(since), std::time::Duration::ZERO).unwrap().folders.contains(&folder));
+        }
         store_a.delete(&folder).unwrap();
     }
 

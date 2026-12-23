@@ -151,6 +151,7 @@
 - Sign-in: server address, username and password once (`sync_locker_connect`). The server hands out a per-device token, kept in `sync_state.app_password`, and lists the device as "RustyBucket on <device>". Disconnect signs the token out.
 - Files go under the account's `RustyBucket/` folder, like on Nextcloud. The server knows no app names.
 - Change feed: while the app is unlocked and in the foreground, `SyncController` long-polls `sync_wait_for_changes` (50 s each) and syncs when another device changed `RustyBucket/`. A sync that pulled something shows "Synced changes from another device". Going to the background stops the loop; coming back syncs once and restarts it. Nothing runs while the app is closed.
+- A sync that brings nothing new uploads nothing, or two open apps would keep waking each other. The device file with its "last sync" is therefore refreshed at most every 10 minutes (`Limits::device_file_interval_ms`).
 - Errors: `unauthorized` and `protocol` read as RustyLocker's, not Nextcloud's. Removing a device asks to revoke it in RustyLocker's Devices page.
 - Tests: `two_devices_sync_through_rustylocker` (core) and `integration_test/locker_sync_test.dart` run against rustylocker's `tool/test_server.sh start` (`RL_TEST_URL`); skipped without it.
 
